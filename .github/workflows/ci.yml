@@ -1,0 +1,77 @@
+# Controles rápidos en cada PR y en main. Usa máquinas gratuitas de GitHub y no baja LFS, para no gastar cuota.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  titulo:
+    name: Título del PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 Tools/titulo_pr.py
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+
+  repo:
+    name: Estructura y LFS
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - run: python3 Tools/verificar_repo.py
+      - run: python3 -m unittest discover -s Tools/tests -v
+
+  estilo:
+    name: Formato
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: Tools/requirements.txt
+      - run: pip install -r Tools/requirements.txt
+      - name: C++
+        run: git ls-files -z -- '*.h' '*.cpp' | xargs -0 -r clang-format --dry-run --Werror
+      - name: YAML
+        run: yamllint --strict .
+      - name: Workflows
+        run: actionlint
+
+  # Único control obligatorio en las reglas de main: junta a todos los demás.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [titulo, repo, estilo]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Todo en verde
+        env:
+          FALLO: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FALLO" = "false"

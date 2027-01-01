@@ -1,0 +1,39 @@
+# Unreal: todo esto se regenera solo
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+*.sln
+*.slnx
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Editores y sistema
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Paquetes generados
+/Paquete/
+*.zip
+
+# Secretos: nunca
+.env
+.env.*
+*.pfx
+*.pem
+*.key

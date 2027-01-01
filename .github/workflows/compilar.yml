@@ -1,0 +1,51 @@
+# Compila con Unreal en una PC propia (runner self-hosted): las gratuitas de GitHub no tienen lugar para el motor.
+# Nunca se dispara con pull requests: en un repo público, eso dejaría correr código ajeno en tu compu.
+name: Compilar
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: Configuración
+        type: choice
+        options: [Development, Shipping]
+        default: Development
+  workflow_call:
+    inputs:
+      config:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar
+  cancel-in-progress: false
+
+jobs:
+  win64:
+    name: Win64 ${{ inputs.config }}
+    if: vars.UE_RUNNER == 'true'
+    runs-on: [self-hosted, Windows, unreal]
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          clean: false
+          persist-credentials: false
+      - name: Empaquetar
+        shell: powershell
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: |
+          if (Test-Path Paquete) { Remove-Item Paquete -Recurse -Force }
+          .\Tools\empaquetar.ps1 -Config $env:CONFIG
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MiCasa-Win64-${{ inputs.config }}
+          path: Paquete/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

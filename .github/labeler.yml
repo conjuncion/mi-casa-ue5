@@ -1,0 +1,15 @@
+código:
+  - changed-files:
+      - any-glob-to-any-file: ["Source/**", "Plugins/**"]
+contenido:
+  - changed-files:
+      - any-glob-to-any-file: ["Content/**"]
+config:
+  - changed-files:
+      - any-glob-to-any-file: ["Config/**", "*.uproject"]
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "Tools/**"]
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]

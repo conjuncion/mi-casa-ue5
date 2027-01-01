@@ -1,0 +1,22 @@
+name: Idea o tarea
+description: Algo nuevo para hacer o migrar
+labels: [idea]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué querés que haya?
+    validations:
+      required: true
+  - type: textarea
+    id: listo
+    attributes:
+      label: ¿Cómo sabemos que está terminado?
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: zona
+    attributes:
+      label: Zona
+      options: [Casa, Barrio, Ernesto, Mecánicas, Cooperativo, Interfaz, Gráficos, Sonido, Herramientas]

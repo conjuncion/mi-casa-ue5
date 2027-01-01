@@ -1,0 +1,38 @@
+name: Error
+description: Algo no funciona como debería
+labels: [error]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasa?
+      description: Podés arrastrar capturas o videos acá.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: ¿Cómo hago para que pase?
+      placeholder: "1. Entrar al baño  2. Abrir la puerta  3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: ¿Qué debería pasar?
+  - type: input
+    id: version
+    attributes:
+      label: Versión del juego
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: modo
+    attributes:
+      label: Modo
+      options: [Un jugador, Cooperativo (anfitrión), Cooperativo (invitado), Editor]
+  - type: input
+    id: equipo
+    attributes:
+      label: Placa de video y sistema
