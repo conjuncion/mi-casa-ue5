@@ -1,0 +1,443 @@
+#include "Nucleo/PersonajeCasa.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "Engine/LocalPlayer.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "InputModifiers.h"
+#include "Net/UnrealNetwork.h"
+#include "Nucleo/EstadoCasa.h"
+#include "Ernesto/VisitaInicial.h"
+#include "Interfaz/AjustesCasa.h"
+#include "Nucleo/Interactuable.h"
+#include "Objetos/InventarioCasa.h"
+#include "Objetos/ObjetoCasa.h"
+#include "Tension/PercepcionCasa.h"
+
+namespace
+{
+	constexpr float Alcance = 230.f;
+	constexpr float Caminar = 190.f;
+	constexpr float CorrerVel = 370.f;
+	constexpr float Agachado = 95.f;
+	constexpr float OjosDePie = 165.f;
+	constexpr float MediaAltura = 88.f;
+}
+
+APersonajeCasa::APersonajeCasa()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	GetCapsuleComponent()->InitCapsuleSize(26.f, MediaAltura);
+
+	Camara = CreateDefaultSubobject<UCameraComponent>(TEXT("Camara"));
+	Camara->SetupAttachment(GetCapsuleComponent());
+	Camara->SetRelativeLocation(FVector(6.f, 0.f, OjosDePie - MediaAltura));
+	Camara->bUsePawnControlRotation = true;
+	Camara->FieldOfView = 78.f;
+
+	Linterna = CreateDefaultSubobject<USpotLightComponent>(TEXT("Linterna"));
+	Linterna->SetupAttachment(Camara);
+	Linterna->SetRelativeLocation(FVector(12.f, 18.f, -22.f));
+	Linterna->SetIntensityUnits(ELightUnits::Lumens);
+	Linterna->SetIntensity(220.f);
+	Linterna->SetInnerConeAngle(9.f);
+	Linterna->SetOuterConeAngle(24.f);
+	Linterna->SetAttenuationRadius(1400.f);
+	Linterna->SetTemperature(4300.f);
+	Linterna->bUseTemperature = true;
+	Linterna->SetVisibility(false);
+
+	Inventario = CreateDefaultSubobject<UInventarioCasa>(TEXT("Inventario"));
+
+	// El dueño ve su propia sombra completa; el cuerpo se asigna en BP_Inquilino.
+	GetMesh()->SetRelativeLocation(FVector(-14.f, 0.f, -MediaAltura));
+	GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+	GetMesh()->bCastHiddenShadow = true;
+
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	M->NavAgentProps.bCanCrouch = true;
+	M->SetCrouchedHalfHeight(52.f);
+	M->MaxWalkSpeed = Caminar;
+	M->MaxWalkSpeedCrouched = Agachado;
+	M->JumpZVelocity = 300.f;
+	M->AirControl = 0.25f;
+	M->MaxStepHeight = 26.f;
+	M->BrakingDecelerationWalking = 1400.f;
+	M->bPushForceScaledToMass = true;
+	M->PushForceFactor = 12000.f;
+}
+
+void APersonajeCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+{
+	Super::GetLifetimeReplicatedProps(Out);
+	DOREPLIFETIME(APersonajeCasa, Postura);
+	DOREPLIFETIME(APersonajeCasa, LugarOcupado);
+	DOREPLIFETIME(APersonajeCasa, Vida);
+	DOREPLIFETIME_CONDITION(APersonajeCasa, Miedo, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(APersonajeCasa, Pilas, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(APersonajeCasa, Nudo, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(APersonajeCasa, RuidoNudo, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(APersonajeCasa, bCorre, COND_SkipOwner);
+	DOREPLIFETIME(APersonajeCasa, bLinterna);
+}
+
+/* ---- controles: se arman en código para que existan siempre; el menú los reasigna sobre el mapa ---- */
+
+void APersonajeCasa::PawnClientRestart()
+{
+	Super::PawnClientRestart();
+	const APlayerController* PC = Cast<APlayerController>(GetController());
+	const ULocalPlayer* LP = PC ? PC->GetLocalPlayer() : nullptr;
+	if (UEnhancedInputLocalPlayerSubsystem* S = LP ? LP->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr)
+	{
+		if (Mapa) S->AddMappingContext(Mapa, 0);
+	}
+	if (PC && PC->IsLocalController() && !Percepcion)
+	{
+		Percepcion = NewObject<UPercepcionCasa>(this, TEXT("Percepcion"));
+		Percepcion->RegisterComponent();
+		UAjustesCasa::Mis().AlCambiarTeclas.AddWeakLambda(this, [this] { RearmarTeclas(); });
+	}
+}
+
+void APersonajeCasa::SetupPlayerInputComponent(UInputComponent* Entrada)
+{
+	Super::SetupPlayerInputComponent(Entrada);
+	UEnhancedInputComponent* E = CastChecked<UEnhancedInputComponent>(Entrada);
+	Mapa = NewObject<UInputMappingContext>(this);
+
+	auto Nueva = [this](FName N, EInputActionValueType T)
+	{
+		UInputAction* A = NewObject<UInputAction>(Mapa, N);
+		A->ValueType = T;
+		Acciones.Add(N, A);
+		return A;
+	};
+	auto Tecla = [this](UInputAction* A, FKey K, bool bNegar = false, bool bEjeY = false)
+	{
+		FEnhancedActionKeyMapping& M = Mapa->MapKey(A, UAjustesCasa::Tecla(A->GetFName(), K));
+		if (bEjeY) M.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Mapa));
+		if (bNegar) M.Modifiers.Add(NewObject<UInputModifierNegate>(Mapa));
+	};
+
+	UInputAction* IAMover = Nueva("IA_Mover", EInputActionValueType::Axis2D);
+	Tecla(IAMover, EKeys::W, false, true);
+	Tecla(IAMover, EKeys::S, true, true);
+	Tecla(IAMover, EKeys::D);
+	Tecla(IAMover, EKeys::A, true);
+	Tecla(IAMover, EKeys::Gamepad_Left2D);
+	E->BindAction(IAMover, ETriggerEvent::Triggered, this, &APersonajeCasa::Mover);
+	E->BindAction(IAMover, ETriggerEvent::Completed, this, &APersonajeCasa::MoverFin);
+
+	UInputAction* IAMirar = Nueva("IA_Mirar", EInputActionValueType::Axis2D);
+	Tecla(IAMirar, EKeys::Mouse2D);
+	Tecla(IAMirar, EKeys::Gamepad_Right2D);
+	E->BindAction(IAMirar, ETriggerEvent::Triggered, this, &APersonajeCasa::Mirar);
+
+	auto Boton = [&](FName N, TArray<FKey> Ks, auto&& F)
+	{
+		UInputAction* A = Nueva(N, EInputActionValueType::Boolean);
+		for (const FKey& K : Ks) Mapa->MapKey(A, UAjustesCasa::Tecla(N, K));
+		E->BindActionValueLambda(A, ETriggerEvent::Started, [F](const FInputActionValue&) { F(); });
+		return A;
+	};
+
+	UInputAction* IACorrer = Boton("IA_Correr", {EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick}, [this] { Correr(true); });
+	E->BindActionValueLambda(IACorrer, ETriggerEvent::Completed, [this](const FInputActionValue&) { Correr(false); });
+	Boton("IA_Agacharse", {EKeys::C, EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right}, [this] { Agachar(); });
+	Boton("IA_Saltar", {EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, [this] { if (Postura == EPostura::DePie) Jump(); });
+	Boton("IA_Usar", {EKeys::E, EKeys::Gamepad_FaceButton_Left}, [this] { TeclaUsar(); });
+	Boton("IA_Agarrar", {EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger}, [this] { TeclaAgarrar(); });
+	Boton("IA_Lanzar", {EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger}, [this] { TeclaLanzar(); });
+	Boton("IA_Soltar", {EKeys::Q, EKeys::Gamepad_DPad_Down}, [this] { TeclaSoltar(); });
+	Boton("IA_Combinar", {EKeys::G, EKeys::Gamepad_FaceButton_Top}, [this] { TeclaCombinar(); });
+	Boton("IA_Linterna", {EKeys::L, EKeys::Gamepad_DPad_Up}, [this] { TeclaLinterna(); });
+	Boton("IA_Lugar1", {EKeys::One}, [this] { TeclaLugar(0); });
+	Boton("IA_Lugar2", {EKeys::Two}, [this] { TeclaLugar(1); });
+	Boton("IA_Lugar3", {EKeys::Three}, [this] { TeclaLugar(2); });
+	Boton("IA_Lugar4", {EKeys::Four}, [this] { TeclaLugar(3); });
+
+	Boton("IA_Esconderse", {EKeys::F, EKeys::Gamepad_DPad_Left}, [this] { TeclaUsar(); });
+	Boton("IA_Pilas", {EKeys::P}, [this] { ServidorGesto(EGestoCasa::Pilas); });
+	Boton("IA_Golpear", {EKeys::B, EKeys::Gamepad_DPad_Right}, [this] { ServidorGesto(EGestoCasa::Golpear); });
+	Boton("IA_Saltear", {EKeys::Enter}, [this] { ServidorGesto(EGestoCasa::Saltear); });
+
+	UInputAction* IARueda = Nueva("IA_Rueda", EInputActionValueType::Axis1D);
+	Mapa->MapKey(IARueda, EKeys::MouseWheelAxis);
+	E->BindAction(IARueda, ETriggerEvent::Triggered, this, &APersonajeCasa::Rueda);
+}
+
+void APersonajeCasa::Mover(const FInputActionValue& V)
+{
+	const FVector2D D = V.Get<FVector2D>();
+	if (Postura == EPostura::Atado)
+	{
+		const int32 Lado = D.X > 0.5f ? 1 : (D.X < -0.5f ? -1 : 0);
+		if (Lado != 0 && Lado != UltimoTiron) { UltimoTiron = Lado; ServidorTironear(Lado); }
+		return;
+	}
+	if (Postura != EPostura::DePie)
+	{
+		if (Postura != EPostura::Manejando && D.SizeSquared() > 0.5f && LugarOcupado) ServidorLevantarse();
+		return;
+	}
+	const FRotator Giro(0.f, GetControlRotation().Yaw, 0.f);
+	AddMovementInput(Giro.RotateVector(FVector::ForwardVector), D.Y);
+	AddMovementInput(Giro.RotateVector(FVector::RightVector), D.X);
+}
+
+void APersonajeCasa::MoverFin(const FInputActionValue&) {}
+
+void APersonajeCasa::Mirar(const FInputActionValue& V)
+{
+	const FVector2D D = UAjustesCasa::Mirada(V.Get<FVector2D>());
+	AddControllerYawInput(D.X);
+	AddControllerPitchInput(D.Y);
+}
+
+void APersonajeCasa::Correr(bool b)
+{
+	bCorre = b;
+	AplicarVelocidad();
+	if (!HasAuthority()) ServidorCorrer(b);
+}
+void APersonajeCasa::ServidorCorrer_Implementation(bool b) { bCorre = b; AplicarVelocidad(); }
+void APersonajeCasa::AplicarVelocidad() { GetCharacterMovement()->MaxWalkSpeed = bCorre ? CorrerVel : Caminar; }
+
+void APersonajeCasa::Agachar()
+{
+	if (Postura != EPostura::DePie) return;
+	if (bIsCrouched) UnCrouch(); else Crouch();
+}
+
+void APersonajeCasa::TeclaUsar()
+{
+	if (Postura == EPostura::Atado) return;
+	if (ActorMirado.IsValid()) ServidorUsar(ActorMirado.Get());
+	else if (Postura != EPostura::DePie) ServidorLevantarse();
+}
+void APersonajeCasa::TeclaAgarrar() { if (Postura != EPostura::Atado && ActorMirado.IsValid()) ServidorAgarrar(ActorMirado.Get()); }
+void APersonajeCasa::TeclaLanzar() { ServidorSoltar(620.f, HaciaDonde()); }
+void APersonajeCasa::TeclaSoltar() { ServidorSoltar(40.f, HaciaDonde()); }
+void APersonajeCasa::TeclaCombinar() { if (Postura != EPostura::Atado) ServidorCombinar(ActorMirado.Get()); }
+void APersonajeCasa::TeclaLinterna() { ServidorLinterna(!bLinterna); }
+void APersonajeCasa::TeclaLugar(int32 i) { ServidorElegir(i); }
+void APersonajeCasa::Rueda(const FInputActionValue& V)
+{
+	const int32 Paso = V.Get<float>() > 0.f ? -1 : 1;
+	ServidorElegir((Inventario->Elegido() + Paso + UInventarioCasa::Lugares) % UInventarioCasa::Lugares);
+}
+
+void APersonajeCasa::RearmarTeclas()
+{
+	// Acciones nuevas sobre un componente de entrada nuevo: es lo más simple y no deja teclas viejas.
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC || !InputComponent) return;
+	if (UEnhancedInputLocalPlayerSubsystem* S = PC->GetLocalPlayer() ? PC->GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr)
+	{
+		if (Mapa) S->RemoveMappingContext(Mapa);
+	}
+	DestroyPlayerInputComponent();
+	PawnClientRestart();
+}
+
+void APersonajeCasa::ServidorGesto_Implementation(EGestoCasa Gesto)
+{
+	AEstadoCasa* S = AEstadoCasa::De(this);
+	if (!S) return;
+	switch (Gesto)
+	{
+	case EGestoCasa::Pilas:
+		if (AObjetoCasa* O = Inventario->EnMano(); O && O->Tipo == TEXT("Pilas"))
+		{
+			Inventario->Soltar(0.f, FVector::ZeroVector);
+			O->Destroy();
+			Pilas = 1.f;
+		}
+		break;
+	case EGestoCasa::Golpear:
+		S->Ruido(GetActorLocation() + GetActorForwardVector() * 60.f, 0.6f, this);
+		break;
+	case EGestoCasa::Saltear:
+		if (AVisitaInicial* V = AVisitaInicial::De(this)) V->Saltear();
+		break;
+	}
+}
+
+/* ---- el servidor revisa distancia y condición antes de hacer nada ---- */
+
+bool APersonajeCasa::AlAlcance(const AActor* Que) const
+{
+	if (!IsValid(Que)) return false;
+	const FBox Caja = Que->GetComponentsBoundingBox(true);
+	const float D2 = Caja.IsValid ? Caja.ComputeSquaredDistanceToPoint(Ojos()) : FVector::DistSquared(Ojos(), Que->GetActorLocation());
+	return D2 <= FMath::Square(Alcance + 70.f);
+}
+
+void APersonajeCasa::ServidorUsar_Implementation(AActor* Que)
+{
+	if (Postura == EPostura::Atado || !AlAlcance(Que) || !Que->Implements<UInteractuable>()) return;
+	if (IInteractuable::Execute_PuedeUsar(Que, this)) IInteractuable::Execute_Usar(Que, this);
+}
+
+void APersonajeCasa::ServidorAgarrar_Implementation(AActor* Que)
+{
+	AObjetoCasa* O = Cast<AObjetoCasa>(Que);
+	if (O && Postura != EPostura::Atado && AlAlcance(O)) Inventario->Agarrar(O);
+}
+void APersonajeCasa::ServidorSoltar_Implementation(float Impulso, FVector_NetQuantizeNormal Dir)
+{
+	if (Postura != EPostura::Atado) Inventario->Soltar(FMath::Clamp(Impulso, 0.f, 650.f), Dir);
+}
+void APersonajeCasa::ServidorElegir_Implementation(int32 i) { Inventario->Elegir(i); }
+void APersonajeCasa::ServidorCombinar_Implementation(AActor* Con)
+{
+	if (Postura != EPostura::Atado && (!Con || AlAlcance(Con))) Inventario->Combinar(Con);
+}
+void APersonajeCasa::ServidorLevantarse_Implementation() { if (Postura != EPostura::Atado) Levantarse(); }
+void APersonajeCasa::ServidorTironear_Implementation(int32 Lado) { if (Postura == EPostura::Atado) AlTironear.Broadcast(this, FMath::Clamp(Lado, -1, 1)); }
+
+void APersonajeCasa::ServidorLinterna_Implementation(bool b)
+{
+	bLinterna = b && Pilas > 0.f && Postura != EPostura::Atado && Inventario->Tiene(TEXT("Linterna"));
+	OnRep_Linterna();
+}
+void APersonajeCasa::OnRep_Linterna() { Linterna->SetVisibility(bLinterna); }
+
+void APersonajeCasa::Ocupar(AActor* Lugar, EPostura Nueva, const FTransform& Donde)
+{
+	if (bIsCrouched) UnCrouch();
+	LugarOcupado = Lugar;
+	Postura = Nueva;
+	OnRep_Postura();
+	TeleportTo(Donde.GetLocation(), Donde.Rotator(), false, true);
+}
+
+void APersonajeCasa::Levantarse()
+{
+	if (Postura == EPostura::DePie) return;
+	Postura = EPostura::DePie;
+	const AActor* Lugar = LugarOcupado;
+	LugarOcupado = nullptr;
+	OnRep_Postura();
+	// Busca un costado libre para no aparecer adentro del mueble.
+	const FVector Base = Lugar ? Lugar->GetActorLocation() : GetActorLocation();
+	for (int32 i = 0; i < 16; ++i)
+	{
+		const float R = i < 8 ? 75.f : 130.f;
+		const FVector P = FVector(Base.X, Base.Y, MediaAltura + 2.f) + FRotator(0.f, GetActorRotation().Yaw + i * 45.f, 0.f).Vector() * R;
+		if (TeleportTo(P, GetActorRotation(), true)) { TeleportTo(P, GetActorRotation()); return; }
+	}
+}
+
+void APersonajeCasa::OnRep_Postura()
+{
+	const bool bLibre = Postura == EPostura::DePie;
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldDynamic, bLibre ? ECR_Block : ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldStatic, bLibre ? ECR_Block : ECR_Ignore);
+	GetCharacterMovement()->SetMovementMode(bLibre ? MOVE_Walking : MOVE_None);
+}
+
+/* ---- vida ---- */
+
+void APersonajeCasa::Lastimar(float Cuanto, const FString& Por)
+{
+	if (!HasAuthority() || Cuanto <= 0.f) return;
+	Vida = FMath::Max(0.f, Vida - Cuanto);
+	Miedo = FMath::Min(1.f, Miedo + Cuanto * 0.5f);
+	if (Vida > 0.f) return;
+	// Nunca un cartel de muerte: te desmayás y despertás en la casa.
+	Vida = 0.35f;
+	if (bLinterna) { bLinterna = false; OnRep_Linterna(); }
+	TeleportTo(FVector(-330.f, -300.f, MediaAltura + 4.f), FRotator(0.f, 90.f, 0.f), false, true);
+	if (AEstadoCasa* S = AEstadoCasa::De(this)) S->Decir(TEXT(""), TEXT("Te desmayaste. Alguien te trajo a tu pieza."), 5.f);
+	UE_LOG(LogMiCasa, Log, TEXT("%s se desmayó: %s"), *GetName(), *Por);
+}
+
+void APersonajeCasa::Curar(float CuantaVida, float CuantaCalma)
+{
+	Vida = FMath::Clamp(Vida + CuantaVida, 0.f, 1.f);
+	Miedo = FMath::Clamp(Miedo - CuantaCalma, 0.f, 1.f);
+}
+
+void APersonajeCasa::Landed(const FHitResult& Golpe)
+{
+	Super::Landed(Golpe);
+	if (!HasAuthority()) return;
+	const float Caida = (AlturaCaida - GetActorLocation().Z) / 100.f;
+	if (AEstadoCasa* S = AEstadoCasa::De(this)) S->Ruido(GetActorLocation(), FMath::Clamp(0.12f + Caida * 0.25f, 0.f, 0.8f), this);
+	if (Caida > 1.3f) Lastimar((Caida - 1.3f) * 0.28f, TEXT("caída"));
+}
+
+/* ---- cada cuadro ---- */
+
+FVector APersonajeCasa::Ojos() const { return Camara->GetComponentLocation(); }
+FVector APersonajeCasa::HaciaDonde() const { return GetBaseAimRotation().Vector(); }
+
+FText APersonajeCasa::TextoMirado() const
+{
+	const AActor* A = ActorMirado.Get();
+	return A && A->Implements<UInteractuable>() ? IInteractuable::Execute_TextoUsar(A, this) : FText::GetEmpty();
+}
+
+void APersonajeCasa::Tick(float Dt)
+{
+	Super::Tick(Dt);
+
+	if (GetCharacterMovement()->IsFalling()) AlturaCaida = FMath::Max(AlturaCaida, GetActorLocation().Z);
+	else AlturaCaida = GetActorLocation().Z;
+
+	const float Vel = GetVelocity().Size2D();
+	if (IsLocallyControlled())
+	{
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(MirarCasa), true, this);
+		if (AActor* Mano = Inventario->EnMano()) Q.AddIgnoredActor(Mano);
+		if (LugarOcupado && Postura == EPostura::Escondido) Q.AddIgnoredActor(LugarOcupado);
+		FHitResult G;
+		const FVector De = Ojos(), A = De + HaciaDonde() * Alcance;
+		AActor* Nuevo = nullptr;
+		if (GetWorld()->LineTraceSingleByChannel(G, De, A, ECC_Visibility, Q)) Nuevo = G.GetActor();
+		// Lo chico cuesta apuntarlo: si el rayo fino no da con nada útil, prueba uno con 6 cm de margen.
+		if (!Nuevo || !Nuevo->Implements<UInteractuable>())
+		{
+			if (GetWorld()->SweepSingleByChannel(G, De, Nuevo ? G.ImpactPoint : A, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(6.f), Q)
+				&& G.GetActor() && G.GetActor()->Implements<UInteractuable>()) Nuevo = G.GetActor();
+		}
+		ActorMirado = Nuevo && Nuevo->Implements<UInteractuable>() ? Nuevo : nullptr;
+
+		// Cámara: altura de ojos según la postura y un balanceo apenas perceptible.
+		const float Ojo = Postura == EPostura::Acostado ? 30.f : Postura == EPostura::Sentado || Postura == EPostura::Atado ? 30.f
+			: bIsCrouched ? 46.f : OjosDePie - MediaAltura;
+		Balanceo += Dt * Vel * 0.062f;
+		const float Peso = GetCharacterMovement()->IsMovingOnGround() ? FMath::Clamp(Vel / 400.f, 0.f, 1.f) : 0.f;
+		FVector L = Camara->GetRelativeLocation();
+		L.Z = FMath::FInterpTo(L.Z, Ojo + FMath::Sin(Balanceo) * 1.3f * Peso, Dt, 11.f);
+		L.Y = FMath::FInterpTo(L.Y, FMath::Sin(Balanceo * 0.5f) * 0.9f * Peso, Dt, 11.f);
+		Camara->SetRelativeLocation(L);
+	}
+
+	if (!HasAuthority()) return;
+
+	// Los pasos suenan: agachado casi nada, caminando poco, corriendo se oye en toda la casa.
+	if (GetCharacterMovement()->IsMovingOnGround() && Vel > 30.f && (ProximoPaso -= Vel * Dt) <= 0.f)
+	{
+		ProximoPaso = EstaCorriendo() ? 105.f : 72.f;
+		if (AEstadoCasa* S = AEstadoCasa::De(this)) S->Ruido(GetActorLocation(), bIsCrouched ? 0.03f : EstaCorriendo() ? 0.42f : 0.1f, this);
+	}
+	if (bLinterna)
+	{
+		Pilas = FMath::Max(0.f, Pilas - Dt / 600.f);
+		if (Pilas <= 0.f || !Inventario->Tiene(TEXT("Linterna"))) { bLinterna = false; OnRep_Linterna(); }
+	}
+	const AEstadoCasa* S = AEstadoCasa::De(this);
+	const float Meta = !S ? 0.f : S->NivelErnesto == ENivelErnesto::TeVio ? 0.9f : S->NivelErnesto == ENivelErnesto::Busca ? 0.5f : 0.f;
+	Miedo = FMath::FInterpTo(Miedo, FMath::Max(Meta, Postura == EPostura::Atado ? 0.9f : 0.f), Dt, Meta > Miedo ? 0.6f : 0.05f);
+}

@@ -1,0 +1,110 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "InputActionValue.h"
+#include "PersonajeCasa.generated.h"
+
+class UCameraComponent;
+class UInputAction;
+class UInputMappingContext;
+class UInventarioCasa;
+class UPercepcionCasa;
+class USpotLightComponent;
+
+UENUM(BlueprintType)
+enum class EPostura : uint8 { DePie, Sentado, Acostado, Escondido, Atado, Manejando };
+
+UENUM()
+enum class EGestoCasa : uint8 { Pilas, Golpear, Saltear };
+
+/** El inquilino. El cliente mira y pide; el servidor resuelve. */
+UCLASS()
+class MICASA_API APersonajeCasa : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	APersonajeCasa();
+	virtual void Tick(float Dt) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* Entrada) override;
+	virtual void PawnClientRestart() override;
+	virtual void Landed(const FHitResult& Golpe) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+
+	UFUNCTION(BlueprintPure, Category = "Casa") AActor* Mirado() const { return ActorMirado.Get(); }
+	UFUNCTION(BlueprintPure, Category = "Casa") FText TextoMirado() const;
+	UFUNCTION(BlueprintPure, Category = "Casa") bool EstaAcostado() const { return Postura == EPostura::Acostado; }
+	UFUNCTION(BlueprintPure, Category = "Casa") bool EstaEscondido() const { return Postura == EPostura::Escondido; }
+	UFUNCTION(BlueprintPure, Category = "Casa") bool EstaCorriendo() const { return bCorre && GetVelocity().SizeSquared2D() > 2500.f; }
+	UFUNCTION(BlueprintPure, Category = "Casa") bool LinternaPrendida() const { return bLinterna; }
+	UFUNCTION(BlueprintPure, Category = "Casa") FVector Ojos() const;
+	UFUNCTION(BlueprintPure, Category = "Casa") FVector HaciaDonde() const;
+
+	/** Servidor: ocupa un lugar (silla, cama, escondite). Cualquier tecla de movimiento lo saca, salvo atado. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Casa") void Ocupar(AActor* Lugar, EPostura Nueva, const FTransform& Donde);
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Casa") void Levantarse();
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Casa") void Lastimar(float Cuanto, const FString& Por);
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Casa") void Curar(float CuantaVida, float CuantaCalma);
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UCameraComponent> Camara;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<USpotLightComponent> Linterna;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInventarioCasa> Inventario;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Postura, BlueprintReadOnly, Category = "Casa") EPostura Postura = EPostura::DePie;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") TObjectPtr<AActor> LugarOcupado;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Vida = 1.f;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Miedo = 0.f;
+	/** Pilas de la linterna, 0 a 1. Se gastan en unos 10 minutos. */
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Casa") float Pilas = 1.f;
+
+	/** Nudo de la silla del fondo, 0 a 1, y ruido hecho al aflojarlo. Los maneja ACapturaCasa. */
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Casa") float Nudo = 0.f;
+	UPROPERTY(Replicated, BlueprintReadWrite, Category = "Casa") float RuidoNudo = 0.f;
+	/** Servidor: tirón de soga al alternar A y D (-1 o 1). */
+	TMulticastDelegate<void(APersonajeCasa*, int32)> AlTironear;
+
+protected:
+	void Mover(const FInputActionValue& V);
+	void MoverFin(const FInputActionValue& V);
+	void Mirar(const FInputActionValue& V);
+	void Correr(bool b);
+	void Agachar();
+	void TeclaUsar();
+	void TeclaAgarrar();
+	void TeclaLanzar();
+	void TeclaSoltar();
+	void TeclaCombinar();
+	void TeclaLinterna();
+	void TeclaLugar(int32 i);
+	void Rueda(const FInputActionValue& V);
+
+	UFUNCTION(Server, Reliable) void ServidorUsar(AActor* Que);
+	UFUNCTION(Server, Reliable) void ServidorAgarrar(AActor* Que);
+	UFUNCTION(Server, Reliable) void ServidorSoltar(float Impulso, FVector_NetQuantizeNormal Dir);
+	UFUNCTION(Server, Reliable) void ServidorElegir(int32 i);
+	UFUNCTION(Server, Reliable) void ServidorCombinar(AActor* Con);
+	UFUNCTION(Server, Reliable) void ServidorCorrer(bool b);
+	UFUNCTION(Server, Reliable) void ServidorLinterna(bool b);
+	UFUNCTION(Server, Reliable) void ServidorLevantarse();
+	UFUNCTION(Server, Reliable) void ServidorGesto(EGestoCasa Gesto);
+	UFUNCTION(Server, Unreliable) void ServidorTironear(int32 Lado);
+	UFUNCTION() void OnRep_Linterna();
+	UFUNCTION() void OnRep_Postura();
+
+	bool AlAlcance(const AActor* Que) const;
+	void AplicarVelocidad();
+	void RearmarTeclas();
+
+	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> Mapa;
+	UPROPERTY(Transient) TMap<FName, TObjectPtr<UInputAction>> Acciones;
+	UPROPERTY(Transient) TObjectPtr<UPercepcionCasa> Percepcion;
+	TWeakObjectPtr<AActor> ActorMirado;
+
+	UPROPERTY(Replicated) bool bCorre = false;
+	UPROPERTY(ReplicatedUsing = OnRep_Linterna) bool bLinterna = false;
+	float AlturaCaida = 0.f;
+	float ProximoPaso = 0.f;
+	float Balanceo = 0.f;
+	int32 UltimoTiron = 0;
+};

@@ -1,0 +1,8580 @@
+{
+ "_leer_primero": {
+  "unidades": "centímetros de Unreal. X = hacia la calle (norte del plano), Y = derecha, Z = arriba. Origen = el mismo del juego web.",
+  "conversion": "web (x,y,z) en metros -> Unreal (X=-z*100, Y=x*100, Z=y*100); giro Unreal = -giro web",
+  "arquitectura": "cajas alineadas a los ejes tal como están en la web. Algunas marcadas muro son en realidad costados de muebles altos (placard, heladera): cruzarlas con interactivos.",
+  "interactivos": "caja que envuelve la zona tocable, no el modelo visual",
+  "luces": "posición y color de referencia; la intensidad se rehace en unidades reales"
+ },
+ "interactivos": [
+  {
+   "nombre": "Cajón",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -351,
+    -421,
+    38
+   ],
+   "tam_cm": [
+    51,
+    35,
+    67
+   ]
+  },
+  {
+   "nombre": "Cajón",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -494,
+    -247,
+    38
+   ],
+   "tam_cm": [
+    65,
+    44,
+    67
+   ]
+  },
+  {
+   "nombre": "PC",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -517,
+    -421,
+    101
+   ],
+   "tam_cm": [
+    41,
+    0,
+    39
+   ]
+  },
+  {
+   "nombre": "Monitor",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -532,
+    -337,
+    107
+   ],
+   "tam_cm": [
+    24,
+    110,
+    32
+   ]
+  },
+  {
+   "nombre": "Silla gamer (sentarse / levantarse)",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -432,
+    -361,
+    92
+   ],
+   "tam_cm": [
+    77,
+    73,
+    99
+   ]
+  },
+  {
+   "nombre": "Cajón de la cama",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -323,
+    -354,
+    17
+   ],
+   "tam_cm": [
+    69,
+    161,
+    22
+   ]
+  },
+  {
+   "nombre": "Pizarra interactiva",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -488,
+    -107,
+    112
+   ],
+   "tam_cm": [
+    60,
+    9,
+    82
+   ]
+  },
+  {
+   "nombre": "Cajón del ropero",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -246,
+    -164,
+    29
+   ],
+   "tam_cm": [
+    18,
+    120,
+    48
+   ]
+  },
+  {
+   "nombre": "Puerta del ropero",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -253,
+    -164,
+    127
+   ],
+   "tam_cm": [
+    5,
+    121,
+    136
+   ]
+  },
+  {
+   "nombre": "Puertita de arriba",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -253,
+    -164,
+    227
+   ],
+   "tam_cm": [
+    5,
+    121,
+    56
+   ]
+  },
+  {
+   "nombre": "Puerta del portón",
+   "ambiente": "calle",
+   "centro_cm": [
+    360,
+    199,
+    110
+   ],
+   "tam_cm": [
+    8,
+    146,
+    220
+   ]
+  },
+  {
+   "nombre": "Puerta del portón",
+   "ambiente": "garage",
+   "centro_cm": [
+    352,
+    199,
+    106
+   ],
+   "tam_cm": [
+    8,
+    145,
+    196
+   ]
+  },
+  {
+   "nombre": "Puerta corrediza",
+   "ambiente": "living",
+   "centro_cm": [
+    -395,
+    -92,
+    104
+   ],
+   "tam_cm": [
+    86,
+    5,
+    208
+   ]
+  },
+  {
+   "nombre": "Puerta",
+   "ambiente": "living",
+   "centro_cm": [
+    -255,
+    110,
+    104
+   ],
+   "tam_cm": [
+    91,
+    7,
+    208
+   ]
+  },
+  {
+   "nombre": "Alarma",
+   "ambiente": "living",
+   "centro_cm": [
+    -318,
+    103,
+    140
+   ],
+   "tam_cm": [
+    16,
+    3,
+    20
+   ]
+  },
+  {
+   "nombre": "Cortina",
+   "ambiente": "living",
+   "centro_cm": [
+    -342,
+    185,
+    201
+   ],
+   "tam_cm": [
+    9,
+    104,
+    83
+   ]
+  },
+  {
+   "nombre": "Cajón del escritorio",
+   "ambiente": "living",
+   "centro_cm": [
+    -425,
+    193,
+    64
+   ],
+   "tam_cm": [
+    117,
+    31,
+    15
+   ]
+  },
+  {
+   "nombre": "Notebook",
+   "ambiente": "living",
+   "centro_cm": [
+    -425,
+    213,
+    92
+   ],
+   "tam_cm": [
+    40,
+    6,
+    27
+   ]
+  },
+  {
+   "nombre": "Botella (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -474,
+    207,
+    88
+   ],
+   "tam_cm": [
+    31,
+    32,
+    23
+   ]
+  },
+  {
+   "nombre": "Botella (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -378,
+    212,
+    89
+   ],
+   "tam_cm": [
+    26,
+    27,
+    24
+   ]
+  },
+  {
+   "nombre": "Portero",
+   "ambiente": "living",
+   "centro_cm": [
+    -555,
+    80,
+    123
+   ],
+   "tam_cm": [
+    6,
+    7,
+    22
+   ]
+  },
+  {
+   "nombre": "Aire acondicionado",
+   "ambiente": "living",
+   "centro_cm": [
+    -550,
+    18,
+    236
+   ],
+   "tam_cm": [
+    20,
+    86,
+    27
+   ]
+  },
+  {
+   "nombre": "Luz",
+   "ambiente": "living",
+   "centro_cm": [
+    -445,
+    51,
+    252
+   ],
+   "tam_cm": [
+    24,
+    24,
+    15
+   ]
+  },
+  {
+   "nombre": "Luz",
+   "ambiente": "living",
+   "centro_cm": [
+    -338,
+    125,
+    116
+   ],
+   "tam_cm": [
+    1,
+    18,
+    11
+   ]
+  },
+  {
+   "nombre": "Puerta del baño",
+   "ambiente": "bano",
+   "centro_cm": [
+    7,
+    -40,
+    104
+   ],
+   "tam_cm": [
+    5,
+    83,
+    208
+   ]
+  },
+  {
+   "nombre": "Canilla",
+   "ambiente": "bano",
+   "centro_cm": [
+    100,
+    -143,
+    79
+   ],
+   "tam_cm": [
+    92,
+    44,
+    17
+   ]
+  },
+  {
+   "nombre": "Mampara de la ducha",
+   "ambiente": "bano",
+   "centro_cm": [
+    193,
+    -75,
+    98
+   ],
+   "tam_cm": [
+    8,
+    178,
+    185
+   ]
+  },
+  {
+   "nombre": "Ducha",
+   "ambiente": "bano",
+   "centro_cm": [
+    240,
+    -143,
+    204
+   ],
+   "tam_cm": [
+    12,
+    12,
+    4
+   ]
+  },
+  {
+   "nombre": "Luz del baño",
+   "ambiente": "bano",
+   "centro_cm": [
+    102,
+    -152,
+    229
+   ],
+   "tam_cm": [
+    51,
+    11,
+    13
+   ]
+  },
+  {
+   "nombre": "Puerta del pasillo",
+   "ambiente": "hall",
+   "centro_cm": [
+    -183,
+    -40,
+    104
+   ],
+   "tam_cm": [
+    5,
+    83,
+    208
+   ]
+  },
+  {
+   "nombre": "Cajón del placard",
+   "ambiente": "hall",
+   "centro_cm": [
+    -90,
+    39,
+    29
+   ],
+   "tam_cm": [
+    120,
+    18,
+    48
+   ]
+  },
+  {
+   "nombre": "Puerta del placard",
+   "ambiente": "hall",
+   "centro_cm": [
+    -90,
+    32,
+    127
+   ],
+   "tam_cm": [
+    121,
+    5,
+    136
+   ]
+  },
+  {
+   "nombre": "Puertita de arriba",
+   "ambiente": "hall",
+   "centro_cm": [
+    -90,
+    32,
+    227
+   ],
+   "tam_cm": [
+    121,
+    5,
+    56
+   ]
+  },
+  {
+   "nombre": "Luz del pasillo",
+   "ambiente": "hall",
+   "centro_cm": [
+    -90,
+    -40,
+    259
+   ],
+   "tam_cm": [
+    24,
+    24,
+    3
+   ]
+  },
+  {
+   "nombre": "Lámpara",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -340,
+    -277,
+    205
+   ],
+   "tam_cm": [
+    44,
+    44,
+    20
+   ]
+  },
+  {
+   "nombre": "Sentarte en la cama",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -278,
+    -354,
+    55
+   ],
+   "tam_cm": [
+    80,
+    190,
+    22
+   ]
+  },
+  {
+   "nombre": "Sentarte en el sillón",
+   "ambiente": "living",
+   "centro_cm": [
+    -380,
+    100,
+    55
+   ],
+   "tam_cm": [
+    62,
+    62,
+    30
+   ]
+  },
+  {
+   "nombre": "Sentarte en el sillón",
+   "ambiente": "living",
+   "centro_cm": [
+    -515,
+    110,
+    55
+   ],
+   "tam_cm": [
+    62,
+    62,
+    30
+   ]
+  },
+  {
+   "nombre": "Puerta del mueble alto",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -406,
+    -419,
+    197
+   ],
+   "tam_cm": [
+    162,
+    4,
+    43
+   ]
+  },
+  {
+   "nombre": "Auriculares (música)",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -533,
+    -235,
+    87
+   ],
+   "tam_cm": [
+    22,
+    20,
+    16
+   ]
+  },
+  {
+   "nombre": "Aire de la pieza",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -542,
+    -327,
+    236
+   ],
+   "tam_cm": [
+    22,
+    82,
+    30
+   ]
+  },
+  {
+   "nombre": "Persiana",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -550,
+    -327,
+    155
+   ],
+   "tam_cm": [
+    4,
+    190,
+    120
+   ]
+  },
+  {
+   "nombre": "Taza",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -525,
+    -267,
+    86
+   ],
+   "tam_cm": [
+    12,
+    12,
+    14
+   ]
+  },
+  {
+   "nombre": "Caja de cartón",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -490,
+    -121,
+    45
+   ],
+   "tam_cm": [
+    77,
+    40,
+    50
+   ]
+  },
+  {
+   "nombre": "Papeles",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -470,
+    -121,
+    86
+   ],
+   "tam_cm": [
+    28,
+    32,
+    28
+   ]
+  },
+  {
+   "nombre": "Zapatillas",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -509,
+    -121,
+    78
+   ],
+   "tam_cm": [
+    34,
+    30,
+    14
+   ]
+  },
+  {
+   "nombre": "Cajas SW",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -522,
+    -437,
+    160
+   ],
+   "tam_cm": [
+    34,
+    20,
+    105
+   ]
+  },
+  {
+   "nombre": "Almohada (agarrar)",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -275,
+    -432,
+    63
+   ],
+   "tam_cm": [
+    63,
+    38,
+    22
+   ]
+  },
+  {
+   "nombre": "Almohadón (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -378,
+    102,
+    56
+   ],
+   "tam_cm": [
+    23,
+    43,
+    37
+   ]
+  },
+  {
+   "nombre": "Almohadón (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -517,
+    108,
+    56
+   ],
+   "tam_cm": [
+    23,
+    43,
+    37
+   ]
+  },
+  {
+   "nombre": "Silla",
+   "ambiente": "garage",
+   "centro_cm": [
+    -120,
+    160,
+    45
+   ],
+   "tam_cm": [
+    40,
+    40,
+    89
+   ]
+  },
+  {
+   "nombre": "Pelota (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -180,
+    230,
+    14
+   ],
+   "tam_cm": [
+    28,
+    28,
+    28
+   ]
+  },
+  {
+   "nombre": "Caja (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -160,
+    490,
+    14
+   ],
+   "tam_cm": [
+    34,
+    34,
+    28
+   ]
+  },
+  {
+   "nombre": "Caja chica (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -160,
+    490,
+    39
+   ],
+   "tam_cm": [
+    28,
+    28,
+    22
+   ]
+  },
+  {
+   "nombre": "Silla",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -855,
+    127,
+    43
+   ],
+   "tam_cm": [
+    49,
+    49,
+    87
+   ]
+  },
+  {
+   "nombre": "Puerta del auto",
+   "ambiente": "garage",
+   "centro_cm": [
+    96,
+    275,
+    82
+   ],
+   "tam_cm": [
+    104,
+    22,
+    86
+   ]
+  },
+  {
+   "nombre": "Puerta del auto",
+   "ambiente": "garage",
+   "centro_cm": [
+    96,
+    435,
+    82
+   ],
+   "tam_cm": [
+    104,
+    22,
+    86
+   ]
+  },
+  {
+   "nombre": "Esconderte debajo del auto",
+   "ambiente": "garage",
+   "centro_cm": [
+    90,
+    277,
+    18
+   ],
+   "tam_cm": [
+    130,
+    14,
+    30
+   ]
+  },
+  {
+   "nombre": "Esconderte debajo del auto",
+   "ambiente": "garage",
+   "centro_cm": [
+    90,
+    433,
+    18
+   ],
+   "tam_cm": [
+    130,
+    14,
+    30
+   ]
+  },
+  {
+   "nombre": "Baúl",
+   "ambiente": "garage",
+   "centro_cm": [
+    -54,
+    355,
+    90
+   ],
+   "tam_cm": [
+    59,
+    150,
+    98
+   ]
+  },
+  {
+   "nombre": "Subirte al auto",
+   "ambiente": "garage",
+   "centro_cm": [
+    78,
+    320,
+    80
+   ],
+   "tam_cm": [
+    40,
+    40,
+    35
+   ]
+  },
+  {
+   "nombre": "Almohada (agarrar)",
+   "ambiente": "dorm",
+   "centro_cm": [
+    40,
+    -470,
+    59
+   ],
+   "tam_cm": [
+    134,
+    40,
+    17
+   ]
+  },
+  {
+   "nombre": "Bolso (agarrar)",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -33,
+    -310,
+    12
+   ],
+   "tam_cm": [
+    40,
+    34,
+    24
+   ]
+  },
+  {
+   "nombre": "Acostarte en la cama",
+   "ambiente": "dorm",
+   "centro_cm": [
+    40,
+    -370,
+    57
+   ],
+   "tam_cm": [
+    120,
+    160,
+    12
+   ]
+  },
+  {
+   "nombre": "Cajón de la mesa de luz",
+   "ambiente": "dorm",
+   "centro_cm": [
+    150,
+    -467,
+    52
+   ],
+   "tam_cm": [
+    40,
+    26,
+    16
+   ]
+  },
+  {
+   "nombre": "Cajón de la mesa de luz",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -70,
+    -467,
+    52
+   ],
+   "tam_cm": [
+    40,
+    26,
+    16
+   ]
+  },
+  {
+   "nombre": "Lámpara del dormitorio",
+   "ambiente": "dorm",
+   "centro_cm": [
+    70,
+    -350,
+    199
+   ],
+   "tam_cm": [
+    46,
+    46,
+    34
+   ]
+  },
+  {
+   "nombre": "Sentarte en el sillón del dormitorio",
+   "ambiente": "dorm",
+   "centro_cm": [
+    179,
+    -360,
+    55
+   ],
+   "tam_cm": [
+    35,
+    45,
+    25
+   ]
+  },
+  {
+   "nombre": "Placard del dormitorio",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -160,
+    -335,
+    130
+   ],
+   "tam_cm": [
+    7,
+    326,
+    255
+   ]
+  },
+  {
+   "nombre": "Puerta del dormitorio",
+   "ambiente": "hall",
+   "centro_cm": [
+    -90,
+    -132,
+    104
+   ],
+   "tam_cm": [
+    83,
+    6,
+    208
+   ]
+  },
+  {
+   "nombre": "Cortina del patio",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -800,
+    -87,
+    227
+   ],
+   "tam_cm": [
+    142,
+    8,
+    22
+   ]
+  },
+  {
+   "nombre": "Cortina del patio",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -655,
+    -87,
+    121
+   ],
+   "tam_cm": [
+    142,
+    8,
+    235
+   ]
+  },
+  {
+   "nombre": "Despensa",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -902,
+    347,
+    96
+   ],
+   "tam_cm": [
+    51,
+    3,
+    186
+   ]
+  },
+  {
+   "nombre": "Freezer",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -842,
+    350,
+    150
+   ],
+   "tam_cm": [
+    61,
+    5,
+    60
+   ]
+  },
+  {
+   "nombre": "Heladera",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -842,
+    350,
+    60
+   ],
+   "tam_cm": [
+    61,
+    5,
+    115
+   ]
+  },
+  {
+   "nombre": "Alacena de la heladera",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -842,
+    352,
+    210
+   ],
+   "tam_cm": [
+    61,
+    3,
+    49
+   ]
+  },
+  {
+   "nombre": "Lavavajillas",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -758,
+    352,
+    47
+   ],
+   "tam_cm": [
+    59,
+    3,
+    77
+   ]
+  },
+  {
+   "nombre": "Bajo mesada",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -676,
+    352,
+    47
+   ],
+   "tam_cm": [
+    101,
+    3,
+    77
+   ]
+  },
+  {
+   "nombre": "Bajo mesada",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -625,
+    120,
+    47
+   ],
+   "tam_cm": [
+    3,
+    56,
+    77
+   ]
+  },
+  {
+   "nombre": "Bajo mesada",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -625,
+    238,
+    47
+   ],
+   "tam_cm": [
+    3,
+    54,
+    77
+   ]
+  },
+  {
+   "nombre": "Ventana al pasillo",
+   "ambiente": "calle",
+   "centro_cm": [
+    -688,
+    411,
+    132
+   ],
+   "tam_cm": [
+    80,
+    3,
+    41
+   ]
+  },
+  {
+   "nombre": "Alacena",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -769,
+    372,
+    206
+   ],
+   "tam_cm": [
+    45,
+    3,
+    87
+   ]
+  },
+  {
+   "nombre": "Alacena",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -674,
+    294,
+    206
+   ],
+   "tam_cm": [
+    141,
+    161,
+    87
+   ]
+  },
+  {
+   "nombre": "Alacena",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -606,
+    85,
+    228
+   ],
+   "tam_cm": [
+    3,
+    100,
+    42
+   ]
+  },
+  {
+   "nombre": "Reloj",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -595,
+    399,
+    179
+   ],
+   "tam_cm": [
+    30,
+    4,
+    30
+   ]
+  },
+  {
+   "nombre": "Cajón de la cocina",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -601,
+    309,
+    46
+   ],
+   "tam_cm": [
+    50,
+    88,
+    75
+   ]
+  },
+  {
+   "nombre": "Cajón de la cocina",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -601,
+    63,
+    46
+   ],
+   "tam_cm": [
+    50,
+    56,
+    75
+   ]
+  },
+  {
+   "nombre": "Horno",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -628,
+    179,
+    42
+   ],
+   "tam_cm": [
+    6,
+    55,
+    51
+   ]
+  },
+  {
+   "nombre": "Hornalla",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -604,
+    179,
+    88
+   ],
+   "tam_cm": [
+    55,
+    53,
+    21
+   ]
+  },
+  {
+   "nombre": "Canilla de la cocina",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -683,
+    381,
+    108
+   ],
+   "tam_cm": [
+    14,
+    26,
+    34
+   ]
+  },
+  {
+   "nombre": "Horno eléctrico",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -620,
+    113,
+    108
+   ],
+   "tam_cm": [
+    3,
+    43,
+    29
+   ]
+  },
+  {
+   "nombre": "Prender horno eléctrico",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -623,
+    80,
+    107
+   ],
+   "tam_cm": [
+    4,
+    5,
+    21
+   ]
+  },
+  {
+   "nombre": "Alacena de la campana",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -606,
+    175,
+    209
+   ],
+   "tam_cm": [
+    3,
+    76,
+    82
+   ]
+  },
+  {
+   "nombre": "Lámpara de la isla",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -800,
+    129,
+    184
+   ],
+   "tam_cm": [
+    34,
+    34,
+    22
+   ]
+  },
+  {
+   "nombre": "Lámpara de la isla",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -730,
+    129,
+    184
+   ],
+   "tam_cm": [
+    34,
+    34,
+    22
+   ]
+  },
+  {
+   "nombre": "Cerrada con llave",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -1042,
+    9,
+    104
+   ],
+   "tam_cm": [
+    4,
+    82,
+    208
+   ]
+  },
+  {
+   "nombre": "Silla alta",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -765,
+    69,
+    51
+   ],
+   "tam_cm": [
+    94,
+    35,
+    103
+   ]
+  },
+  {
+   "nombre": "Silla alta",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -765,
+    184,
+    51
+   ],
+   "tam_cm": [
+    94,
+    35,
+    103
+   ]
+  },
+  {
+   "nombre": "Puerta de la cocina",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -569,
+    -40,
+    104
+   ],
+   "tam_cm": [
+    6,
+    83,
+    208
+   ]
+  },
+  {
+   "nombre": "Leche",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -828,
+    375,
+    98
+   ],
+   "tam_cm": [
+    9,
+    9,
+    22
+   ]
+  },
+  {
+   "nombre": "Gaseosa",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -845,
+    373,
+    99
+   ],
+   "tam_cm": [
+    9,
+    9,
+    24
+   ]
+  },
+  {
+   "nombre": "Yogur",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -860,
+    372,
+    91
+   ],
+   "tam_cm": [
+    13,
+    6,
+    8
+   ]
+  },
+  {
+   "nombre": "Queso",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -830,
+    374,
+    63
+   ],
+   "tam_cm": [
+    12,
+    14,
+    7
+   ]
+  },
+  {
+   "nombre": "Manzana",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -852,
+    372,
+    63
+   ],
+   "tam_cm": [
+    25,
+    8,
+    8
+   ]
+  },
+  {
+   "nombre": "Huevos",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -831,
+    373,
+    34
+   ],
+   "tam_cm": [
+    17,
+    11,
+    5
+   ]
+  },
+  {
+   "nombre": "Verduras",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -852,
+    376,
+    36
+   ],
+   "tam_cm": [
+    30,
+    20,
+    9
+   ]
+  },
+  {
+   "nombre": "Helado",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -830,
+    377,
+    150
+   ],
+   "tam_cm": [
+    14,
+    16,
+    8
+   ]
+  },
+  {
+   "nombre": "Cubitos de hielo",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -852,
+    377,
+    149
+   ],
+   "tam_cm": [
+    14,
+    14,
+    5
+   ]
+  },
+  {
+   "nombre": "Luz del techo de la cocina",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -573,
+    18,
+    120
+   ],
+   "tam_cm": [
+    2,
+    9,
+    12
+   ]
+  },
+  {
+   "nombre": "Olla (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -602,
+    230,
+    99
+   ],
+   "tam_cm": [
+    18,
+    25,
+    16
+   ]
+  },
+  {
+   "nombre": "Cacerola (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -602,
+    260,
+    96
+   ],
+   "tam_cm": [
+    19,
+    26,
+    11
+   ]
+  },
+  {
+   "nombre": "Pava (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -602,
+    293,
+    100
+   ],
+   "tam_cm": [
+    14,
+    19,
+    17
+   ]
+  },
+  {
+   "nombre": "Echar fideos",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -585,
+    312,
+    101
+   ],
+   "tam_cm": [
+    5,
+    7,
+    20
+   ]
+  },
+  {
+   "nombre": "Tostadora",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -645,
+    373,
+    95
+   ],
+   "tam_cm": [
+    9,
+    23,
+    9
+   ]
+  },
+  {
+   "nombre": "Luz del alero",
+   "ambiente": "garage",
+   "centro_cm": [
+    330,
+    230,
+    258
+   ],
+   "tam_cm": [
+    13,
+    13,
+    13
+   ]
+  },
+  {
+   "nombre": "Luz del alero",
+   "ambiente": "garage",
+   "centro_cm": [
+    330,
+    430,
+    258
+   ],
+   "tam_cm": [
+    13,
+    13,
+    13
+   ]
+  },
+  {
+   "nombre": "Aplique del garage",
+   "ambiente": "garage",
+   "centro_cm": [
+    -60,
+    530,
+    245
+   ],
+   "tam_cm": [
+    13,
+    13,
+    13
+   ]
+  },
+  {
+   "nombre": "Llaves de luz del garage",
+   "ambiente": "garage",
+   "centro_cm": [
+    75,
+    118,
+    110
+   ],
+   "tam_cm": [
+    14,
+    8,
+    20
+   ]
+  },
+  {
+   "nombre": "Silla (agarrar)",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -65,
+    -198,
+    44
+   ],
+   "tam_cm": [
+    40,
+    63,
+    94
+   ]
+  },
+  {
+   "nombre": "Llave azul (agarrar)",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -58,
+    -466,
+    68
+   ],
+   "tam_cm": [
+    12,
+    20,
+    7
+   ]
+  },
+  {
+   "nombre": "Candado azul",
+   "ambiente": "hall",
+   "centro_cm": [
+    1,
+    -67,
+    118
+   ],
+   "tam_cm": [
+    5,
+    11,
+    10
+   ]
+  },
+  {
+   "nombre": "Llave del baúl (agarrar)",
+   "ambiente": "calle",
+   "centro_cm": [
+    -565,
+    450,
+    2
+   ],
+   "tam_cm": [
+    12,
+    20,
+    7
+   ]
+  },
+  {
+   "nombre": "Maceta (agarrar)",
+   "ambiente": "calle",
+   "centro_cm": [
+    -446,
+    452,
+    60
+   ],
+   "tam_cm": [
+    47,
+    53,
+    121
+   ]
+  },
+  {
+   "nombre": "Maceta (agarrar)",
+   "ambiente": "calle",
+   "centro_cm": [
+    -565,
+    450,
+    47
+   ],
+   "tam_cm": [
+    37,
+    41,
+    94
+   ]
+  },
+  {
+   "nombre": "Maceta (agarrar)",
+   "ambiente": "calle",
+   "centro_cm": [
+    -347,
+    449,
+    53
+   ],
+   "tam_cm": [
+    42,
+    44,
+    107
+   ]
+  },
+  {
+   "nombre": "Cajón de madera (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -270,
+    490,
+    21
+   ],
+   "tam_cm": [
+    43,
+    43,
+    42
+   ]
+  },
+  {
+   "nombre": "Cajón de madera (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -90,
+    505,
+    21
+   ],
+   "tam_cm": [
+    43,
+    43,
+    42
+   ]
+  },
+  {
+   "nombre": "Cajón de madera (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -30,
+    155,
+    17
+   ],
+   "tam_cm": [
+    35,
+    35,
+    34
+   ]
+  },
+  {
+   "nombre": "Cajón de madera (agarrar)",
+   "ambiente": "calle",
+   "centro_cm": [
+    460,
+    60,
+    17
+   ],
+   "tam_cm": [
+    35,
+    35,
+    34
+   ]
+  },
+  {
+   "nombre": "Vidrio",
+   "ambiente": "calle",
+   "centro_cm": [
+    236,
+    -335,
+    154
+   ],
+   "tam_cm": [
+    6,
+    166,
+    128
+   ]
+  },
+  {
+   "nombre": "Vidrio",
+   "ambiente": "living",
+   "centro_cm": [
+    -321,
+    195,
+    160
+   ],
+   "tam_cm": [
+    6,
+    136,
+    114
+   ]
+  },
+  {
+   "nombre": "Linterna (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -475,
+    13,
+    4
+   ],
+   "tam_cm": [
+    8,
+    22,
+    8
+   ]
+  },
+  {
+   "nombre": "Linterna (agarrar)",
+   "ambiente": "dorm",
+   "centro_cm": [
+    138,
+    -463,
+    71
+   ],
+   "tam_cm": [
+    8,
+    22,
+    8
+   ]
+  },
+  {
+   "nombre": "Timbre",
+   "ambiente": "calle",
+   "centro_cm": [
+    381,
+    90,
+    123
+   ],
+   "tam_cm": [
+    8,
+    14,
+    20
+   ]
+  },
+  {
+   "nombre": "Tabla clavada",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -1036,
+    9,
+    82
+   ],
+   "tam_cm": [
+    3,
+    101,
+    27
+   ]
+  },
+  {
+   "nombre": "Tabla clavada",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -1036,
+    9,
+    152
+   ],
+   "tam_cm": [
+    3,
+    101,
+    27
+   ]
+  },
+  {
+   "nombre": "Teclado numérico",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -1037,
+    72,
+    122
+   ],
+   "tam_cm": [
+    3,
+    16,
+    24
+   ]
+  },
+  {
+   "nombre": "Frasco con una llave roja",
+   "ambiente": "garage",
+   "centro_cm": [
+    150,
+    300,
+    215
+   ],
+   "tam_cm": [
+    22,
+    22,
+    26
+   ]
+  },
+  {
+   "nombre": "Candado rojo",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -1035,
+    9,
+    112
+   ],
+   "tam_cm": [
+    5,
+    14,
+    13
+   ]
+  },
+  {
+   "nombre": "Cajón del placard",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -165,
+    -457,
+    62
+   ],
+   "tam_cm": [
+    6,
+    76,
+    112
+   ]
+  },
+  {
+   "nombre": "Cajón del placard",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -165,
+    -213,
+    62
+   ],
+   "tam_cm": [
+    6,
+    76,
+    112
+   ]
+  },
+  {
+   "nombre": "Lámpara de escritorio",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -519,
+    -237,
+    94
+   ],
+   "tam_cm": [
+    30,
+    18,
+    35
+   ]
+  },
+  {
+   "nombre": "Saludar al vecino",
+   "ambiente": "dorm",
+   "centro_cm": [
+    40,
+    -398,
+    62
+   ],
+   "tam_cm": [
+    40,
+    150,
+    40
+   ]
+  },
+  {
+   "nombre": "Tapa del inodoro",
+   "ambiente": "bano",
+   "centro_cm": [
+    160,
+    -21,
+    44
+   ],
+   "tam_cm": [
+    38,
+    48,
+    5
+   ]
+  },
+  {
+   "nombre": "Tirar la cadena",
+   "ambiente": "bano",
+   "centro_cm": [
+    160,
+    4,
+    79
+   ],
+   "tam_cm": [
+    9,
+    9,
+    5
+   ]
+  },
+  {
+   "nombre": "Bidet",
+   "ambiente": "bano",
+   "centro_cm": [
+    112,
+    -17,
+    42
+   ],
+   "tam_cm": [
+    36,
+    42,
+    20
+   ]
+  },
+  {
+   "nombre": "Ventana del baño",
+   "ambiente": "bano",
+   "centro_cm": [
+    100,
+    13,
+    192
+   ],
+   "tam_cm": [
+    54,
+    1,
+    43
+   ]
+  },
+  {
+   "nombre": "Ventanita del garage",
+   "ambiente": "garage",
+   "centro_cm": [
+    -35,
+    118,
+    193
+   ],
+   "tam_cm": [
+    54,
+    1,
+    43
+   ]
+  },
+  {
+   "nombre": "Balanza: apoyá dos cosas pesadas",
+   "ambiente": "bano",
+   "centro_cm": [
+    34,
+    -138,
+    3
+   ],
+   "tam_cm": [
+    31,
+    31,
+    5
+   ]
+  },
+  {
+   "nombre": "Botiquín",
+   "ambiente": "bano",
+   "centro_cm": [
+    17,
+    -112,
+    145
+   ],
+   "tam_cm": [
+    1,
+    41,
+    49
+   ]
+  },
+  {
+   "nombre": "Microondas",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -607,
+    78,
+    180
+   ],
+   "tam_cm": [
+    3,
+    70,
+    37
+   ]
+  },
+  {
+   "nombre": "Microondas: +10 segundos",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -605,
+    124,
+    172
+   ],
+   "tam_cm": [
+    2,
+    6,
+    5
+   ]
+  },
+  {
+   "nombre": "Microondas: parar",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -605,
+    117,
+    172
+   ],
+   "tam_cm": [
+    2,
+    6,
+    5
+   ]
+  },
+  {
+   "nombre": "Velador",
+   "ambiente": "living",
+   "centro_cm": [
+    -542,
+    213,
+    76
+   ],
+   "tam_cm": [
+    27,
+    27,
+    42
+   ]
+  },
+  {
+   "nombre": "Velador",
+   "ambiente": "dorm",
+   "centro_cm": [
+    150,
+    -480,
+    87
+   ],
+   "tam_cm": [
+    25,
+    25,
+    39
+   ]
+  },
+  {
+   "nombre": "Velador",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -70,
+    -480,
+    87
+   ],
+   "tam_cm": [
+    25,
+    25,
+    39
+   ]
+  },
+  {
+   "nombre": "Cajón del mueble de la tele",
+   "ambiente": "dorm",
+   "centro_cm": [
+    153,
+    -224,
+    32
+   ],
+   "tam_cm": [
+    39,
+    25,
+    33
+   ]
+  },
+  {
+   "nombre": "Tele",
+   "ambiente": "dorm",
+   "centro_cm": [
+    183,
+    -220,
+    88
+   ],
+   "tam_cm": [
+    77,
+    47,
+    52
+   ]
+  },
+  {
+   "nombre": "Ventilador",
+   "ambiente": "dorm",
+   "centro_cm": [
+    20,
+    -210,
+    67
+   ],
+   "tam_cm": [
+    42,
+    26,
+    133
+   ]
+  },
+  {
+   "nombre": "Ventilador",
+   "ambiente": "living",
+   "centro_cm": [
+    -366,
+    164,
+    35
+   ],
+   "tam_cm": [
+    42,
+    48,
+    70
+   ]
+  },
+  {
+   "nombre": "Canilla del garage",
+   "ambiente": "garage",
+   "centro_cm": [
+    310,
+    535,
+    64
+   ],
+   "tam_cm": [
+    12,
+    24,
+    18
+   ]
+  },
+  {
+   "nombre": "Térmica",
+   "ambiente": "garage",
+   "centro_cm": [
+    -100,
+    126,
+    140
+   ],
+   "tam_cm": [
+    30,
+    7,
+    10
+   ]
+  },
+  {
+   "nombre": "Tapa del tablero",
+   "ambiente": "garage",
+   "centro_cm": [
+    -100,
+    126,
+    138
+   ],
+   "tam_cm": [
+    40,
+    1,
+    46
+   ]
+  },
+  {
+   "nombre": "Enchufe",
+   "ambiente": "living",
+   "centro_cm": [
+    -498,
+    233,
+    35
+   ],
+   "tam_cm": [
+    8,
+    1,
+    12
+   ]
+  },
+  {
+   "nombre": "Enchufe",
+   "ambiente": "dorm",
+   "centro_cm": [
+    -150,
+    -139,
+    35
+   ],
+   "tam_cm": [
+    8,
+    1,
+    12
+   ]
+  },
+  {
+   "nombre": "Enchufe",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -572,
+    335,
+    112
+   ],
+   "tam_cm": [
+    1,
+    8,
+    12
+   ]
+  },
+  {
+   "nombre": "Enchufe",
+   "ambiente": "garage",
+   "centro_cm": [
+    -175,
+    116,
+    35
+   ],
+   "tam_cm": [
+    8,
+    1,
+    12
+   ]
+  },
+  {
+   "nombre": "Puerta del patio",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -800,
+    -94,
+    112
+   ],
+   "tam_cm": [
+    140,
+    10,
+    220
+   ]
+  },
+  {
+   "nombre": "Desodorante (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -210,
+    490,
+    14
+   ],
+   "tam_cm": [
+    5,
+    5,
+    19
+   ]
+  },
+  {
+   "nombre": "Aerosol de pintura (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -225,
+    478,
+    16
+   ],
+   "tam_cm": [
+    7,
+    7,
+    22
+   ]
+  },
+  {
+   "nombre": "Matafuegos (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    236,
+    527,
+    23
+   ],
+   "tam_cm": [
+    17,
+    12,
+    44
+   ]
+  },
+  {
+   "nombre": "Destornillador (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -190,
+    511,
+    6
+   ],
+   "tam_cm": [
+    3,
+    21,
+    3
+   ]
+  },
+  {
+   "nombre": "Crisol (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -605,
+    214,
+    101
+   ],
+   "tam_cm": [
+    10,
+    29,
+    11
+   ]
+  },
+  {
+   "nombre": "Masilla (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -225,
+    505,
+    5
+   ],
+   "tam_cm": [
+    11,
+    13,
+    4
+   ]
+  },
+  {
+   "nombre": "Vaso (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -835,
+    105,
+    115
+   ],
+   "tam_cm": [
+    7,
+    7,
+    10
+   ]
+  },
+  {
+   "nombre": "Vaso (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -600,
+    320,
+    101
+   ],
+   "tam_cm": [
+    7,
+    7,
+    10
+   ]
+  },
+  {
+   "nombre": "Dormilón (gotas) (agarrar)",
+   "ambiente": "dorm",
+   "centro_cm": [
+    162,
+    -466,
+    78
+   ],
+   "tam_cm": [
+    4,
+    4,
+    11
+   ]
+  },
+  {
+   "nombre": "Vela (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -700,
+    142,
+    115
+   ],
+   "tam_cm": [
+    5,
+    5,
+    10
+   ]
+  },
+  {
+   "nombre": "Ladrillo (agarrar)",
+   "ambiente": "patio",
+   "centro_cm": [
+    -886,
+    -322,
+    7
+   ],
+   "tam_cm": [
+    40,
+    29,
+    6
+   ]
+  },
+  {
+   "nombre": "Ladrillo (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -135,
+    515,
+    7
+   ],
+   "tam_cm": [
+    12,
+    24,
+    6
+   ]
+  },
+  {
+   "nombre": "Clavo (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -200,
+    497,
+    6
+   ],
+   "tam_cm": [
+    5,
+    7,
+    10
+   ]
+  },
+  {
+   "nombre": "Cinta adhesiva (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -242,
+    508,
+    5
+   ],
+   "tam_cm": [
+    10,
+    10,
+    5
+   ]
+  },
+  {
+   "nombre": "Soga (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    40,
+    500,
+    7
+   ],
+   "tam_cm": [
+    21,
+    21,
+    7
+   ]
+  },
+  {
+   "nombre": "Pegamento (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -390,
+    200,
+    88
+   ],
+   "tam_cm": [
+    4,
+    4,
+    12
+   ]
+  },
+  {
+   "nombre": "Plomada (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -46,
+    518,
+    8
+   ],
+   "tam_cm": [
+    12,
+    9,
+    9
+   ]
+  },
+  {
+   "nombre": "Lata vacía (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -210,
+    518,
+    8
+   ],
+   "tam_cm": [
+    8,
+    8,
+    10
+   ]
+  },
+  {
+   "nombre": "Lata vacía (agarrar)",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -860,
+    110,
+    115
+   ],
+   "tam_cm": [
+    8,
+    8,
+    10
+   ]
+  },
+  {
+   "nombre": "Mochila (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -528,
+    82,
+    25
+   ],
+   "tam_cm": [
+    27,
+    30,
+    46
+   ]
+  },
+  {
+   "nombre": "Gancho con polea",
+   "ambiente": "garage",
+   "centro_cm": [
+    -90,
+    260,
+    272
+   ],
+   "tam_cm": [
+    30,
+    30,
+    36
+   ]
+  },
+  {
+   "nombre": "Prender el horno",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -630,
+    155,
+    80
+   ],
+   "tam_cm": [
+    6,
+    7,
+    7
+   ]
+  },
+  {
+   "nombre": "Mate",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -624,
+    242,
+    100
+   ],
+   "tam_cm": [
+    10,
+    10,
+    20
+   ]
+  },
+  {
+   "nombre": "Yerba La Cuadra",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -617,
+    262,
+    101
+   ],
+   "tam_cm": [
+    8,
+    12,
+    20
+   ]
+  },
+  {
+   "nombre": "Termo",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -620,
+    276,
+    105
+   ],
+   "tam_cm": [
+    10,
+    12,
+    28
+   ]
+  },
+  {
+   "nombre": "Patineta",
+   "ambiente": "calle",
+   "centro_cm": [
+    475,
+    20,
+    15
+   ],
+   "tam_cm": [
+    36,
+    90,
+    30
+   ]
+  },
+  {
+   "nombre": "Auto",
+   "ambiente": "calle",
+   "centro_cm": [
+    515,
+    -1060,
+    70
+   ],
+   "tam_cm": [
+    160,
+    360,
+    140
+   ]
+  },
+  {
+   "nombre": "Jugar al truco o al uno",
+   "ambiente": "patio",
+   "centro_cm": [
+    -755,
+    -275,
+    75
+   ],
+   "tam_cm": [
+    100,
+    100,
+    30
+   ]
+  },
+  {
+   "nombre": "Arbolito",
+   "ambiente": "fondo",
+   "centro_cm": [
+    -1805,
+    -250,
+    95
+   ],
+   "tam_cm": [
+    90,
+    90,
+    170
+   ]
+  },
+  {
+   "nombre": "Lámpara colgante",
+   "ambiente": "fondo",
+   "centro_cm": [
+    -1430,
+    220,
+    202
+   ],
+   "tam_cm": [
+    76,
+    76,
+    49
+   ]
+  },
+  {
+   "nombre": "Lámpara colgante",
+   "ambiente": "fondo",
+   "centro_cm": [
+    -1400,
+    -160,
+    202
+   ],
+   "tam_cm": [
+    76,
+    76,
+    49
+   ]
+  },
+  {
+   "nombre": "Velador del living",
+   "ambiente": "fondo",
+   "centro_cm": [
+    -1730,
+    385,
+    107
+   ],
+   "tam_cm": [
+    50,
+    50,
+    40
+   ]
+  },
+  {
+   "nombre": "Lámpara de pie",
+   "ambiente": "fondo",
+   "centro_cm": [
+    -1590,
+    -285,
+    190
+   ],
+   "tam_cm": [
+    50,
+    50,
+    40
+   ]
+  },
+  {
+   "nombre": "Llave de luz del living",
+   "ambiente": "fondo",
+   "centro_cm": [
+    -1056,
+    74,
+    115
+   ],
+   "tam_cm": [
+    2,
+    9,
+    12
+   ]
+  },
+  {
+   "nombre": "Hablar",
+   "ambiente": "calle",
+   "centro_cm": [
+    1047,
+    -1059,
+    88
+   ],
+   "tam_cm": [
+    55,
+    62,
+    175
+   ]
+  },
+  {
+   "nombre": "Hablar",
+   "ambiente": "calle",
+   "centro_cm": [
+    1047,
+    -429,
+    88
+   ],
+   "tam_cm": [
+    55,
+    62,
+    175
+   ]
+  },
+  {
+   "nombre": "Hablar",
+   "ambiente": "calle",
+   "centro_cm": [
+    1047,
+    -234,
+    88
+   ],
+   "tam_cm": [
+    55,
+    62,
+    175
+   ]
+  },
+  {
+   "nombre": "Hablar",
+   "ambiente": "calle",
+   "centro_cm": [
+    278,
+    -1373,
+    88
+   ],
+   "tam_cm": [
+    62,
+    55,
+    175
+   ]
+  },
+  {
+   "nombre": "Hablar",
+   "ambiente": "calle",
+   "centro_cm": [
+    -78,
+    1373,
+    88
+   ],
+   "tam_cm": [
+    62,
+    55,
+    175
+   ]
+  },
+  {
+   "nombre": "Golpear la puerta",
+   "ambiente": "calle",
+   "centro_cm": [
+    1095,
+    -1059,
+    105
+   ],
+   "tam_cm": [
+    30,
+    100,
+    200
+   ]
+  },
+  {
+   "nombre": "Golpear la puerta",
+   "ambiente": "calle",
+   "centro_cm": [
+    1095,
+    -429,
+    105
+   ],
+   "tam_cm": [
+    30,
+    100,
+    200
+   ]
+  },
+  {
+   "nombre": "Golpear la puerta",
+   "ambiente": "calle",
+   "centro_cm": [
+    1095,
+    -234,
+    105
+   ],
+   "tam_cm": [
+    30,
+    100,
+    200
+   ]
+  },
+  {
+   "nombre": "Golpear la puerta",
+   "ambiente": "calle",
+   "centro_cm": [
+    278,
+    -1325,
+    105
+   ],
+   "tam_cm": [
+    100,
+    30,
+    200
+   ]
+  },
+  {
+   "nombre": "Golpear la puerta",
+   "ambiente": "calle",
+   "centro_cm": [
+    -78,
+    1325,
+    105
+   ],
+   "tam_cm": [
+    100,
+    30,
+    200
+   ]
+  },
+  {
+   "nombre": "Teléfono público",
+   "ambiente": "calle",
+   "centro_cm": [
+    1078,
+    909,
+    135
+   ],
+   "tam_cm": [
+    30,
+    45,
+    60
+   ]
+  },
+  {
+   "nombre": "Pilas (agarrar)",
+   "ambiente": "living",
+   "centro_cm": [
+    -462,
+    202,
+    80
+   ],
+   "tam_cm": [
+    5,
+    4,
+    1
+   ]
+  },
+  {
+   "nombre": "Cable (agarrar)",
+   "ambiente": "garage",
+   "centro_cm": [
+    -110,
+    505,
+    5
+   ],
+   "tam_cm": [
+    13,
+    13,
+    4
+   ]
+  },
+  {
+   "nombre": "Boca de luz",
+   "ambiente": "living",
+   "centro_cm": [
+    -340,
+    45,
+    260
+   ],
+   "tam_cm": [
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "nombre": "Boca de luz",
+   "ambiente": "garage",
+   "centro_cm": [
+    -50,
+    240,
+    304
+   ],
+   "tam_cm": [
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "nombre": "Boca de luz",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -760,
+    -10,
+    259
+   ],
+   "tam_cm": [
+    34,
+    34,
+    34
+   ]
+  },
+  {
+   "nombre": "Lista",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -850,
+    349,
+    144
+   ],
+   "tam_cm": [
+    13,
+    2,
+    17
+   ]
+  },
+  {
+   "nombre": "Llave de luz",
+   "ambiente": "bano",
+   "centro_cm": [
+    11,
+    -101,
+    115
+   ],
+   "tam_cm": [
+    1,
+    9,
+    13
+   ]
+  },
+  {
+   "nombre": "Llave de luz",
+   "ambiente": "hall",
+   "centro_cm": [
+    -179,
+    21,
+    115
+   ],
+   "tam_cm": [
+    1,
+    9,
+    13
+   ]
+  },
+  {
+   "nombre": "Llave de luz",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -554,
+    -101,
+    115
+   ],
+   "tam_cm": [
+    1,
+    9,
+    13
+   ]
+  },
+  {
+   "nombre": "Llave de luz",
+   "ambiente": "cocina",
+   "centro_cm": [
+    -586,
+    -101,
+    115
+   ],
+   "tam_cm": [
+    1,
+    9,
+    13
+   ]
+  },
+  {
+   "nombre": "Llave de luz",
+   "ambiente": "living",
+   "centro_cm": [
+    -190,
+    104,
+    115
+   ],
+   "tam_cm": [
+    9,
+    1,
+    13
+   ]
+  },
+  {
+   "nombre": "Las reglas de la casa",
+   "ambiente": "pieza",
+   "centro_cm": [
+    -315,
+    -99,
+    145
+   ],
+   "tam_cm": [
+    32,
+    10,
+    42
+   ]
+  }
+ ],
+ "objetos": [
+  {
+   "nombre": "Almohada",
+   "ambiente": "pieza",
+   "pos_cm": [
+    -275,
+    -432,
+    59
+   ],
+   "radio_cm": 24,
+   "alto_cm": 13,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Almohada",
+   "ambiente": "pieza",
+   "pos_cm": [
+    -275,
+    -434,
+    69
+   ],
+   "radio_cm": 24,
+   "alto_cm": 11,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Almohadón",
+   "ambiente": "living",
+   "pos_cm": [
+    -378,
+    102,
+    56
+   ],
+   "radio_cm": 21.7,
+   "alto_cm": 36.9,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Almohadón",
+   "ambiente": "living",
+   "pos_cm": [
+    -517,
+    108,
+    56
+   ],
+   "radio_cm": 21.7,
+   "alto_cm": 36.9,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Silla",
+   "ambiente": "garage",
+   "pos_cm": [
+    -120,
+    159,
+    45
+   ],
+   "radio_cm": 20.8,
+   "alto_cm": 89,
+   "masa": 5
+  },
+  {
+   "nombre": "Pelota",
+   "ambiente": "garage",
+   "pos_cm": [
+    -180,
+    230,
+    14
+   ],
+   "radio_cm": 14,
+   "alto_cm": 28,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Caja",
+   "ambiente": "garage",
+   "pos_cm": [
+    -160,
+    490,
+    14
+   ],
+   "radio_cm": 17,
+   "alto_cm": 28,
+   "masa": 6
+  },
+  {
+   "nombre": "Caja chica",
+   "ambiente": "garage",
+   "pos_cm": [
+    -160,
+    490,
+    39
+   ],
+   "radio_cm": 14,
+   "alto_cm": 22,
+   "masa": 0.47
+  },
+  {
+   "nombre": "Silla",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -855,
+    127,
+    42
+   ],
+   "radio_cm": 24,
+   "alto_cm": 87.1,
+   "masa": 5
+  },
+  {
+   "nombre": "Almohada",
+   "ambiente": "dorm",
+   "pos_cm": [
+    77,
+    -470,
+    59
+   ],
+   "radio_cm": 24,
+   "alto_cm": 17,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Almohada",
+   "ambiente": "dorm",
+   "pos_cm": [
+    3,
+    -470,
+    59
+   ],
+   "radio_cm": 24,
+   "alto_cm": 17,
+   "masa": 0.5
+  },
+  {
+   "nombre": "Bolso",
+   "ambiente": "dorm",
+   "pos_cm": [
+    -33,
+    -310,
+    12
+   ],
+   "radio_cm": 20,
+   "alto_cm": 24,
+   "masa": 1.06,
+   "contiene": [
+    "Cinta adhesiva",
+    "Soga",
+    "Clavo",
+    "Insecticida"
+   ],
+   "capacidad": 8
+  },
+  {
+   "nombre": "Silla alta",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -795,
+    68,
+    51
+   ],
+   "radio_cm": 17.8,
+   "alto_cm": 104.2,
+   "masa": 5
+  },
+  {
+   "nombre": "Silla alta",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -735,
+    68,
+    51
+   ],
+   "radio_cm": 17.8,
+   "alto_cm": 104.2,
+   "masa": 5
+  },
+  {
+   "nombre": "Silla alta",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -795,
+    185,
+    51
+   ],
+   "radio_cm": 17.8,
+   "alto_cm": 104.2,
+   "masa": 5
+  },
+  {
+   "nombre": "Silla alta",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -735,
+    185,
+    51
+   ],
+   "radio_cm": 17.8,
+   "alto_cm": 104.2,
+   "masa": 5
+  },
+  {
+   "nombre": "Olla",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -602,
+    230,
+    99
+   ],
+   "radio_cm": 9.5,
+   "alto_cm": 15.7,
+   "masa": 0.4
+  },
+  {
+   "nombre": "Cacerola",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -602,
+    260,
+    96
+   ],
+   "radio_cm": 9.5,
+   "alto_cm": 10.7,
+   "masa": 0.4
+  },
+  {
+   "nombre": "Pava",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -602,
+    293,
+    100
+   ],
+   "radio_cm": 9.5,
+   "alto_cm": 17,
+   "masa": 0.4
+  },
+  {
+   "nombre": "Silla",
+   "ambiente": "dorm",
+   "pos_cm": [
+    -65,
+    -199,
+    49
+   ],
+   "radio_cm": 20.8,
+   "alto_cm": 97.5,
+   "masa": 5
+  },
+  {
+   "nombre": "Llave azul",
+   "ambiente": "dorm",
+   "pos_cm": [
+    -58,
+    -466,
+    68
+   ],
+   "radio_cm": 10,
+   "alto_cm": 7,
+   "masa": 0.2,
+   "metal": true
+  },
+  {
+   "nombre": "Llave del baúl",
+   "ambiente": "calle",
+   "pos_cm": [
+    -565,
+    450,
+    2
+   ],
+   "radio_cm": 10,
+   "alto_cm": 7,
+   "masa": 0.2,
+   "metal": true
+  },
+  {
+   "nombre": "Maceta",
+   "ambiente": "calle",
+   "pos_cm": [
+    -446,
+    452,
+    60
+   ],
+   "radio_cm": 24,
+   "alto_cm": 120.8,
+   "masa": 6
+  },
+  {
+   "nombre": "Maceta",
+   "ambiente": "calle",
+   "pos_cm": [
+    -565,
+    450,
+    47
+   ],
+   "radio_cm": 20.5,
+   "alto_cm": 94.2,
+   "masa": 6
+  },
+  {
+   "nombre": "Maceta",
+   "ambiente": "calle",
+   "pos_cm": [
+    -347,
+    449,
+    53
+   ],
+   "radio_cm": 22,
+   "alto_cm": 106.8,
+   "masa": 6
+  },
+  {
+   "nombre": "Imán",
+   "ambiente": "garage",
+   "pos_cm": [
+    -36,
+    355,
+    67
+   ],
+   "radio_cm": 9.5,
+   "alto_cm": 5,
+   "masa": 0.4
+  },
+  {
+   "nombre": "Cajón de madera",
+   "ambiente": "garage",
+   "pos_cm": [
+    -270,
+    490,
+    21
+   ],
+   "radio_cm": 21,
+   "alto_cm": 42,
+   "masa": 2.04
+  },
+  {
+   "nombre": "Cajón de madera",
+   "ambiente": "garage",
+   "pos_cm": [
+    -90,
+    505,
+    21
+   ],
+   "radio_cm": 21,
+   "alto_cm": 42,
+   "masa": 2.04
+  },
+  {
+   "nombre": "Cajón de madera",
+   "ambiente": "garage",
+   "pos_cm": [
+    -30,
+    155,
+    17
+   ],
+   "radio_cm": 17,
+   "alto_cm": 34,
+   "masa": 1.08
+  },
+  {
+   "nombre": "Cajón de madera",
+   "ambiente": "calle",
+   "pos_cm": [
+    460,
+    60,
+    17
+   ],
+   "radio_cm": 17,
+   "alto_cm": 34,
+   "masa": 1.08
+  },
+  {
+   "nombre": "Linterna",
+   "ambiente": "living",
+   "pos_cm": [
+    -475,
+    13,
+    4
+   ],
+   "radio_cm": 10.9,
+   "alto_cm": 8.4,
+   "masa": 0.2,
+   "metal": true,
+   "pila": 0.62
+  },
+  {
+   "nombre": "Linterna",
+   "ambiente": "dorm",
+   "pos_cm": [
+    138,
+    -463,
+    71
+   ],
+   "radio_cm": 10.9,
+   "alto_cm": 8.4,
+   "masa": 0.2,
+   "metal": true
+  },
+  {
+   "nombre": "Desodorante",
+   "ambiente": "garage",
+   "pos_cm": [
+    -210,
+    490,
+    14
+   ],
+   "radio_cm": 2.4,
+   "alto_cm": 18.7,
+   "masa": 0.5,
+   "metal": true,
+   "presion": true,
+   "inflamable": true
+  },
+  {
+   "nombre": "Aerosol de pintura",
+   "ambiente": "garage",
+   "pos_cm": [
+    -225,
+    478,
+    16
+   ],
+   "radio_cm": 3.3,
+   "alto_cm": 21.7,
+   "masa": 0.5,
+   "metal": true,
+   "presion": true,
+   "inflamable": true
+  },
+  {
+   "nombre": "Matafuegos",
+   "ambiente": "garage",
+   "pos_cm": [
+    236,
+    527,
+    23
+   ],
+   "radio_cm": 8.7,
+   "alto_cm": 44.5,
+   "masa": 3,
+   "metal": true,
+   "presion": true
+  },
+  {
+   "nombre": "Destornillador",
+   "ambiente": "garage",
+   "pos_cm": [
+    -190,
+    511,
+    6
+   ],
+   "radio_cm": 10.7,
+   "alto_cm": 2.6,
+   "masa": 0.3,
+   "metal": true
+  },
+  {
+   "nombre": "Crisol",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -605,
+    214,
+    101
+   ],
+   "radio_cm": 14.5,
+   "alto_cm": 10.7,
+   "masa": 1
+  },
+  {
+   "nombre": "Masilla",
+   "ambiente": "garage",
+   "pos_cm": [
+    -225,
+    505,
+    5
+   ],
+   "radio_cm": 6.6,
+   "alto_cm": 4.3,
+   "masa": 0.6
+  },
+  {
+   "nombre": "Vaso",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -835,
+    105,
+    115
+   ],
+   "radio_cm": 3.4,
+   "alto_cm": 10,
+   "masa": 0.2
+  },
+  {
+   "nombre": "Vaso",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -600,
+    320,
+    101
+   ],
+   "radio_cm": 3.4,
+   "alto_cm": 10,
+   "masa": 0.2
+  },
+  {
+   "nombre": "Dormilón (gotas)",
+   "ambiente": "dorm",
+   "pos_cm": [
+    162,
+    -466,
+    78
+   ],
+   "radio_cm": 2,
+   "alto_cm": 10.9,
+   "masa": 0.1,
+   "usos": 3
+  },
+  {
+   "nombre": "Vela",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -700,
+    142,
+    115
+   ],
+   "radio_cm": 2.3,
+   "alto_cm": 10.3,
+   "masa": 0.2
+  },
+  {
+   "nombre": "Ladrillo",
+   "ambiente": "patio",
+   "pos_cm": [
+    -900,
+    -320,
+    7
+   ],
+   "radio_cm": 12,
+   "alto_cm": 6.5,
+   "masa": 5
+  },
+  {
+   "nombre": "Ladrillo",
+   "ambiente": "patio",
+   "pos_cm": [
+    -872,
+    -325,
+    7
+   ],
+   "radio_cm": 12,
+   "alto_cm": 6.5,
+   "masa": 5
+  },
+  {
+   "nombre": "Ladrillo",
+   "ambiente": "garage",
+   "pos_cm": [
+    -135,
+    515,
+    7
+   ],
+   "radio_cm": 12,
+   "alto_cm": 6.5,
+   "masa": 5
+  },
+  {
+   "nombre": "Clavo",
+   "ambiente": "garage",
+   "pos_cm": [
+    -202,
+    500,
+    6
+   ],
+   "radio_cm": 0.5,
+   "alto_cm": 10.2,
+   "masa": 0.1,
+   "metal": true
+  },
+  {
+   "nombre": "Clavo",
+   "ambiente": "garage",
+   "pos_cm": [
+    -198,
+    494,
+    6
+   ],
+   "radio_cm": 0.5,
+   "alto_cm": 10.2,
+   "masa": 0.1,
+   "metal": true
+  },
+  {
+   "nombre": "Cinta adhesiva",
+   "ambiente": "garage",
+   "pos_cm": [
+    -242,
+    508,
+    5
+   ],
+   "radio_cm": 5.2,
+   "alto_cm": 4.8,
+   "masa": 0.2,
+   "usos": 6
+  },
+  {
+   "nombre": "Soga",
+   "ambiente": "garage",
+   "pos_cm": [
+    40,
+    500,
+    7
+   ],
+   "radio_cm": 10.4,
+   "alto_cm": 7,
+   "masa": 0.8,
+   "usos": 4
+  },
+  {
+   "nombre": "Pegamento",
+   "ambiente": "living",
+   "pos_cm": [
+    -390,
+    200,
+    88
+   ],
+   "radio_cm": 2,
+   "alto_cm": 11.5,
+   "masa": 0.2,
+   "usos": 5
+  },
+  {
+   "nombre": "Plomada",
+   "ambiente": "garage",
+   "pos_cm": [
+    -50,
+    515,
+    8
+   ],
+   "radio_cm": 2.1,
+   "alto_cm": 9.5,
+   "masa": 1.2,
+   "metal": true,
+   "fusible": 2
+  },
+  {
+   "nombre": "Plomada",
+   "ambiente": "garage",
+   "pos_cm": [
+    -42,
+    520,
+    8
+   ],
+   "radio_cm": 2.1,
+   "alto_cm": 9.5,
+   "masa": 1.2,
+   "metal": true,
+   "fusible": 2
+  },
+  {
+   "nombre": "Lata vacía",
+   "ambiente": "garage",
+   "pos_cm": [
+    -210,
+    518,
+    8
+   ],
+   "radio_cm": 3.8,
+   "alto_cm": 10.3,
+   "masa": 0.2,
+   "metal": true
+  },
+  {
+   "nombre": "Lata vacía",
+   "ambiente": "cocina",
+   "pos_cm": [
+    -860,
+    110,
+    115
+   ],
+   "radio_cm": 3.8,
+   "alto_cm": 10.3,
+   "masa": 0.2,
+   "metal": true
+  },
+  {
+   "nombre": "Mochila",
+   "ambiente": "living",
+   "pos_cm": [
+    -528,
+    82,
+    25
+   ],
+   "radio_cm": 15,
+   "alto_cm": 46.2,
+   "masa": 1.5,
+   "contiene": [
+    "Pegamento",
+    "Plomada"
+   ],
+   "capacidad": 10
+  },
+  {
+   "nombre": "Pilas",
+   "ambiente": "living",
+   "pos_cm": [
+    -462,
+    202,
+    80
+   ],
+   "radio_cm": 2.5,
+   "alto_cm": 1.5,
+   "masa": 0.4
+  },
+  {
+   "nombre": "Cable",
+   "ambiente": "garage",
+   "pos_cm": [
+    -110,
+    505,
+    5
+   ],
+   "radio_cm": 6.3,
+   "alto_cm": 3.6,
+   "masa": 0.4,
+   "usos": 2
+  }
+ ],
+ "contenedores": [
+  {
+   "nombre": "Botiquín",
+   "capacidad": 6,
+   "contiene": [
+    "Desodorante"
+   ]
+  },
+  {
+   "nombre": "Microondas",
+   "capacidad": 3,
+   "contiene": []
+  },
+  {
+   "nombre": "Cajón del mueble de la tele",
+   "capacidad": 4,
+   "contiene": []
+  },
+  {
+   "nombre": "Cajón del mueble de la tele",
+   "capacidad": 4,
+   "contiene": []
+  },
+  {
+   "nombre": "Cajón de la cocina",
+   "capacidad": 4,
+   "contiene": [
+    "Cuchillo",
+    "Cuchara",
+    "Cuchara"
+   ]
+  },
+  {
+   "nombre": "Horno",
+   "capacidad": 8,
+   "contiene": []
+  }
+ ],
+ "bloqueos_cm": [
+  {
+   "x": [
+    -555,
+    -495
+   ],
+   "y": [
+    -457,
+    -222
+   ]
+  },
+  {
+   "x": [
+    -495,
+    -323
+   ],
+   "y": [
+    -457,
+    -407
+   ]
+  },
+  {
+   "x": [
+    -378,
+    -324
+   ],
+   "y": [
+    -455,
+    -409
+   ]
+  },
+  {
+   "x": [
+    -553,
+    -497
+   ],
+   "y": [
+    -271,
+    -223
+   ]
+  },
+  {
+   "x": [
+    -320,
+    -236
+   ],
+   "y": [
+    -457,
+    -252
+   ]
+  },
+  {
+   "x": [
+    -527,
+    -453
+   ],
+   "y": [
+    -140,
+    -102
+   ]
+  },
+  {
+   "x": [
+    -253,
+    -235
+   ],
+   "y": [
+    -227,
+    -102
+   ]
+  },
+  {
+   "x": [
+    -415,
+    -345
+   ],
+   "y": [
+    66,
+    134
+   ]
+  },
+  {
+   "x": [
+    -555,
+    -480
+   ],
+   "y": [
+    76,
+    144
+   ]
+  },
+  {
+   "x": [
+    -495,
+    -355
+   ],
+   "y": [
+    180,
+    240
+   ]
+  },
+  {
+   "x": [
+    -460,
+    -430
+   ],
+   "y": [
+    150,
+    175
+   ]
+  },
+  {
+   "x": [
+    -560,
+    -514
+   ],
+   "y": [
+    188,
+    240
+   ]
+  },
+  {
+   "x": [
+    60,
+    145
+   ],
+   "y": [
+    -170,
+    -120
+   ]
+  },
+  {
+   "x": [
+    143,
+    180
+   ],
+   "y": [
+    -44,
+    15
+   ]
+  },
+  {
+   "x": [
+    97,
+    130
+   ],
+   "y": [
+    -40,
+    15
+   ]
+  },
+  {
+   "x": [
+    -153,
+    -27
+   ],
+   "y": [
+    33,
+    50
+   ]
+  },
+  {
+   "x": [
+    -82,
+    268
+   ],
+   "y": [
+    276,
+    434
+   ]
+  },
+  {
+   "x": [
+    -40,
+    120
+   ],
+   "y": [
+    -495,
+    -295
+   ]
+  },
+  {
+   "x": [
+    125,
+    175
+   ],
+   "y": [
+    -500,
+    -456
+   ]
+  },
+  {
+   "x": [
+    -95,
+    -45
+   ],
+   "y": [
+    -500,
+    -456
+   ]
+  },
+  {
+   "x": [
+    160,
+    215
+   ],
+   "y": [
+    -393,
+    -327
+   ]
+  },
+  {
+   "x": [
+    145,
+    225
+   ],
+   "y": [
+    -262,
+    -180
+   ]
+  },
+  {
+   "x": [
+    -0.0,
+    40
+   ],
+   "y": [
+    -225,
+    -177
+   ]
+  },
+  {
+   "x": [
+    -200,
+    -160
+   ],
+   "y": [
+    -500,
+    -172
+   ]
+  },
+  {
+   "x": [
+    -850,
+    -830
+   ],
+   "y": [
+    99,
+    149
+   ]
+  },
+  {
+   "x": [
+    -830,
+    -700
+   ],
+   "y": [
+    114,
+    149
+   ]
+  },
+  {
+   "x": [
+    -930,
+    -570
+   ],
+   "y": [
+    349,
+    409
+   ]
+  },
+  {
+   "x": [
+    -627,
+    -570
+   ],
+   "y": [
+    34,
+    409
+   ]
+  },
+  {
+   "x": [
+    -110,
+    310
+   ],
+   "y": [
+    -1320,
+    -920
+   ]
+  },
+  {
+   "x": [
+    -110,
+    310
+   ],
+   "y": [
+    920,
+    1320
+   ]
+  },
+  {
+   "x": [
+    -660,
+    -240
+   ],
+   "y": [
+    -1320,
+    -920
+   ]
+  },
+  {
+   "x": [
+    -660,
+    -240
+   ],
+   "y": [
+    920,
+    1320
+   ]
+  },
+  {
+   "x": [
+    -1210,
+    -790
+   ],
+   "y": [
+    -1320,
+    -920
+   ]
+  },
+  {
+   "x": [
+    -1210,
+    -790
+   ],
+   "y": [
+    920,
+    1320
+   ]
+  },
+  {
+   "x": [
+    -1760,
+    -1340
+   ],
+   "y": [
+    -1320,
+    -920
+   ]
+  },
+  {
+   "x": [
+    -1760,
+    -1340
+   ],
+   "y": [
+    920,
+    1320
+   ]
+  },
+  {
+   "x": [
+    -1720,
+    -1320
+   ],
+   "y": [
+    -700,
+    -300
+   ]
+  },
+  {
+   "x": [
+    -1720,
+    -1320
+   ],
+   "y": [
+    300,
+    700
+   ]
+  },
+  {
+   "x": [
+    -25,
+    425
+   ],
+   "y": [
+    -2400,
+    -2000
+   ]
+  },
+  {
+   "x": [
+    -25,
+    425
+   ],
+   "y": [
+    2000,
+    2400
+   ]
+  },
+  {
+   "x": [
+    -625,
+    -175
+   ],
+   "y": [
+    -2400,
+    -2000
+   ]
+  },
+  {
+   "x": [
+    -625,
+    -175
+   ],
+   "y": [
+    2000,
+    2400
+   ]
+  },
+  {
+   "x": [
+    -1225,
+    -775
+   ],
+   "y": [
+    -2400,
+    -2000
+   ]
+  },
+  {
+   "x": [
+    -1225,
+    -775
+   ],
+   "y": [
+    2000,
+    2400
+   ]
+  },
+  {
+   "x": [
+    -1825,
+    -1375
+   ],
+   "y": [
+    -2400,
+    -2000
+   ]
+  },
+  {
+   "x": [
+    -1825,
+    -1375
+   ],
+   "y": [
+    2000,
+    2400
+   ]
+  },
+  {
+   "x": [
+    -2800,
+    -2400
+   ],
+   "y": [
+    -1550,
+    -1050
+   ]
+  },
+  {
+   "x": [
+    -2800,
+    -2400
+   ],
+   "y": [
+    -850,
+    -350
+   ]
+  },
+  {
+   "x": [
+    -2800,
+    -2400
+   ],
+   "y": [
+    -150,
+    350
+   ]
+  },
+  {
+   "x": [
+    -2800,
+    -2400
+   ],
+   "y": [
+    550,
+    1050
+   ]
+  },
+  {
+   "x": [
+    -2800,
+    -2400
+   ],
+   "y": [
+    1150,
+    1650
+   ]
+  },
+  {
+   "x": [
+    1050,
+    1450
+   ],
+   "y": [
+    -1750,
+    -1250
+   ]
+  },
+  {
+   "x": [
+    1050,
+    1450
+   ],
+   "y": [
+    1050,
+    1550
+   ]
+  },
+  {
+   "x": [
+    185,
+    215
+   ],
+   "y": [
+    -1465,
+    -1435
+   ]
+  },
+  {
+   "x": [
+    -815,
+    -785
+   ],
+   "y": [
+    -1465,
+    -1435
+   ]
+  },
+  {
+   "x": [
+    -215,
+    -185
+   ],
+   "y": [
+    1435,
+    1465
+   ]
+  },
+  {
+   "x": [
+    -1215,
+    -1185
+   ],
+   "y": [
+    1435,
+    1465
+   ]
+  },
+  {
+   "x": [
+    -1945,
+    -1915
+   ],
+   "y": [
+    -815,
+    -785
+   ]
+  },
+  {
+   "x": [
+    -1945,
+    -1915
+   ],
+   "y": [
+    785,
+    815
+   ]
+  },
+  {
+   "x": [
+    445,
+    475
+   ],
+   "y": [
+    -1015,
+    -985
+   ]
+  },
+  {
+   "x": [
+    445,
+    475
+   ],
+   "y": [
+    1085,
+    1115
+   ]
+  },
+  {
+   "x": [
+    -450,
+    -150
+   ],
+   "y": [
+    -1770,
+    -1630
+   ]
+  },
+  {
+   "x": [
+    -1250,
+    -950
+   ],
+   "y": [
+    1630,
+    1770
+   ]
+  },
+  {
+   "x": [
+    -2170,
+    -2030
+   ],
+   "y": [
+    -550,
+    -250
+   ]
+  },
+  {
+   "x": [
+    660,
+    800
+   ],
+   "y": [
+    1050,
+    1350
+   ]
+  },
+  {
+   "x": [
+    -960,
+    -880
+   ],
+   "y": [
+    -450,
+    -342
+   ]
+  },
+  {
+   "x": [
+    -840,
+    -600
+   ],
+   "y": [
+    -450,
+    -400
+   ]
+  },
+  {
+   "x": [
+    445,
+    475
+   ],
+   "y": [
+    920,
+    1200
+   ]
+  },
+  {
+   "x": [
+    -289,
+    -111
+   ],
+   "y": [
+    -1446,
+    -1334
+   ]
+  },
+  {
+   "x": [
+    -389,
+    -211
+   ],
+   "y": [
+    1324,
+    1436
+   ]
+  },
+  {
+   "x": [
+    -1986,
+    -1874
+   ],
+   "y": [
+    -739,
+    -561
+   ]
+  },
+  {
+   "x": [
+    539,
+    611
+   ],
+   "y": [
+    -423,
+    -357
+   ]
+  },
+  {
+   "x": [
+    532,
+    608
+   ],
+   "y": [
+    724,
+    796
+   ]
+  },
+  {
+   "x": [
+    993,
+    1067
+   ],
+   "y": [
+    -974,
+    -906
+   ]
+  },
+  {
+   "x": [
+    1000,
+    1070
+   ],
+   "y": [
+    188,
+    252
+   ]
+  },
+  {
+   "x": [
+    1028,
+    1096
+   ],
+   "y": [
+    -1075,
+    -905
+   ]
+  },
+  {
+   "x": [
+    953,
+    1117
+   ],
+   "y": [
+    1038,
+    1282
+   ]
+  },
+  {
+   "x": [
+    482,
+    518
+   ],
+   "y": [
+    -1232,
+    -1188
+   ]
+  },
+  {
+   "x": [
+    482,
+    558
+   ],
+   "y": [
+    -1121,
+    -959
+   ]
+  },
+  {
+   "x": [
+    -480,
+    -120
+   ],
+   "y": [
+    -1675,
+    -1515
+   ]
+  },
+  {
+   "x": [
+    -1280,
+    -920
+   ],
+   "y": [
+    1515,
+    1675
+   ]
+  },
+  {
+   "x": [
+    -2055,
+    -1895
+   ],
+   "y": [
+    -580,
+    -220
+   ]
+  },
+  {
+   "x": [
+    870,
+    1030
+   ],
+   "y": [
+    1020,
+    1380
+   ]
+  },
+  {
+   "x": [
+    -80,
+    280
+   ],
+   "y": [
+    1515,
+    1675
+   ]
+  },
+  {
+   "x": [
+    -810,
+    -700
+   ],
+   "y": [
+    -330,
+    -220
+   ]
+  },
+  {
+   "x": [
+    -695,
+    -645
+   ],
+   "y": [
+    -300,
+    -250
+   ]
+  },
+  {
+   "x": [
+    -865,
+    -815
+   ],
+   "y": [
+    -300,
+    -250
+   ]
+  },
+  {
+   "x": [
+    -1880,
+    -1052
+   ],
+   "y": [
+    -340,
+    -320
+   ]
+  },
+  {
+   "x": [
+    -1880,
+    -1052
+   ],
+   "y": [
+    420,
+    440
+   ]
+  },
+  {
+   "x": [
+    -1900,
+    -1880
+   ],
+   "y": [
+    -320,
+    420
+   ]
+  },
+  {
+   "x": [
+    -1492,
+    -1367
+   ],
+   "y": [
+    98,
+    343
+   ]
+  },
+  {
+   "x": [
+    -1531,
+    -1485
+   ],
+   "y": [
+    152,
+    198
+   ]
+  },
+  {
+   "x": [
+    -1375,
+    -1329
+   ],
+   "y": [
+    152,
+    198
+   ]
+  },
+  {
+   "x": [
+    -1531,
+    -1485
+   ],
+   "y": [
+    242,
+    288
+   ]
+  },
+  {
+   "x": [
+    -1375,
+    -1329
+   ],
+   "y": [
+    242,
+    288
+   ]
+  },
+  {
+   "x": [
+    -1453,
+    -1407
+   ],
+   "y": [
+    57,
+    103
+   ]
+  },
+  {
+   "x": [
+    -1502,
+    -1277
+   ],
+   "y": [
+    -127,
+    -42
+   ]
+  },
+  {
+   "x": [
+    -1207,
+    -1142
+   ],
+   "y": [
+    -107,
+    -42
+   ]
+  },
+  {
+   "x": [
+    -1452,
+    -1347
+   ],
+   "y": [
+    -225,
+    -165
+   ]
+  },
+  {
+   "x": [
+    -1266,
+    -1204
+   ],
+   "y": [
+    -256,
+    -194
+   ]
+  },
+  {
+   "x": [
+    -1611,
+    -1549
+   ],
+   "y": [
+    -236,
+    -174
+   ]
+  },
+  {
+   "x": [
+    -1507,
+    -1292
+   ],
+   "y": [
+    -320,
+    -274
+   ]
+  },
+  {
+   "x": [
+    -1881,
+    -1835
+   ],
+   "y": [
+    -30,
+    40
+   ]
+  },
+  {
+   "x": [
+    -1610,
+    -1510
+   ],
+   "y": [
+    376,
+    420
+   ]
+  },
+  {
+   "x": [
+    -1757,
+    -1703
+   ],
+   "y": [
+    358,
+    413
+   ]
+  },
+  {
+   "x": [
+    -1853,
+    -1757
+   ],
+   "y": [
+    -297,
+    -202
+   ]
+  },
+  {
+   "x": [
+    590,
+    610
+   ],
+   "y": [
+    -1310,
+    -1290
+   ]
+  },
+  {
+   "x": [
+    590,
+    610
+   ],
+   "y": [
+    -630,
+    -610
+   ]
+  },
+  {
+   "x": [
+    590,
+    610
+   ],
+   "y": [
+    530,
+    550
+   ]
+  },
+  {
+   "x": [
+    590,
+    610
+   ],
+   "y": [
+    1280,
+    1300
+   ]
+  },
+  {
+   "x": [
+    191,
+    209
+   ],
+   "y": [
+    -1459,
+    -1441
+   ]
+  },
+  {
+   "x": [
+    -809,
+    -791
+   ],
+   "y": [
+    -1459,
+    -1441
+   ]
+  },
+  {
+   "x": [
+    -209,
+    -191
+   ],
+   "y": [
+    1441,
+    1459
+   ]
+  },
+  {
+   "x": [
+    -1209,
+    -1191
+   ],
+   "y": [
+    1441,
+    1459
+   ]
+  },
+  {
+   "x": [
+    -1939,
+    -1921
+   ],
+   "y": [
+    -809,
+    -791
+   ]
+  },
+  {
+   "x": [
+    -1939,
+    -1921
+   ],
+   "y": [
+    791,
+    809
+   ]
+  },
+  {
+   "x": [
+    451,
+    469
+   ],
+   "y": [
+    -1009,
+    -991
+   ]
+  },
+  {
+   "x": [
+    451,
+    469
+   ],
+   "y": [
+    1091,
+    1109
+   ]
+  },
+  {
+   "x": [
+    577,
+    595
+   ],
+   "y": [
+    641,
+    659
+   ]
+  },
+  {
+   "x": [
+    1006,
+    1024
+   ],
+   "y": [
+    -1109,
+    -1091
+   ]
+  },
+  {
+   "x": [
+    1006,
+    1024
+   ],
+   "y": [
+    411,
+    429
+   ]
+  },
+  {
+   "x": [
+    1006,
+    1024
+   ],
+   "y": [
+    -269,
+    -251
+   ]
+  },
+  {
+   "x": [
+    -310,
+    -290
+   ],
+   "y": [
+    -1440,
+    -1420
+   ]
+  },
+  {
+   "x": [
+    -710,
+    -690
+   ],
+   "y": [
+    1420,
+    1440
+   ]
+  },
+  {
+   "x": [
+    -1840,
+    -1820
+   ],
+   "y": [
+    -10,
+    10
+   ]
+  },
+  {
+   "x": [
+    560,
+    580
+   ],
+   "y": [
+    -910,
+    -890
+   ]
+  },
+  {
+   "x": [
+    560,
+    580
+   ],
+   "y": [
+    990,
+    1010
+   ]
+  },
+  {
+   "x": [
+    445,
+    585
+   ],
+   "y": [
+    -1230,
+    -890
+   ]
+  },
+  {
+   "x": [
+    -2285,
+    -2144
+   ],
+   "y": [
+    -1562,
+    -1222
+   ]
+  },
+  {
+   "x": [
+    742,
+    948
+   ],
+   "y": [
+    471,
+    1301
+   ]
+  },
+  {
+   "x": [
+    83,
+    137
+   ],
+   "y": [
+    504,
+    532
+   ]
+  },
+  {
+   "x": [
+    -1,
+    51
+   ],
+   "y": [
+    524,
+    532
+   ]
+  },
+  {
+   "x": [
+    -947,
+    -873
+   ],
+   "y": [
+    -455,
+    -385
+   ]
+  },
+  {
+   "x": [
+    -881,
+    -799
+   ],
+   "y": [
+    -201,
+    -119
+   ]
+  },
+  {
+   "x": [
+    -626,
+    -594
+   ],
+   "y": [
+    -431,
+    -399
+   ]
+  },
+  {
+   "x": [
+    403,
+    427
+   ],
+   "y": [
+    -862,
+    -838
+   ]
+  },
+  {
+   "x": [
+    403,
+    427
+   ],
+   "y": [
+    -272,
+    -248
+   ]
+  },
+  {
+   "x": [
+    403,
+    427
+   ],
+   "y": [
+    748,
+    772
+   ]
+  }
+ ],
+ "luces": [
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    70,
+    -350,
+    175
+   ],
+   "ambiente": "dorm",
+   "color": "#ff9d3c",
+   "alcance_cm": 750
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -90,
+    -40,
+    230
+   ],
+   "ambiente": "hall",
+   "color": "#ffdfb0",
+   "alcance_cm": 400
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -340,
+    -277,
+    192
+   ],
+   "ambiente": "pieza",
+   "color": "#ffe4c4",
+   "alcance_cm": 900
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    110,
+    -70,
+    230
+   ],
+   "ambiente": "bano",
+   "color": "#eef2ff",
+   "alcance_cm": 360
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -445,
+    50,
+    230
+   ],
+   "ambiente": "living",
+   "color": "#fff0dc",
+   "alcance_cm": 750
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -725,
+    214,
+    225
+   ],
+   "ambiente": "cocina",
+   "color": "#e4ecff",
+   "alcance_cm": 650
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -1400,
+    -160,
+    198
+   ],
+   "ambiente": "fondo",
+   "color": "#ffd7a0",
+   "alcance_cm": 700
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -730,
+    129,
+    166
+   ],
+   "ambiente": "cocina",
+   "color": "#ffc98a",
+   "alcance_cm": 320
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -515,
+    -317,
+    160
+   ],
+   "ambiente": "pieza",
+   "color": "#fff6e8",
+   "alcance_cm": 650
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -1430,
+    220,
+    198
+   ],
+   "ambiente": "fondo",
+   "color": "#ffd7a0",
+   "alcance_cm": 700
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -525,
+    200,
+    105
+   ],
+   "ambiente": "living",
+   "color": "#ffc27a",
+   "alcance_cm": 500
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -800,
+    129,
+    166
+   ],
+   "ambiente": "cocina",
+   "color": "#ffc98a",
+   "alcance_cm": 320
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -512,
+    -237,
+    104
+   ],
+   "ambiente": "pieza",
+   "color": "#ffc98a",
+   "alcance_cm": 360
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    100,
+    -140,
+    215
+   ],
+   "ambiente": "bano",
+   "color": "#ffd9a8",
+   "alcance_cm": 220
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    150,
+    -475,
+    100
+   ],
+   "ambiente": "dorm",
+   "color": "#ffc27a",
+   "alcance_cm": 220
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -70,
+    -475,
+    100
+   ],
+   "ambiente": "dorm",
+   "color": "#ffc27a",
+   "alcance_cm": 220
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -1590,
+    -285,
+    190
+   ],
+   "ambiente": "fondo",
+   "color": "#ffd7a0",
+   "alcance_cm": 500
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -1730,
+    385,
+    107
+   ],
+   "ambiente": "fondo",
+   "color": "#ffd7a0",
+   "alcance_cm": 400
+  },
+  {
+   "tipo": "PointLight",
+   "pos_cm": [
+    -1745,
+    -250,
+    110
+   ],
+   "ambiente": "fondo",
+   "color": "#ffb070",
+   "alcance_cm": 260
+  },
+  {
+   "tipo": "SpotLight",
+   "pos_cm": [
+    -350,
+    185,
+    195
+   ],
+   "ambiente": "living",
+   "color": "#ffe9c4",
+   "alcance_cm": 600
+  },
+  {
+   "tipo": "SpotLight",
+   "pos_cm": [
+    -0.0,
+    0,
+    100
+   ],
+   "ambiente": "hall",
+   "color": "#ffffff",
+   "alcance_cm": 1000
+  },
+  {
+   "tipo": "SpotLight",
+   "pos_cm": [
+    -0.0,
+    0,
+    100
+   ],
+   "ambiente": "hall",
+   "color": "#ffffff",
+   "alcance_cm": 1000
+  },
+  {
+   "tipo": "SpotLight",
+   "pos_cm": [
+    -0.0,
+    0,
+    100
+   ],
+   "ambiente": "hall",
+   "color": "#ffffff",
+   "alcance_cm": 1000
+  }
+ ],
+ "casas": [
+  {
+   "centro_cm": [
+    100,
+    -1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 583,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -445,
+    -1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 309,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -990,
+    -1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 322,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1535,
+    -1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 308,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    100,
+    1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 324,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -445,
+    1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 324,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -990,
+    1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 320,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1535,
+    1120,
+    0
+   ],
+   "ancho_cm": 545,
+   "fondo_cm": 410,
+   "alto_cm": 600,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    110,
+    -715,
+    0
+   ],
+   "ancho_cm": 395,
+   "fondo_cm": 520,
+   "alto_cm": 307,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    110,
+    730,
+    0
+   ],
+   "ancho_cm": 355,
+   "fondo_cm": 520,
+   "alto_cm": 583,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1515,
+    -560,
+    0
+   ],
+   "ancho_cm": 560,
+   "fondo_cm": 410,
+   "alto_cm": 324,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1515,
+    0,
+    0
+   ],
+   "ancho_cm": 560,
+   "fondo_cm": 410,
+   "alto_cm": 592,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1515,
+    560,
+    0
+   ],
+   "ancho_cm": 560,
+   "fondo_cm": 410,
+   "alto_cm": 311,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    -1888,
+    0
+   ],
+   "ancho_cm": 623,
+   "fondo_cm": 500,
+   "alto_cm": 315,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    -1268,
+    0
+   ],
+   "ancho_cm": 617,
+   "fondo_cm": 500,
+   "alto_cm": 315,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    -644,
+    0
+   ],
+   "ancho_cm": 630,
+   "fondo_cm": 500,
+   "alto_cm": 583,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    -31,
+    0
+   ],
+   "ancho_cm": 597,
+   "fondo_cm": 500,
+   "alto_cm": 317,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    561,
+    0
+   ],
+   "ancho_cm": 586,
+   "fondo_cm": 500,
+   "alto_cm": 325,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    1132,
+    0
+   ],
+   "ancho_cm": 556,
+   "fondo_cm": 500,
+   "alto_cm": 329,
+   "yaw": -0.0,
+   "kiosco": true
+  },
+  {
+   "centro_cm": [
+    1345,
+    1666,
+    0
+   ],
+   "ancho_cm": 512,
+   "fondo_cm": 500,
+   "alto_cm": 318,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    1345,
+    2189,
+    0
+   ],
+   "ancho_cm": 534,
+   "fondo_cm": 500,
+   "alto_cm": 317,
+   "yaw": -0.0,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    779,
+    -2220,
+    0
+   ],
+   "ancho_cm": 562,
+   "fondo_cm": 500,
+   "alto_cm": 327,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    265,
+    -2220,
+    0
+   ],
+   "ancho_cm": 466,
+   "fondo_cm": 500,
+   "alto_cm": 594,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -223,
+    -2220,
+    0
+   ],
+   "ancho_cm": 509,
+   "fondo_cm": 500,
+   "alto_cm": 599,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -774,
+    -2220,
+    0
+   ],
+   "ancho_cm": 593,
+   "fondo_cm": 500,
+   "alto_cm": 318,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1373,
+    -2220,
+    0
+   ],
+   "ancho_cm": 604,
+   "fondo_cm": 500,
+   "alto_cm": 593,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1930,
+    -2220,
+    0
+   ],
+   "ancho_cm": 511,
+   "fondo_cm": 500,
+   "alto_cm": 592,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2427,
+    -2220,
+    0
+   ],
+   "ancho_cm": 482,
+   "fondo_cm": 500,
+   "alto_cm": 604,
+   "yaw": -90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    804,
+    2220,
+    0
+   ],
+   "ancho_cm": 512,
+   "fondo_cm": 500,
+   "alto_cm": 307,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    274,
+    2220,
+    0
+   ],
+   "ancho_cm": 547,
+   "fondo_cm": 500,
+   "alto_cm": 603,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -261,
+    2220,
+    0
+   ],
+   "ancho_cm": 524,
+   "fondo_cm": 500,
+   "alto_cm": 311,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -795,
+    2220,
+    0
+   ],
+   "ancho_cm": 543,
+   "fondo_cm": 500,
+   "alto_cm": 595,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1328,
+    2220,
+    0
+   ],
+   "ancho_cm": 524,
+   "fondo_cm": 500,
+   "alto_cm": 584,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -1845,
+    2220,
+    0
+   ],
+   "ancho_cm": 510,
+   "fondo_cm": 500,
+   "alto_cm": 582,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2407,
+    2220,
+    0
+   ],
+   "ancho_cm": 615,
+   "fondo_cm": 500,
+   "alto_cm": 591,
+   "yaw": 90,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    -1692,
+    0
+   ],
+   "ancho_cm": 516,
+   "fondo_cm": 500,
+   "alto_cm": 602,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    -1196,
+    0
+   ],
+   "ancho_cm": 477,
+   "fondo_cm": 500,
+   "alto_cm": 325,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    -696,
+    0
+   ],
+   "ancho_cm": 524,
+   "fondo_cm": 500,
+   "alto_cm": 329,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    -167,
+    0
+   ],
+   "ancho_cm": 535,
+   "fondo_cm": 500,
+   "alto_cm": 329,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    376,
+    0
+   ],
+   "ancho_cm": 551,
+   "fondo_cm": 500,
+   "alto_cm": 595,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    945,
+    0
+   ],
+   "ancho_cm": 587,
+   "fondo_cm": 500,
+   "alto_cm": 318,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    1498,
+    0
+   ],
+   "ancho_cm": 519,
+   "fondo_cm": 500,
+   "alto_cm": 317,
+   "yaw": -180,
+   "kiosco": false
+  },
+  {
+   "centro_cm": [
+    -2660,
+    2061,
+    0
+   ],
+   "ancho_cm": 606,
+   "fondo_cm": 500,
+   "alto_cm": 587,
+   "yaw": -180,
+   "kiosco": false
+  }
+ ],
+ "vecinos": [
+  {
+   "nombre": "Mario",
+   "pos_cm": [
+    1047,
+    -1059,
+    0
+   ],
+   "yaw_modelo": -0.0
+  },
+  {
+   "nombre": "Rubén",
+   "pos_cm": [
+    1047,
+    -429,
+    0
+   ],
+   "yaw_modelo": -0.0
+  },
+  {
+   "nombre": "Sergio",
+   "pos_cm": [
+    1047,
+    -234,
+    0
+   ],
+   "yaw_modelo": -0.0
+  },
+  {
+   "nombre": "Don Osvaldo",
+   "pos_cm": [
+    278,
+    -1373,
+    0
+   ],
+   "yaw_modelo": 90
+  },
+  {
+   "nombre": "Lucas",
+   "pos_cm": [
+    -78,
+    1373,
+    0
+   ],
+   "yaw_modelo": -90
+  }
+ ],
+ "vehiculos": [
+  {
+   "nombre": "Patineta",
+   "pos_cm": [
+    475,
+    20,
+    0
+   ],
+   "largo_cm": 80,
+   "ancho_cm": 24,
+   "vel_max_ms": 6.5,
+   "ia": false
+  },
+  {
+   "nombre": "Auto",
+   "pos_cm": [
+    515,
+    -1060,
+    0
+   ],
+   "largo_cm": 360,
+   "ancho_cm": 160,
+   "vel_max_ms": 15,
+   "ia": false
+  },
+  {
+   "nombre": "Auto del barrio",
+   "pos_cm": [
+    -2215,
+    -1392,
+    0
+   ],
+   "largo_cm": 360,
+   "ancho_cm": 160,
+   "vel_max_ms": 14,
+   "ia": true
+  },
+  {
+   "nombre": "Bondi 508",
+   "pos_cm": [
+    845,
+    886,
+    0
+   ],
+   "largo_cm": 850,
+   "ancho_cm": 225,
+   "vel_max_ms": 12.5,
+   "ia": true
+  }
+ ],
+ "tareas_ernesto": {
+  "platos": {
+   "en_cm": [
+    -683,
+    320
+   ],
+   "mira_cm": [
+    -683,
+    390
+   ],
+   "segundos": 38,
+   "gesto": "fregar"
+  },
+  "cocinar": {
+   "en_cm": [
+    -665,
+    190
+   ],
+   "mira_cm": [
+    -600,
+    190
+   ],
+   "segundos": 42,
+   "gesto": "revolver"
+  },
+  "heladera": {
+   "en_cm": [
+    -845,
+    290
+   ],
+   "mira_cm": [
+    -845,
+    390
+   ],
+   "segundos": 9,
+   "gesto": "estirar"
+  },
+  "comer": {
+   "en_cm": [
+    -760,
+    240
+   ],
+   "mira_cm": [
+    -760,
+    100
+   ],
+   "segundos": 30,
+   "gesto": "comer"
+  },
+  "escritorio": {
+   "en_cm": [
+    -450,
+    150
+   ],
+   "mira_cm": [
+    -450,
+    220
+   ],
+   "segundos": 34,
+   "gesto": "estirar"
+  },
+  "ventana": {
+   "en_cm": [
+    -370,
+    170
+   ],
+   "mira_cm": [
+    -370,
+    240
+   ],
+   "segundos": 26,
+   "gesto": "mirar"
+  },
+  "auto": {
+   "en_cm": [
+    20,
+    160
+   ],
+   "mira_cm": [
+    20,
+    300
+   ],
+   "segundos": 36,
+   "gesto": "revolver"
+  },
+  "luz": {
+   "en_cm": [
+    -100,
+    160
+   ],
+   "mira_cm": [
+    -100,
+    118
+   ],
+   "segundos": 4,
+   "gesto": "estirar"
+  },
+  "celu": {
+   "en_cm": [
+    -390,
+    50
+   ],
+   "mira_cm": [
+    -540,
+    50
+   ],
+   "segundos": 30,
+   "gesto": "telefono"
+  },
+  "rascarse": {
+   "en_cm": [
+    -260,
+    20
+   ],
+   "mira_cm": [
+    -500,
+    20
+   ],
+   "segundos": 6,
+   "gesto": ""
+  },
+  "regar": {
+   "en_cm": [
+    200,
+    160
+   ],
+   "mira_cm": [
+    280,
+    150
+   ],
+   "segundos": 24,
+   "gesto": "regar"
+  },
+  "tomar": {
+   "en_cm": [
+    -683,
+    320
+   ],
+   "mira_cm": [
+    -683,
+    390
+   ],
+   "segundos": 5,
+   "gesto": "comer"
+  },
+  "diario": {
+   "en_cm": [
+    -500,
+    100
+   ],
+   "mira_cm": [
+    -500,
+    160
+   ],
+   "segundos": 40,
+   "gesto": "diario"
+  },
+  "pava": {
+   "en_cm": [
+    -665,
+    290
+   ],
+   "mira_cm": [
+    -600,
+    290
+   ],
+   "segundos": 15,
+   "gesto": "estirar"
+  },
+  "parado": {
+   "en_cm": [
+    -375,
+    -45
+   ],
+   "mira_cm": [
+    -375,
+    -120
+   ],
+   "segundos": 17,
+   "gesto": "oreja"
+  },
+  "garage": {
+   "en_cm": [
+    -190,
+    250
+   ],
+   "mira_cm": [
+    -110,
+    350
+   ],
+   "segundos": 15,
+   "gesto": "revolver"
+  },
+  "oscuras": {
+   "en_cm": [
+    -100,
+    160
+   ],
+   "mira_cm": [
+    -100,
+    115
+   ],
+   "segundos": 3.4,
+   "gesto": "estirar"
+  },
+  "cerrar": {
+   "en_cm": [
+    -515,
+    10
+   ],
+   "mira_cm": [
+    -570,
+    -40
+   ],
+   "segundos": 3,
+   "gesto": "estirar"
+  },
+  "fondo": {
+   "en_cm": [
+    -985,
+    9
+   ],
+   "mira_cm": [
+    -1060,
+    9
+   ],
+   "segundos": 34,
+   "gesto": ""
+  },
+  "porton": {
+   "en_cm": [
+    290,
+    200
+   ],
+   "mira_cm": [
+    500,
+    200
+   ],
+   "segundos": 12,
+   "gesto": ""
+  }
+ },
+ "puertas": {
+  "cocina": [
+   -570,
+   -40
+  ],
+  "hall": [
+   -187,
+   -40
+  ],
+  "dormi": [
+   -90,
+   -135
+  ],
+  "calle": [
+   -257,
+   110
+  ]
+ },
+ "arquitectura": [
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -395,
+    -277,
+    -5
+   ],
+   "tam_cm": [
+    320,
+    360,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -395,
+    -277,
+    265
+   ],
+   "tam_cm": [
+    320,
+    360,
+    10
+   ],
+   "color": "#e7e2da"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -395,
+    -462,
+    130
+   ],
+   "tam_cm": [
+    320,
+    10,
+    260
+   ],
+   "color": "#560102"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -560,
+    -440,
+    130
+   ],
+   "tam_cm": [
+    10,
+    35,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -560,
+    -165,
+    130
+   ],
+   "tam_cm": [
+    10,
+    135,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -230,
+    -277,
+    130
+   ],
+   "tam_cm": [
+    10,
+    360,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -499,
+    -92,
+    130
+   ],
+   "tam_cm": [
+    123,
+    10,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -292,
+    -92,
+    130
+   ],
+   "tam_cm": [
+    123,
+    10,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -236,
+    -164,
+    130
+   ],
+   "tam_cm": [
+    3,
+    125,
+    260
+   ],
+   "color": "#060301"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -252,
+    -195,
+    127
+   ],
+   "tam_cm": [
+    3,
+    60,
+    136
+   ],
+   "color": "#99d6db"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -252,
+    -134,
+    127
+   ],
+   "tam_cm": [
+    3,
+    60,
+    136
+   ],
+   "color": "#99d6db"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -395,
+    -92,
+    104
+   ],
+   "tam_cm": [
+    86,
+    5,
+    208
+   ],
+   "color": "#411408"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -475,
+    550,
+    230
+   ],
+   "tam_cm": [
+    900,
+    10,
+    460
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -330,
+    328,
+    170
+   ],
+   "tam_cm": [
+    10,
+    195,
+    340
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -330,
+    125,
+    170
+   ],
+   "tam_cm": [
+    10,
+    30,
+    340
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -330,
+    185,
+    52
+   ],
+   "tam_cm": [
+    10,
+    90,
+    105
+   ],
+   "color": "#d6c6a4"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -330,
+    185,
+    285
+   ],
+   "tam_cm": [
+    10,
+    90,
+    110
+   ],
+   "color": "#d6c6a4"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -930,
+    487,
+    180
+   ],
+   "tam_cm": [
+    10,
+    120,
+    360
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -846,
+    425,
+    160
+   ],
+   "tam_cm": [
+    157,
+    10,
+    320
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -467,
+    425,
+    160
+   ],
+   "tam_cm": [
+    283,
+    10,
+    320
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -688,
+    425,
+    55
+   ],
+   "tam_cm": [
+    160,
+    10,
+    110
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -688,
+    425,
+    236
+   ],
+   "tam_cm": [
+    160,
+    10,
+    168
+   ],
+   "color": "#ffffd9"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -923,
+    487,
+    102
+   ],
+   "tam_cm": [
+    6,
+    82,
+    205
+   ],
+   "color": "#250702"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    17,
+    330,
+    -5
+   ],
+   "tam_cm": [
+    685,
+    440,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    88,
+    110,
+    195
+   ],
+   "tam_cm": [
+    545,
+    10,
+    390
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    167,
+    550,
+    230
+   ],
+   "tam_cm": [
+    385,
+    10,
+    460
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    360,
+    402,
+    110
+   ],
+   "tam_cm": [
+    8,
+    256,
+    220
+   ],
+   "color": "#74808a"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    360,
+    199,
+    110
+   ],
+   "tam_cm": [
+    8,
+    146,
+    220
+   ],
+   "color": "#74808a"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -45,
+    544,
+    104
+   ],
+   "tam_cm": [
+    86,
+    1,
+    172
+   ],
+   "color": "#c2b8a4"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -323,
+    195,
+    162
+   ],
+   "tam_cm": [
+    1,
+    136,
+    116
+   ],
+   "color": "#565d5c"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    372,
+    -30,
+    180
+   ],
+   "tam_cm": [
+    10,
+    280,
+    360
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    305,
+    -173,
+    180
+   ],
+   "tam_cm": [
+    135,
+    10,
+    360
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    237,
+    -465,
+    180
+   ],
+   "tam_cm": [
+    10,
+    90,
+    360
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    237,
+    -210,
+    180
+   ],
+   "tam_cm": [
+    10,
+    80,
+    360
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    237,
+    -335,
+    290
+   ],
+   "tam_cm": [
+    10,
+    170,
+    140
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -378,
+    6,
+    -5
+   ],
+   "tam_cm": [
+    385,
+    207,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -378,
+    6,
+    265
+   ],
+   "tam_cm": [
+    385,
+    207,
+    10
+   ],
+   "color": "#e7e2da"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -565,
+    123,
+    130
+   ],
+   "tam_cm": [
+    10,
+    244,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -448,
+    240,
+    130
+   ],
+   "tam_cm": [
+    235,
+    12,
+    260
+   ],
+   "color": "#93370d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -185,
+    57,
+    130
+   ],
+   "tam_cm": [
+    10,
+    112,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -210,
+    -92,
+    130
+   ],
+   "tam_cm": [
+    45,
+    10,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -255,
+    110,
+    104
+   ],
+   "tam_cm": [
+    91,
+    7,
+    208
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -336,
+    127,
+    130
+   ],
+   "tam_cm": [
+    2,
+    27,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -336,
+    185,
+    52
+   ],
+   "tam_cm": [
+    2,
+    90,
+    105
+   ],
+   "color": "#dacac2"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -360,
+    222,
+    134
+   ],
+   "tam_cm": [
+    6,
+    27,
+    113
+   ],
+   "color": "#110402"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -490,
+    222,
+    134
+   ],
+   "tam_cm": [
+    6,
+    27,
+    113
+   ],
+   "color": "#110402"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    143,
+    -75,
+    -5
+   ],
+   "tam_cm": [
+    275,
+    180,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    7,
+    -40,
+    104
+   ],
+   "tam_cm": [
+    5,
+    83,
+    208
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    197,
+    -32,
+    98
+   ],
+   "tam_cm": [
+    1,
+    92,
+    185
+   ],
+   "color": "#85a49a"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    194,
+    -120,
+    98
+   ],
+   "tam_cm": [
+    1,
+    88,
+    185
+   ],
+   "color": "#85a49a"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    194,
+    -120,
+    98
+   ],
+   "tam_cm": [
+    1,
+    90,
+    184
+   ],
+   "color": "#bcdad2"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    197,
+    -32,
+    98
+   ],
+   "tam_cm": [
+    1,
+    93,
+    184
+   ],
+   "color": "#bcdad2"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -92,
+    -40,
+    -5
+   ],
+   "tam_cm": [
+    185,
+    190,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -92,
+    -40,
+    265
+   ],
+   "tam_cm": [
+    185,
+    190,
+    10
+   ],
+   "color": "#e7e2da"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -22,
+    -135,
+    130
+   ],
+   "tam_cm": [
+    54,
+    10,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -158,
+    -135,
+    130
+   ],
+   "tam_cm": [
+    54,
+    10,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -90,
+    55,
+    130
+   ],
+   "tam_cm": [
+    190,
+    10,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    5,
+    -110,
+    130
+   ],
+   "tam_cm": [
+    10,
+    59,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    5,
+    30,
+    130
+   ],
+   "tam_cm": [
+    10,
+    59,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -185,
+    -117,
+    130
+   ],
+   "tam_cm": [
+    10,
+    46,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -183,
+    -40,
+    104
+   ],
+   "tam_cm": [
+    5,
+    83,
+    208
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -90,
+    49,
+    130
+   ],
+   "tam_cm": [
+    125,
+    3,
+    260
+   ],
+   "color": "#060301"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -59,
+    33,
+    127
+   ],
+   "tam_cm": [
+    60,
+    3,
+    136
+   ],
+   "color": "#99d6db"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -120,
+    33,
+    127
+   ],
+   "tam_cm": [
+    60,
+    3,
+    136
+   ],
+   "color": "#99d6db"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -550,
+    -327,
+    155
+   ],
+   "tam_cm": [
+    4,
+    190,
+    120
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -522,
+    -437,
+    160
+   ],
+   "tam_cm": [
+    34,
+    20,
+    105
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -25,
+    -320,
+    -5
+   ],
+   "tam_cm": [
+    350,
+    370,
+    10
+   ],
+   "color": "#d08e72"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -25,
+    -320,
+    265
+   ],
+   "tam_cm": [
+    350,
+    370,
+    10
+   ],
+   "color": "#e7e2da"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -25,
+    -505,
+    130
+   ],
+   "tam_cm": [
+    350,
+    12,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    78,
+    -172,
+    130
+   ],
+   "tam_cm": [
+    145,
+    12,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    6,
+    -155,
+    130
+   ],
+   "tam_cm": [
+    8,
+    34,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    191,
+    -505,
+    130
+   ],
+   "tam_cm": [
+    82,
+    12,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    191,
+    -172,
+    130
+   ],
+   "tam_cm": [
+    78,
+    12,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    230,
+    -462,
+    130
+   ],
+   "tam_cm": [
+    7,
+    85,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    230,
+    -211,
+    130
+   ],
+   "tam_cm": [
+    7,
+    78,
+    260
+   ],
+   "color": "#baa68d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -199,
+    -335,
+    130
+   ],
+   "tam_cm": [
+    5,
+    330,
+    260
+   ],
+   "color": "#0b0301"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -181,
+    -500,
+    130
+   ],
+   "tam_cm": [
+    38,
+    4,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -181,
+    -172,
+    130
+   ],
+   "tam_cm": [
+    38,
+    4,
+    260
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -162,
+    -457,
+    130
+   ],
+   "tam_cm": [
+    3,
+    81,
+    255
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -162,
+    -375,
+    130
+   ],
+   "tam_cm": [
+    3,
+    81,
+    255
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -162,
+    -294,
+    130
+   ],
+   "tam_cm": [
+    3,
+    81,
+    255
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -162,
+    -212,
+    130
+   ],
+   "tam_cm": [
+    3,
+    81,
+    255
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -90,
+    -132,
+    104
+   ],
+   "tam_cm": [
+    83,
+    6,
+    208
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -685,
+    104,
+    -5
+   ],
+   "tam_cm": [
+    230,
+    390,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -750,
+    104,
+    265
+   ],
+   "tam_cm": [
+    360,
+    390,
+    10
+   ],
+   "color": "#d6d4ca"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -985,
+    104,
+    130
+   ],
+   "tam_cm": [
+    110,
+    12,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -935,
+    204,
+    130
+   ],
+   "tam_cm": [
+    12,
+    210,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -849,
+    414,
+    130
+   ],
+   "tam_cm": [
+    162,
+    10,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -587,
+    414,
+    130
+   ],
+   "tam_cm": [
+    43,
+    10,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -688,
+    414,
+    55
+   ],
+   "tam_cm": [
+    160,
+    10,
+    110
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -688,
+    414,
+    206
+   ],
+   "tam_cm": [
+    160,
+    10,
+    108
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -565,
+    382,
+    130
+   ],
+   "tam_cm": [
+    10,
+    54,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1020,
+    -96,
+    130
+   ],
+   "tam_cm": [
+    60,
+    12,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -895,
+    -96,
+    130
+   ],
+   "tam_cm": [
+    50,
+    12,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -955,
+    -96,
+    115
+   ],
+   "tam_cm": [
+    70,
+    1,
+    230
+   ],
+   "color": "#bfd6e0"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -655,
+    -96,
+    115
+   ],
+   "tam_cm": [
+    140,
+    1,
+    230
+   ],
+   "color": "#bfd6e0"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -655,
+    -88,
+    117
+   ],
+   "tam_cm": [
+    140,
+    1,
+    225
+   ],
+   "color": "#b1afa3"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -760,
+    -271,
+    -6
+   ],
+   "tam_cm": [
+    380,
+    340,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -765,
+    -446,
+    150
+   ],
+   "tam_cm": [
+    390,
+    12,
+    300
+   ],
+   "color": "#d6c6a4"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -955,
+    -276,
+    150
+   ],
+   "tam_cm": [
+    12,
+    350,
+    300
+   ],
+   "color": "#d6c6a4"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -902,
+    408,
+    95
+   ],
+   "tam_cm": [
+    52,
+    1,
+    190
+   ],
+   "color": "#9f9582"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -927,
+    379,
+    95
+   ],
+   "tam_cm": [
+    1,
+    60,
+    190
+   ],
+   "color": "#9f9582"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -877,
+    379,
+    95
+   ],
+   "tam_cm": [
+    1,
+    60,
+    190
+   ],
+   "color": "#9f9582"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -902,
+    348,
+    96
+   ],
+   "tam_cm": [
+    51,
+    2,
+    186
+   ],
+   "color": "#d6d4ca"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -842,
+    408,
+    90
+   ],
+   "tam_cm": [
+    62,
+    1,
+    180
+   ],
+   "color": "#e2e5e0"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -872,
+    381,
+    90
+   ],
+   "tam_cm": [
+    1,
+    56,
+    180
+   ],
+   "color": "#e2e5e0"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -812,
+    381,
+    90
+   ],
+   "tam_cm": [
+    1,
+    56,
+    180
+   ],
+   "color": "#e2e5e0"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -842,
+    352,
+    60
+   ],
+   "tam_cm": [
+    61,
+    2,
+    115
+   ],
+   "color": "#25292d"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -801,
+    378,
+    130
+   ],
+   "tam_cm": [
+    18,
+    62,
+    260
+   ],
+   "color": "#d6d4ca"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -840,
+    124,
+    130
+   ],
+   "tam_cm": [
+    20,
+    50,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1045,
+    81,
+    130
+   ],
+   "tam_cm": [
+    12,
+    56,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1045,
+    -63,
+    130
+   ],
+   "tam_cm": [
+    12,
+    56,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -935,
+    354,
+    130
+   ],
+   "tam_cm": [
+    10,
+    110,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -565,
+    300,
+    130
+   ],
+   "tam_cm": [
+    10,
+    110,
+    260
+   ],
+   "color": "#cac8be"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -569,
+    -40,
+    104
+   ],
+   "tam_cm": [
+    6,
+    83,
+    208
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    236,
+    -335,
+    154
+   ],
+   "tam_cm": [
+    6,
+    166,
+    128
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -321,
+    195,
+    160
+   ],
+   "tam_cm": [
+    6,
+    136,
+    114
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -600,
+    0,
+    -29
+   ],
+   "tam_cm": [
+    6000,
+    7000,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -1900,
+    0,
+    -6
+   ],
+   "tam_cm": [
+    200,
+    3200,
+    10
+   ],
+   "color": "#cac4b3"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -182,
+    -416,
+    128
+   ],
+   "tam_cm": [
+    34,
+    3,
+    252
+   ],
+   "color": "#8a5c33"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -182,
+    -254,
+    128
+   ],
+   "tam_cm": [
+    34,
+    3,
+    252
+   ],
+   "color": "#8a5c33"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -164,
+    -203,
+    281
+   ],
+   "tam_cm": [
+    812,
+    615,
+    20
+   ],
+   "color": "#7c7668"
+  },
+  {
+   "tipo": "techo",
+   "centro_cm": [
+    -805,
+    154,
+    281
+   ],
+   "tam_cm": [
+    490,
+    520,
+    20
+   ],
+   "color": "#7c7668"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    40,
+    -393,
+    20
+   ],
+   "tam_cm": [
+    166,
+    202,
+    14
+   ],
+   "color": "#af7a49"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    40,
+    -495,
+    62
+   ],
+   "tam_cm": [
+    170,
+    7,
+    108
+   ],
+   "color": "#28363d"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    40,
+    -392,
+    38
+   ],
+   "tam_cm": [
+    158,
+    193,
+    22
+   ],
+   "color": "#cec4af"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    20,
+    -210,
+    67
+   ],
+   "tam_cm": [
+    42,
+    26,
+    133
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -835,
+    -98,
+    115
+   ],
+   "tam_cm": [
+    63,
+    1,
+    220
+   ],
+   "color": "#bcdad2"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -765,
+    -94,
+    115
+   ],
+   "tam_cm": [
+    63,
+    1,
+    220
+   ],
+   "color": "#bcdad2"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -800,
+    -94,
+    112
+   ],
+   "tam_cm": [
+    140,
+    10,
+    220
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -764,
+    -271,
+    1
+   ],
+   "tam_cm": [
+    378,
+    340,
+    1
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "piso",
+   "centro_cm": [
+    -1466,
+    50,
+    -4
+   ],
+   "tam_cm": [
+    828,
+    740,
+    10
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1466,
+    -326,
+    185
+   ],
+   "tam_cm": [
+    828,
+    12,
+    370
+   ],
+   "color": "#cac4b7"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1466,
+    426,
+    185
+   ],
+   "tam_cm": [
+    828,
+    12,
+    370
+   ],
+   "color": "#846b48"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1886,
+    50,
+    185
+   ],
+   "tam_cm": [
+    12,
+    740,
+    370
+   ],
+   "color": "#cac4b7"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1878,
+    215,
+    110
+   ],
+   "tam_cm": [
+    2,
+    330,
+    215
+   ],
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1868,
+    80,
+    115
+   ],
+   "tam_cm": [
+    1,
+    50,
+    220
+   ],
+   "color": "#d6caaf"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1865,
+    135,
+    115
+   ],
+   "tam_cm": [
+    1,
+    50,
+    220
+   ],
+   "color": "#d6caaf"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1868,
+    190,
+    115
+   ],
+   "tam_cm": [
+    1,
+    50,
+    220
+   ],
+   "color": "#d6caaf"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1865,
+    245,
+    115
+   ],
+   "tam_cm": [
+    1,
+    50,
+    220
+   ],
+   "color": "#d6caaf"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1868,
+    300,
+    115
+   ],
+   "tam_cm": [
+    1,
+    50,
+    220
+   ],
+   "color": "#d6caaf"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1865,
+    355,
+    115
+   ],
+   "tam_cm": [
+    1,
+    50,
+    220
+   ],
+   "color": "#d6caaf"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1878,
+    -80,
+    107
+   ],
+   "tam_cm": [
+    4,
+    95,
+    214
+   ],
+   "color": "#0d0705"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1876,
+    -80,
+    103
+   ],
+   "tam_cm": [
+    5,
+    82,
+    206
+   ],
+   "color": "#24120e"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1560,
+    415,
+    95
+   ],
+   "tam_cm": [
+    95,
+    4,
+    175
+   ],
+   "color": "#0d0705"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1513,
+    398,
+    95
+   ],
+   "tam_cm": [
+    5,
+    36,
+    175
+   ],
+   "color": "#0d0705"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1560,
+    398,
+    95
+   ],
+   "tam_cm": [
+    5,
+    36,
+    175
+   ],
+   "color": "#0d0705"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1607,
+    398,
+    95
+   ],
+   "tam_cm": [
+    5,
+    36,
+    175
+   ],
+   "color": "#0d0705"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1560,
+    380,
+    96
+   ],
+   "tam_cm": [
+    90,
+    1,
+    170
+   ],
+   "color": "#80a1a8"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1052,
+    -177,
+    185
+   ],
+   "tam_cm": [
+    5,
+    286,
+    370
+   ],
+   "color": "#cac4b7"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1052,
+    236,
+    185
+   ],
+   "tam_cm": [
+    5,
+    368,
+    370
+   ],
+   "color": "#cac4b7"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1052,
+    9,
+    289
+   ],
+   "tam_cm": [
+    5,
+    86,
+    162
+   ],
+   "color": "#cac4b7"
+  },
+  {
+   "tipo": "muro",
+   "centro_cm": [
+    -1042,
+    9,
+    104
+   ],
+   "tam_cm": [
+    4,
+    82,
+    208
+   ],
+   "color": "#411408"
+  }
+ ]
+}
