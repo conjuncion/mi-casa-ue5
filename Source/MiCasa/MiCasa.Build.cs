@@ -6,6 +6,7 @@ public class MiCasa : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
+		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "AIModule", "NavigationSystem", "GameplayTags", "GameplayTasks", "PhysicsCore", "UMG", "Slate", "SlateCore", "NetCore", "StateTreeModule", "GameplayStateTreeModule" });
+		PublicIncludePaths.Add(ModuleDirectory);
 	}
 }
