@@ -20,6 +20,8 @@
 #include "Net/UnrealNetwork.h"
 #include "Casa/LugarCasa.h"
 #include "Ernesto/Ernesto.h"
+#include "Components/StaticMeshComponent.h"
+#include "Mecanicas/AparatoCasa.h"
 #include "Mecanicas/VehiculoCasa.h"
 #include "Nucleo/EstadoCasa.h"
 #include "Ernesto/VisitaInicial.h"
@@ -257,7 +259,8 @@ void APersonajeCasa::SetupPlayerInputComponent(UInputComponent* Entrada)
 	Boton("IA_Camara", {EKeys::V, EKeys::Gamepad_RightThumbstick}, [this] { bCamaraLejos = !bCamaraLejos; });
 	Boton("IA_Usar", {EKeys::E, EKeys::Gamepad_FaceButton_Left}, [this] { TeclaUsar(); });
 	Boton("IA_Agarrar", {EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger}, [this] { TeclaAgarrar(); });
-	Boton("IA_Lanzar", {EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger}, [this] { TeclaLanzar(); });
+	UInputAction* IALanzar = Boton("IA_Lanzar", {EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger}, [this] { TeclaLanzar(); });
+	E->BindActionValueLambda(IALanzar, ETriggerEvent::Completed, [this](const FInputActionValue&) { SoltarLanzar(); });
 	Boton("IA_Soltar", {EKeys::Q, EKeys::Gamepad_DPad_Down}, [this] { TeclaSoltar(); });
 	Boton("IA_Combinar", {EKeys::G, EKeys::Gamepad_FaceButton_Top}, [this] { TeclaCombinar(); });
 	Boton("IA_Linterna", {EKeys::L, EKeys::Gamepad_DPad_Up}, [this] { TeclaLinterna(); });
@@ -377,7 +380,15 @@ void APersonajeCasa::TeclaUsar()
 	else if (Postura != EPostura::DePie) ServidorLevantarse();
 }
 void APersonajeCasa::TeclaAgarrar() { if (EnDialogo()) { Elegir(Opcion); return; } if (Postura != EPostura::Atado && ActorMirado.IsValid()) ServidorAgarrar(ActorMirado.Get()); }
-void APersonajeCasa::TeclaLanzar() { if (EnDialogo()) return; ServidorSoltar(620.f, HaciaDonde()); }
+void APersonajeCasa::TeclaLanzar() { CargaDesde = !EnDialogo() && Postura != EPostura::Atado && Inventario->EnMano() ? GetWorld()->GetTimeSeconds() : -1.0; }
+float APersonajeCasa::Fuerza() const { return CargaDesde < 0.0 ? -1.f : FMath::Clamp(static_cast<float>(GetWorld()->GetTimeSeconds() - CargaDesde) / 1.2f, 0.f, 1.f); }
+void APersonajeCasa::SoltarLanzar()
+{
+	const float F = Fuerza();
+	CargaDesde = -1.0;
+	// Un toque lo deja caer cerca; a fondo cruza el patio. Un poco para arriba, como tira cualquiera.
+	if (F >= 0.f && !EnDialogo()) ServidorSoltar(FMath::Lerp(220.f, 1600.f, F), (HaciaDonde() + FVector(0.0, 0.0, 0.12)).GetSafeNormal());
+}
 void APersonajeCasa::TeclaSoltar() { if (EnDialogo()) Elegir(Dialogo.Opciones.Num() - 1); else ServidorSoltar(40.f, HaciaDonde()); }
 void APersonajeCasa::TeclaCombinar() { if (Postura != EPostura::Atado) ServidorCombinar(ActorMirado.Get()); }
 void APersonajeCasa::TeclaLinterna() { ServidorLinterna(!bLinterna); }
@@ -452,7 +463,7 @@ void APersonajeCasa::ServidorAgarrar_Implementation(AActor* Que)
 }
 void APersonajeCasa::ServidorSoltar_Implementation(float Impulso, FVector_NetQuantizeNormal Dir)
 {
-	if (Postura != EPostura::Atado) Inventario->Soltar(FMath::Clamp(Impulso, 0.f, 650.f), Dir);
+	if (Postura != EPostura::Atado) Inventario->Soltar(FMath::Clamp(Impulso, 0.f, 1600.f), Dir);
 }
 void APersonajeCasa::ServidorElegir_Implementation(int32 i) { Inventario->Elegir(i); }
 void APersonajeCasa::ServidorCombinar_Implementation(AActor* Con)
@@ -471,13 +482,16 @@ void APersonajeCasa::OnRep_Linterna() { Linterna->SetVisibility(bLinterna); }
 
 void APersonajeCasa::Ocupar(AActor* Lugar, EPostura Nueva, const FTransform& Donde)
 {
-	if (bIsCrouched) UnCrouch();
-	if (Postura == EPostura::DePie) LugarPrevio = GetActorLocation();
+	// Agachado el centro del cuerpo está más bajo: se guarda la altura de parado para no volver adentro del piso.
+	if (Postura == EPostura::DePie) LugarPrevio = GetActorLocation() + FVector(0.0, 0.0, MediaAltura - GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+	if (bIsCrouched) { UnCrouch(); GetCharacterMovement()->UnCrouch(false); }
 	LugarOcupado = Lugar;
 	Postura = Nueva;
 	OnRep_Postura();
 	GetCharacterMovement()->StopMovementImmediately();
 	TeleportTo(Donde.GetLocation(), Donde.Rotator(), false, true);
+	// Mover de golpe deja a Unreal en "cayendo"; sin choques, eso atravesaba el piso.
+	GetCharacterMovement()->DisableMovement();
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) PC->ClientSetRotation(Donde.Rotator());
 }
 
@@ -508,6 +522,7 @@ void APersonajeCasa::Levantarse()
 		const FVector P = FVector(Base.X, Base.Y, MediaAltura + 2.f) + FRotator(0.f, GetActorRotation().Yaw + i * 45.f, 0.f).Vector() * R;
 		if (TeleportTo(P, GetActorRotation(), true)) { TeleportTo(P, GetActorRotation()); return; }
 	}
+	if (!Firme.IsZero()) TeleportTo(Firme, GetActorRotation(), false, true);
 }
 
 void APersonajeCasa::OnRep_Postura()
@@ -590,6 +605,20 @@ void APersonajeCasa::Tick(float Dt)
 {
 	Super::Tick(Dt);
 
+	if (Postura != EPostura::DePie)
+	{
+		if (GetCharacterMovement()->MovementMode != MOVE_None) GetCharacterMovement()->DisableMovement();
+	}
+	else if (HasAuthority())
+	{
+		if (GetActorLocation().Z < -150.0 && !Firme.IsZero())
+		{
+			GetCharacterMovement()->StopMovementImmediately();
+			TeleportTo(Firme, GetActorRotation(), false, true);
+		}
+		else if (GetCharacterMovement()->IsMovingOnGround() && !bIsCrouched && GetActorLocation().Z > 40.0) Firme = GetActorLocation() + FVector(0.0, 0.0, 2.0);
+	}
+
 	if (GetCharacterMovement()->IsFalling()) AlturaCaida = FMath::Max(AlturaCaida, GetActorLocation().Z);
 	else AlturaCaida = GetActorLocation().Z;
 
@@ -631,6 +660,18 @@ void APersonajeCasa::Tick(float Dt)
 				if (Caja.IsInsideOrOn(De)) Cuando = 0.f;
 				else if (!FMath::LineExtentBoxIntersection(Caja, De, A, FVector::ZeroVector, Lugar, Cara, Cuando)) continue;
 				if (Cuando * Alcance > Tope + (bPared ? 0.0 : 70.0) || Cuando >= Mejor) continue;
+				Mejor = Cuando;
+				Nuevo = *It;
+			}
+			// Hornallas, tablero y demás: la zona que se usa está metida adentro del modelo que se ve.
+			for (TActorIterator<AAparatoCasa> It(GetWorld()); It; ++It)
+			{
+				if (FVector::DistSquared(It->GetActorLocation(), De) > FMath::Square(320.0) || !IInteractuable::Execute_PuedeUsar(*It, this)) continue;
+				const FBox Caja = It->Malla->Bounds.GetBox().ExpandBy(3.0);
+				FVector Lugar, Cara;
+				float Cuando = 1.f;
+				if (Caja.IsInsideOrOn(De) || !FMath::LineExtentBoxIntersection(Caja, De, A, FVector::ZeroVector, Lugar, Cara, Cuando)) continue;
+				if (Cuando * Alcance > Tope + (bPared ? 0.0 : 45.0) || Cuando >= Mejor) continue;
 				Mejor = Cuando;
 				Nuevo = *It;
 			}

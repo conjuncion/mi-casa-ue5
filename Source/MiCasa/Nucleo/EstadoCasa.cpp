@@ -23,6 +23,7 @@ void AEstadoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AEstadoCasa, HoraServidor);
 	DOREPLIFETIME(AEstadoCasa, Noche);
 	DOREPLIFETIME(AEstadoCasa, Apuro);
+	DOREPLIFETIME(AEstadoCasa, bRelojQuieto);
 	DOREPLIFETIME(AEstadoCasa, Termicas);
 	DOREPLIFETIME(AEstadoCasa, NivelErnesto);
 	DOREPLIFETIME(AEstadoCasa, AlertaErnesto);

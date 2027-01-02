@@ -10,6 +10,8 @@
 
 class AObjetoCasa;
 class APiezaMovil;
+class UBoxComponent;
+class UInstancedStaticMeshComponent;
 class UPointLightComponent;
 class UStaticMesh;
 class UPrimitiveComponent;
@@ -130,7 +132,14 @@ class MICASA_API AHornalla : public AAparatoCasa
 
 public:
 	AHornalla();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
 	virtual bool Alcanza(const FVector& P) const override;
+	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
+
+	/** La corona de fuego y su luz. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Llamas;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UPointLightComponent> Luz;
 };
 
 /** Cocina, baño, garage. Llena recipientes con G. */
@@ -167,6 +176,24 @@ public:
 
 private:
 	ECircuito Palanca(const APersonajeCasa* Quien) const;
+};
+
+/** El timbre de la calle. Suena en toda la casa y Ernesto lo oye. */
+UCLASS()
+class MICASA_API ATimbreCasa : public AActor, public IInteractuable
+{
+	GENERATED_BODY()
+
+public:
+	ATimbreCasa();
+	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override { return INVTEXT("Tocar el timbre"); }
+	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UBoxComponent> Caja;
+
+private:
+	UFUNCTION(NetMulticast, Reliable) void Sonar();
+	double Ultima = -10.0;
+	int32 Seguidas = 0;
 };
 
 UCLASS()

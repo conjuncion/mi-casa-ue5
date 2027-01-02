@@ -16,6 +16,10 @@ def _hacer(dt):
     _cuenta["t"] += dt
     if _cuenta["t"] < 12:
         return
+    # Con el juego en Play no se puede importar ni tocar el mapa: espera a que se corte.
+    if unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world():
+        _cuenta["t"] = 0
+        return
     unreal.unregister_slate_post_tick_callback(_cuenta["h"])
     sys.path.insert(0, os.path.join(_raiz, "Tools/editor"))
     niv = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)

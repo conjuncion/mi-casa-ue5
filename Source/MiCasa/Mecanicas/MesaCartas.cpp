@@ -113,11 +113,13 @@ void AMesaCartas::Usar_Implementation(APersonajeCasa* Quien)
 	ACabezaErnesto* C = ACabezaErnesto::De(this);
 	AErnesto* E = AErnesto::De(this);
 	if (!S || !C || !E || bOcupada) return;
-	if (S->EsNoche()) { S->Decir(TEXT(""), TEXT("De noche la mesa queda guardada. No es hora de jugar."), 3.f); return; }
+	if (S->HayToque()) { S->Decir(TEXT(""), TEXT("Después de las diez no se juega."), 3.f); return; }
 	if (C->EstaGuiando() || E->bDormido || E->bAdentro || S->NivelErnesto != ENivelErnesto::Calma) { S->Decir(TEXT("Ernesto"), TEXT("—Ahora no puedo."), 2.5f); return; }
 
 	Jugador = Quien;
 	bOcupada = true;
+	// El reloj espera: si no, se hacía de noche a mitad de la primera mano.
+	S->bRelojQuieto = true;
 	Juego = EHacer::Viene;
 	Espera = 0.f;
 	Titulo = TEXT("Mesa de cartas");
@@ -139,6 +141,7 @@ void AMesaCartas::Cerrar(const FString& Frase)
 	if (Jugador.IsValid()) Jugador->CerrarDialogo();
 	Jugador.Reset();
 	AEstadoCasa* S = AEstadoCasa::De(this);
+	if (S) S->bRelojQuieto = false;
 	if (S && !Frase.IsEmpty()) S->Decir(TEXT("Ernesto"), Frase, 3.f);
 }
 
@@ -155,13 +158,14 @@ void AMesaCartas::Tick(float Dt)
 	const AEstadoCasa* S = AEstadoCasa::De(this);
 	ACabezaErnesto* C = ACabezaErnesto::De(this);
 	if (!Jugador.IsValid() || !S || !C || !C->EstaGuiando()) { Cerrar(); return; }
-	if (S->EsNoche()) { Cerrar(TEXT("—Se hizo tarde. Mañana seguimos.")); return; }
+	if (S->HayToque()) { Cerrar(TEXT("—Se hizo tarde. Mañana seguimos.")); return; }
 
 	if (Juego == EHacer::Viene)
 	{
 		Espera += Dt;
 		if (C->LlegoGuia()) { Juego = EHacer::Truco; Menu(TEXT("—Dale, sentate. ¿A qué jugamos?")); }
-		else if (Espera > 60.f) Cerrar(TEXT("—Después jugamos, estoy con algo."));
+		// Si algo le corta el paso se juega igual: nunca te deja esperando.
+		else if (Espera > 20.f) { Juego = EHacer::Truco; Menu(TEXT("—Repartí vos, que te veo desde acá. ¿A qué jugamos?")); }
 		return;
 	}
 	if (Pendiente && (Falta -= Dt) <= 0.f)

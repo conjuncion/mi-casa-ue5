@@ -185,6 +185,14 @@ void APantallaCasa::DrawHUD()
 		return;
 	}
 
+	// La fuerza del tiro se llena mientras se mantiene el botón derecho.
+	if (const float F = P->Fuerza(); F >= 0.f)
+	{
+		const float W = 190.f * K, H = 7.f * K, X = CX - W * 0.5f, Y = CY + 128.f * K;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.55f), X - 2.f * K, Y - 2.f * K, W + 4.f * K, H + 4.f * K);
+		DrawRect(FMath::Lerp(Claro, FLinearColor(0.75f, 0.12f, 0.06f, 0.95f), F), X, Y, W * F, H);
+	}
+
 	FString Texto = P->TextoMirado().ToString();
 	const FString Combo = P->Inventario->TextoCombinar(P->Mirado()).ToString();
 	if (!Texto.IsEmpty()) Centrado(FString::Printf(TEXT("[E] %s"), *Texto), CY + 46.f * K, 1.05f * K, Claro);

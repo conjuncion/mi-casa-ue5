@@ -1,9 +1,14 @@
 #include "Mecanicas/AparatoCasa.h"
 
 #include "Casa/PiezaMovil.h"
+#include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Ernesto/Ernesto.h"
+#include "Materials/MaterialInterface.h"
+#include "Tension/SinteCasa.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Mecanicas/Reacciones.h"
@@ -299,6 +304,54 @@ AHornalla::AHornalla()
 	Tamano = FVector(20.f, 20.f, 4.f);
 	Ambiente = UsoTags::Hornalla;
 	Propiedades.AddTag(UsoTags::Hornalla);
+
+	Llamas = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Llamas"));
+	Llamas->SetupAttachment(RootComponent);
+	Llamas->SetMobility(EComponentMobility::Movable);
+	Llamas->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Llamas->SetCastShadow(false);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cono(TEXT("/Engine/BasicShapes/Cone.Cone"));
+	Llamas->SetStaticMesh(Cono.Object);
+	Llamas->SetVisibility(false);
+	Luz = CreateDefaultSubobject<UPointLightComponent>(TEXT("Luz"));
+	Luz->SetupAttachment(RootComponent);
+	Luz->SetRelativeLocation(FVector(0.f, 0.f, 9.f));
+	Luz->SetIntensityUnits(ELightUnits::Lumens);
+	Luz->SetIntensity(0.f);
+	Luz->SetAttenuationRadius(160.f);
+	Luz->SetCastShadows(false);
+	Luz->SetLightColor(FLinearColor(0.18f, 0.42f, 1.f));
+}
+
+void AHornalla::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MiCasa/Materiales/M_Llama.M_Llama"), nullptr, LOAD_NoWarn | LOAD_Quiet)) Llamas->SetMaterial(0, M);
+	TArray<FTransform> T;
+	T.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector(0.001)), 14);
+	Llamas->AddInstances(T, false);
+}
+
+void AHornalla::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	if (GetNetMode() == NM_DedicatedServer) return;
+	Llamas->SetVisibility(bPrendido);
+	Luz->SetIntensity(bPrendido ? 55.f + 9.f * FMath::PerlinNoise1D(GetWorld()->GetTimeSeconds() * 9.f) : 0.f);
+	if (!bPrendido) return;
+	const int32 N = Llamas->GetInstanceCount();
+	for (int32 i = 0; i < N; ++i)
+	{
+		const float G = 2.f * PI * i / N;
+		const float Alto = 0.026f * (1.f + 0.3f * FMath::PerlinNoise1D(GetWorld()->GetTimeSeconds() * 7.f + i * 3.7f));
+		Llamas->UpdateInstanceTransform(i, FTransform(FRotator(0.f, FMath::RadiansToDegrees(G), 0.f), FVector(FMath::Cos(G) * 4.6f, FMath::Sin(G) * 4.6f, 3.f + Alto * 50.f), FVector(0.011f, 0.011f, Alto)), false, i == N - 1, true);
+	}
+}
+
+void AHornalla::Usar_Implementation(APersonajeCasa* Quien)
+{
+	Super::Usar_Implementation(Quien);
+	Decir(bPrendido ? TEXT("La hornalla prende.") : TEXT("La hornalla se apaga."), 1.5f);
 }
 
 bool AHornalla::Alcanza(const FVector& P) const
@@ -361,10 +414,73 @@ FText ATablero::TextoUsar_Implementation(const APersonajeCasa* Quien) const
 
 void ATablero::Usar_Implementation(APersonajeCasa* Quien)
 {
-	const ECircuito C = Palanca(Quien);
-	if (C == ECircuito::Ninguno) Abrir(!bAbierto);
-	else if (AEstadoCasa* S = AEstadoCasa::De(this)) S->PonerTermica(C, !S->TermicaArriba(C));
-	Ruido(0.12f);
+	AEstadoCasa* S = AEstadoCasa::De(this);
+	if (!S || Quien->EnDialogo()) return;
+	if (!bAbierto) { Abrir(true); Ruido(0.12f); }
+	static const TCHAR* Nombres[] = {TEXT("General"), TEXT("Luces"), TEXT("Tomas"), TEXT("Cocina"), TEXT("Baño")};
+	FDialogoCasa D;
+	D.Titulo = TEXT("Tablero eléctrico");
+	D.Que = S->TermicaArriba(ECircuito::General) ? TEXT("Las térmicas zumban apenas.") : TEXT("Con la general abajo no hay corriente en ningún lado.");
+	for (int32 i = 0; i < 5; ++i)
+	{
+		D.Opciones.Emplace(FString::Printf(TEXT("%s: %s"), Nombres[i], S->TermicaArriba(static_cast<ECircuito>(i)) ? TEXT("prendida") : TEXT("cortada")));
+	}
+	D.Opciones.Emplace(TEXT("Cerrar la tapa"));
+	const TWeakObjectPtr<APersonajeCasa> Yo = Quien;
+	Quien->Preguntar(MoveTemp(D), this, [this, Yo](int32 i)
+	{
+		AEstadoCasa* E = AEstadoCasa::De(this);
+		if (!E || !Yo.IsValid() || i < 0 || i > 4) { Abrir(false); Ruido(0.12f); return; }
+		const ECircuito C = static_cast<ECircuito>(i);
+		E->PonerTermica(C, !E->TermicaArriba(C));
+		Ruido(0.12f);
+		// Se vuelve a mostrar con el cambio hecho.
+		Yo->CerrarDialogo();
+		Usar_Implementation(Yo.Get());
+	});
+}
+
+/* ---- timbre ---- */
+
+ATimbreCasa::ATimbreCasa()
+{
+	bReplicates = true;
+	Caja = CreateDefaultSubobject<UBoxComponent>(TEXT("Caja"));
+	SetRootComponent(Caja);
+	Caja->SetBoxExtent(FVector(9.f, 11.f, 14.f));
+	Caja->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Caja->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Caja->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Caja->SetCanEverAffectNavigation(false);
+}
+
+void ATimbreCasa::Usar_Implementation(APersonajeCasa* Quien)
+{
+	const double Ahora = GetWorld()->GetTimeSeconds();
+	if (Ahora - Ultima < 1.2) return;
+	Seguidas = Ahora - Ultima < 8.0 ? Seguidas + 1 : 1;
+	Ultima = Ahora;
+	Sonar();
+	AEstadoCasa* S = AEstadoCasa::De(this);
+	if (!S) return;
+	S->Ruido(GetActorLocation(), 0.7f, Quien);
+	const AErnesto* E = AErnesto::De(this);
+	if (!E || E->bDormido) return;
+	FTimerHandle T;
+	GetWorldTimerManager().SetTimer(T, FTimerDelegate::CreateWeakLambda(this, [this, Veces = Seguidas]
+	{
+		AEstadoCasa* Est = AEstadoCasa::De(this);
+		if (!Est) return;
+		if (Est->HayToque()) Est->Decir(TEXT(""), TEXT("Adentro se apaga una luz. Nadie pregunta quién es."), 3.5f);
+		else Est->Decir(TEXT("Ernesto"), Veces >= 3 ? TEXT("—Ya te oí. Ya te oí la primera vez.") : TEXT("—Está abierto. Vos tenés llave, ¿no?"), 3.f);
+	}), 1.8f, false);
+}
+
+void ATimbreCasa::Sonar_Implementation()
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+	// Ding, dong: dos campanas que se apagan.
+	SinteCasa::TocarEn(this, GetActorLocation(), {FNotaCasa::Tono(659.f, 1.1f, 0.5f), FNotaCasa::Tono(1318.f, 0.5f, 0.14f), FNotaCasa::Tono(523.f, 1.6f, 0.5f, 0.42f), FNotaCasa::Tono(1046.f, 0.7f, 0.14f, 0.42f)}, 1.f, 700.f);
 }
 
 AEnchufe::AEnchufe()

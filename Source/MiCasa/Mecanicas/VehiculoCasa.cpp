@@ -58,6 +58,13 @@ void AVehiculoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(AVehiculoCasa, Giro);
 }
 
+void AVehiculoCasa::BeginPlay()
+{
+	// Al dar Play no se vuelve a construir: sin esto la altura quedaba en cero y el auto, medio enterrado.
+	Altura = (Medida.Z + (bCerrado ? 22.f : 4.f)) * 0.5f;
+	Super::BeginPlay();
+}
+
 void AVehiculoCasa::OnConstruction(const FTransform& T)
 {
 	Super::OnConstruction(T);
@@ -152,9 +159,9 @@ float AVehiculoCasa::Piso() const
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(PisoVehiculo), false, this);
 	if (Conductor) Q.AddIgnoredActor(Conductor);
 	FHitResult H;
-	const FVector A = GetActorLocation();
+	const FVector A = GetActorLocation() + FVector(0.f, 0.f, 60.f);
 	FCollisionObjectQueryParams Que(ECC_WorldStatic);
-	return GetWorld()->LineTraceSingleByObjectType(H, A, A - FVector(0.f, 0.f, 400.f), Que, Q) ? static_cast<float>(H.ImpactPoint.Z) : AlturaPiso;
+	return GetWorld()->LineTraceSingleByObjectType(H, A, A - FVector(0.f, 0.f, 400.f), Que, Q) ? FMath::Max(static_cast<float>(H.ImpactPoint.Z), -20.f) : FMath::Max(AlturaPiso, -20.f);
 }
 
 void AVehiculoCasa::Tick(float Dt)

@@ -76,6 +76,8 @@ public:
 	void CerrarDialogo();
 	bool EnDialogo() const { return Dialogo.Serie > 0; }
 	const FDialogoCasa& GetDialogo() const { return Dialogo; }
+	/** 0 a 1: cuánto juntó de fuerza para lanzar. Negativo: no está cargando. */
+	float Fuerza() const;
 	int32 OpcionElegida() const { return Opcion; }
 
 protected:
@@ -87,6 +89,7 @@ protected:
 	void TeclaUsar();
 	void TeclaAgarrar();
 	void TeclaLanzar();
+	void SoltarLanzar();
 	void TeclaSoltar();
 	void TeclaCombinar();
 	void TeclaLinterna();
@@ -126,6 +129,9 @@ protected:
 	void CabezaVisible(bool b);
 	bool bCabeza = true;
 	bool bTirado = false;
+	/** Último lugar firme donde estuvo parado. */
+	FVector Firme = FVector::ZeroVector;
+	double CargaDesde = -1.0;
 	/** La tecla de caminar que ya venía apretada no te levanta del asiento. */
 	bool bSoltoTeclas = true;
 	TWeakObjectPtr<AActor> ActorMirado;

@@ -61,7 +61,7 @@ public:
 	/** El tiempo está corriendo rápido porque duermen todos. */
 	bool Durmiendo() const { return Apuro > 1.5f; }
 	/** Detiene el reloj (menú en solitario, pruebas). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bRelojQuieto = false;
+	UPROPERTY(EditAnywhere, Replicated, BlueprintReadWrite, Category = "Casa") bool bRelojQuieto = false;
 
 	FAlCambiarMomento AlAnochecer, AlToque, AlAmanecer;
 	FAlRuido AlRuido;

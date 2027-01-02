@@ -19,6 +19,7 @@ class MICASA_API AVehiculoCasa : public AActor, public IInteractuable
 public:
 	AVehiculoCasa();
 	virtual void OnConstruction(const FTransform& T) override;
+	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
