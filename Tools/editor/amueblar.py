@@ -47,7 +47,7 @@ LUGARES = {
         ("ladder_sectioned_01", -180, 545, 0, 0, 1), ("wooden_crate_02", -270, 490, 0, 90, .9), ("wooden_crate_01", -90, 520, 0, 0, 1),
         ("old_tyre", -30, 535, 0, 0, 1), ("old_tyre", 30, 538, 0, 8, 1), ("metal_toolbox", -290, 235, 62, 90, 1), ("power_box_01", -100, 126, 118, 180, 1),
         ("korean_fire_extinguisher_01", 236, 530, 0, 0, .8), ("plastic_broom", 330, 530, 0, 0, 1), ("spray_paint_bottles", -225, 478, 0, 0, 1),
-        ("crowbar_01", -290, 270, 62, 80, 1), ("trashbag", 320, 145, 0, 0, 1), ("plastic_monobloc_chair_01", -120, 165, 0, 200, 1),
+        ("crowbar_01", -290, 270, 62, 80, 1), ("trashbag", 320, 145, 0, 0, 1),
         ("plastic_crate_01", -40, 155, 0, 15, 1), ("potted_plant_01", -446, 500, 0, 0, .8), ("potted_plant_02", -700, 505, 0, 0, 1)],
     "patio": [
         ("round_wooden_table_01", -755, -290, 0, 0, .75), ("plastic_monobloc_chair_01", -675, -290, 0, -90, 1), ("plastic_monobloc_chair_01", -835, -290, 0, 90, 1),
