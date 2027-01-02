@@ -635,12 +635,6 @@ void UMenuCasa::Aplicar(bool bImagen)
 	{
 		UGameplayStatics::SetSoundMixClassOverride(W, Mezcla, Maestra, FMath::Max(A.Op.VolumenGeneral, 0.0001f), 1.f, 0.1f, true);
 	}
-	const APlayerController* PC = GetGameInstance()->GetFirstLocalPlayerController(W);
-	if (APantallaCasa* H = PC ? Cast<APantallaCasa>(PC->GetHUD()) : nullptr)
-	{
-		H->bSubtitulos = A.Op.bSubtitulos;
-		H->bOjo = A.Op.bOjo;
-	}
 }
 
 bool UMenuCasa::TengoElFoco() const

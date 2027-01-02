@@ -21,7 +21,7 @@ public:
 	static AEstadoCasa* De(const UObject* Contexto);
 
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Hora del día, 0 a 24. En los clientes avanza sola entre una actualización y otra. */
 	UFUNCTION(BlueprintPure, Category = "Casa") float Hora() const { return HoraLocal; }

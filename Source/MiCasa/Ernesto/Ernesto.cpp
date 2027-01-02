@@ -45,9 +45,9 @@ AErnesto* AErnesto::De(const UObject* Contexto)
 	return It ? *It : nullptr;
 }
 
-void AErnesto::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AErnesto::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AErnesto, Gesto);
 	DOREPLIFETIME(AErnesto, PuntoMira);
 	DOREPLIFETIME(AErnesto, bSilbando);

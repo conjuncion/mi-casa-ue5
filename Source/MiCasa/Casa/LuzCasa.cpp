@@ -25,9 +25,9 @@ ALuzCasa::ALuzCasa()
 	Luz->SetVolumetricScatteringIntensity(0.4f);
 }
 
-void ALuzCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void ALuzCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALuzCasa, bPrendida);
 }
 

@@ -85,9 +85,9 @@ AVisitaInicial* AVisitaInicial::De(const UObject* Contexto)
 	return It ? *It : nullptr;
 }
 
-void AVisitaInicial::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AVisitaInicial::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AVisitaInicial, Objetivo);
 	DOREPLIFETIME(AVisitaInicial, bEnCurso);
 }

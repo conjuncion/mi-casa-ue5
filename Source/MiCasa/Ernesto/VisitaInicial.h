@@ -21,7 +21,7 @@ public:
 	static AVisitaInicial* De(const UObject* Contexto);
 
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Casa") void Empezar();
 	/** Servidor. Termina la visita y deja a todos en la pieza. */

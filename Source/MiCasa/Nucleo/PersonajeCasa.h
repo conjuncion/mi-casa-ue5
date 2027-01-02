@@ -30,7 +30,7 @@ public:
 	virtual void SetupPlayerInputComponent(UInputComponent* Entrada) override;
 	virtual void PawnClientRestart() override;
 	virtual void Landed(const FHitResult& Golpe) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintPure, Category = "Casa") AActor* Mirado() const { return ActorMirado.Get(); }
 	UFUNCTION(BlueprintPure, Category = "Casa") FText TextoMirado() const;

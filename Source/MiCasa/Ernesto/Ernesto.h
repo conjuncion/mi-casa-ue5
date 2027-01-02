@@ -20,7 +20,7 @@ public:
 	static AErnesto* De(const UObject* Contexto);
 
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual bool PuedeUsar_Implementation(const APersonajeCasa* Quien) const override { return !bDormido && !bAdentro; }

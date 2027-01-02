@@ -48,9 +48,9 @@ ACapturaCasa* ACapturaCasa::De(const UObject* Contexto)
 	return It ? *It : nullptr;
 }
 
-void ACapturaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void ACapturaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ACapturaCasa, Cuantos);
 }
 

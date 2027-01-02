@@ -75,9 +75,9 @@ APersonajeCasa::APersonajeCasa()
 	M->PushForceFactor = 12000.f;
 }
 
-void APersonajeCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APersonajeCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APersonajeCasa, Postura);
 	DOREPLIFETIME(APersonajeCasa, LugarOcupado);
 	DOREPLIFETIME(APersonajeCasa, Vida);

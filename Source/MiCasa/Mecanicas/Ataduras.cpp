@@ -26,9 +26,9 @@ AUnionCasa::AUnionCasa()
 	Junta->SetAngularTwistLimit(ACM_Locked, 0.f);
 }
 
-void AUnionCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AUnionCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AUnionCasa, Uno);
 	DOREPLIFETIME(AUnionCasa, Otro);
 }
@@ -62,9 +62,9 @@ ASogaCasa::ASogaCasa()
 	Tags.Add(TEXT("Provisorio"));
 }
 
-void ASogaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void ASogaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ASogaCasa, PuntaA);
 	DOREPLIFETIME(ASogaCasa, PuntaB);
 	DOREPLIFETIME(ASogaCasa, PuntoB);

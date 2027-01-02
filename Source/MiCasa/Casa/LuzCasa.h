@@ -21,7 +21,7 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type R) override;
 	virtual void OnConstruction(const FTransform& T) override;
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual bool PuedeUsar_Implementation(const APersonajeCasa* Quien) const override { return bTocable; }
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;

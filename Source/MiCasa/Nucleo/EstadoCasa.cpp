@@ -17,9 +17,9 @@ AEstadoCasa* AEstadoCasa::De(const UObject* Contexto)
 	return W ? W->GetGameState<AEstadoCasa>() : nullptr;
 }
 
-void AEstadoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AEstadoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEstadoCasa, HoraServidor);
 	DOREPLIFETIME(AEstadoCasa, Noche);
 	DOREPLIFETIME(AEstadoCasa, Apuro);

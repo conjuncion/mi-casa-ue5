@@ -18,7 +18,7 @@ INSTANCIAS = {
     "MuroDormi": ("plastered_wall_04", (0.80, 0.70, 0.52), 220, 1.0, 0.7, 1), "MuroNaranja": ("plastered_wall_04", (0.62, 0.24, 0.07), 220, 1.0, 0.7, 1),
     "MuroCocina": ("plastered_wall_04", (0.84, 0.82, 0.76), 220, 0.95, 0.7, 1), "MuroFondo": ("plastered_wall_04", (0.80, 0.74, 0.60), 220, 0.9, 0.6, 1),
     "Cielorraso": ("plastered_wall_04", (0.86, 0.84, 0.79), 300, 1.1, 0.4, 1), "Garage": ("grey_plaster_02", (0.95, 0.90, 0.80), 260, 1.0, 1.0, 0),
-    "Patio": ("white_plaster_02", (1.0, 0.95, 0.85), 260, 1.0, 1.0, 0), "Exterior": ("worn_plaster_wall", (0.95, 0.92, 0.86), 300, 1.0, 1.0, 0),
+    "Patio": ("white_plaster_02", (1.0, 0.95, 0.85), 260, 1.0, 1.0, 0), "Exterior": ("white_plaster_02", (0.92, 0.86, 0.74), 280, 1.0, 1.0, 0),
     "Medianera": ("concrete_floor_01", (0.6, 0.6, 0.6), 300, 1.0, 1.0, 0), "AzulejoBano": ("long_white_tiles", (0.90, 0.92, 0.90), 120, 0.55, 1.0, 1),
     "PisoMadera": ("wood_floor", (0.72, 0.62, 0.55), 200, 0.85, 1.0, 0), "PisoMaderaOscura": ("old_wooden_floor_01", (0.42, 0.30, 0.26), 220, 0.8, 1.0, 0),
     "PisoCocina": ("floor_tiles_06", (1.0, 0.98, 0.94), 200, 0.7, 1.0, 0), "PisoBano": ("interior_tiles", (0.95, 0.95, 0.95), 140, 0.8, 1.0, 0),

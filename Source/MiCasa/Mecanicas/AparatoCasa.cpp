@@ -36,9 +36,9 @@ AAparatoCasa::AAparatoCasa()
 	Cubo = CuboMotor.Object;
 }
 
-void AAparatoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AAparatoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AAparatoCasa, Propiedades);
 	DOREPLIFETIME(AAparatoCasa, bPrendido);
 	DOREPLIFETIME(AAparatoCasa, bAbierto);
@@ -216,9 +216,9 @@ AMicroondas::AMicroondas()
 	Ambiente = UsoTags::Microondas;
 }
 
-void AMicroondas::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AMicroondas::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AMicroondas, Reloj);
 }
 
@@ -396,9 +396,9 @@ ABocaLuz::ABocaLuz()
 	Luz->SetVisibility(false);
 }
 
-void ABocaLuz::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void ABocaLuz::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ABocaLuz, Paso);
 }
 
@@ -466,9 +466,9 @@ AMateCasa::AMateCasa()
 	Propiedades.AddTag(UsoTags::Mate);
 }
 
-void AMateCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AMateCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AMateCasa, Mate);
 }
 
@@ -546,9 +546,9 @@ ATrabaCasa::ATrabaCasa()
 	Frente = 1.5f;
 }
 
-void ATrabaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void ATrabaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ATrabaCasa, Clase);
 	DOREPLIFETIME(ATrabaCasa, bPuesta);
 	DOREPLIFETIME(ATrabaCasa, Puesto);

@@ -16,9 +16,9 @@ UInventarioCasa::UInventarioCasa()
 	Cosas.SetNum(Lugares);
 }
 
-void UInventarioCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void UInventarioCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UInventarioCasa, Cosas);
 	DOREPLIFETIME(UInventarioCasa, Arrastrado);
 	DOREPLIFETIME(UInventarioCasa, Mano);

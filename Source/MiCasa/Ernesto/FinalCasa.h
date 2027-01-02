@@ -16,7 +16,7 @@ class MICASA_API AFinalCasa : public AActor
 public:
 	AFinalCasa();
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	static AFinalCasa* De(const UObject* Contexto);
 
 	static constexpr int32 PruebasNecesarias = 4;

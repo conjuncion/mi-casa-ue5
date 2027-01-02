@@ -18,9 +18,9 @@ AFinalCasa::AFinalCasa()
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Raiz")));
 }
 
-void AFinalCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AFinalCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFinalCasa, bTerminado);
 }
 

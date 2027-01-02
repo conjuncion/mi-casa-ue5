@@ -9,7 +9,6 @@
 #include "Nucleo/EstadoCasa.h"
 #include "Nucleo/PersonajeCasa.h"
 #include "Objetos/ObjetoCasa.h"
-#include "Particles/ParticleSystem.h"
 #include "Sound/SoundBase.h"
 
 AEfectosCasa::AEfectosCasa()
@@ -24,7 +23,6 @@ void AEfectosCasa::Tocar_Implementation(EEfectoCasa Cual, FVector_NetQuantize Lu
 	if (GetNetMode() == NM_DedicatedServer) return;
 	UFXSystemAsset* Recurso = nullptr;
 	if (const TSoftObjectPtr<UFXSystemAsset>* P = Particulas.Find(Cual)) Recurso = P->LoadSynchronous();
-	if (UParticleSystem* Viejo = Cast<UParticleSystem>(Recurso)) UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), Viejo, Lugar, Dir.Rotation(), FVector(Escala));
 	if (const TSoftObjectPtr<USoundBase>* S = Sonidos.Find(Cual))
 	{
 		if (USoundBase* Suena = S->LoadSynchronous()) UGameplayStatics::PlaySoundAtLocation(this, Suena, Lugar, FMath::Clamp(Escala, 0.1f, 1.5f));
@@ -45,16 +43,15 @@ AFuegoCasa::AFuegoCasa()
 	Luz->SourceRadius = 8.f;
 }
 
-void AFuegoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AFuegoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFuegoCasa, Medida);
 }
 
 void AFuegoCasa::BeginPlay()
 {
 	Super::BeginPlay();
-	if (UParticleSystem* Viejo = Cast<UParticleSystem>(Llamas.LoadSynchronous())) UGameplayStatics::SpawnEmitterAttached(Viejo, Luz);
 	if (USoundBase* Suena = Sonido.LoadSynchronous()) UGameplayStatics::SpawnSoundAttached(Suena, Luz);
 	AlPrender(Medida);
 }

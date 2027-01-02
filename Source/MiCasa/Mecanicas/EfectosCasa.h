@@ -47,7 +47,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
 	virtual void EndPlay(const EEndPlayReason::Type Razon) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Para colgar llamas y humo desde el Blueprint. Corre en todas las máquinas. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Casa") void AlPrender(float CuantoMide);

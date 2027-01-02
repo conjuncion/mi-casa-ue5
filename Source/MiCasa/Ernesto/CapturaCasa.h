@@ -21,7 +21,7 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Desatar a un compañero. */
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;

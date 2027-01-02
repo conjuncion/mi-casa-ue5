@@ -179,8 +179,14 @@ bool UGuardadoCasa::Guardar()
 
 	UGameplayStatics::AsyncSaveGameToSlot(G, Ranura(), 0, FAsyncSaveGameToSlotDelegate::CreateLambda([](const FString& Nombre, const int32, bool bBien)
 	{
-		if (bBien) UE_LOG(LogMiCasa, Log, TEXT("Partida guardada en %s"), *Nombre);
-		else UE_LOG(LogMiCasa, Error, TEXT("No se pudo guardar la partida en %s"), *Nombre);
+		if (bBien)
+		{
+			UE_LOG(LogMiCasa, Log, TEXT("Partida guardada en %s"), *Nombre);
+		}
+		else
+		{
+			UE_LOG(LogMiCasa, Error, TEXT("No se pudo guardar la partida en %s"), *Nombre);
+		}
 	}));
 	return true;
 }

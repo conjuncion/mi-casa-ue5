@@ -21,7 +21,7 @@ public:
 	UInventarioCasa();
 	virtual void TickComponent(float Dt, ELevelTick Tipo, FActorComponentTickFunction* Esta) override;
 	virtual void EndPlay(const EEndPlayReason::Type Razon) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	void Agarrar(AObjetoCasa* O);
 	/** Impulso en cm/s para algo liviano; lo pesado sale más lento. */

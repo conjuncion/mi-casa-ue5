@@ -17,7 +17,7 @@ class MICASA_API AUnionCasa : public AActor
 
 public:
 	AUnionCasa();
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Servidor: rehace la articulación, o la corta si alguno está en la mano. */
 	void Montar();
@@ -39,7 +39,7 @@ public:
 	ASogaCasa();
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	void Atar(AActor* A, AActor* B);
 	void PasarPorPolea(const FVector& Donde);

@@ -3,6 +3,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 #include "Net/UnrealNetwork.h"
 #include "Nucleo/EstadoCasa.h"
 #include "Nucleo/PersonajeCasa.h"
@@ -31,9 +32,9 @@ APiezaMovil::APiezaMovil()
 	Hueco->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
-void APiezaMovil::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void APiezaMovil::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APiezaMovil, bAbierta);
 	DOREPLIFETIME(APiezaMovil, MotivoTraba);
 }

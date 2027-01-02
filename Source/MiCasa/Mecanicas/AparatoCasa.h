@@ -29,7 +29,7 @@ public:
 	virtual void OnConstruction(const FTransform& T) override;
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
 
@@ -95,7 +95,7 @@ class MICASA_API AMicroondas : public AAparatoCasa
 
 public:
 	AMicroondas();
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
 
@@ -190,7 +190,7 @@ public:
 	ABocaLuz();
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Razon) override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual bool PuedeUsar_Implementation(const APersonajeCasa* Quien) const override { return false; }
 	void PonerPaso(int32 Nuevo);
@@ -226,7 +226,7 @@ class MICASA_API AMateCasa : public AAparatoCasa
 
 public:
 	AMateCasa();
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
 	void YerbaNueva();
@@ -269,7 +269,7 @@ public:
 	ATrabaCasa();
 	virtual void OnConstruction(const FTransform& T) override;
 	virtual void BeginPlay() override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
 	virtual bool PuedeUsar_Implementation(const APersonajeCasa* Quien) const override { return bPuesta; }
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;

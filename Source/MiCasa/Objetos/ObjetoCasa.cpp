@@ -40,9 +40,9 @@ AObjetoCasa* AObjetoCasa::Crear(UWorld* Mundo, FName NuevoTipo, const FVector& D
 	return O;
 }
 
-void AObjetoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out) const
+void AObjetoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(Out);
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AObjetoCasa, Tipo);
 	DOREPLIFETIME(AObjetoCasa, Propiedades);
 	DOREPLIFETIME(AObjetoCasa, Contenido);
