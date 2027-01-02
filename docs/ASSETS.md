@@ -11,6 +11,7 @@ Cada paquete va en `Content/ThirdParty/<Paquete>/` y figura acá con el nombre e
 | Paquete | Autor | Licencia | Origen |
 | --- | --- | --- | --- |
 | `PolyHaven` | Poly Haven | CC0 | https://polyhaven.com |
+| `Rocketbox` | Microsoft | MIT | https://github.com/microsoft/Microsoft-Rocketbox |
 | `SweetHome3D` | BlendSwap, ver lista | CC0 y CC-BY 3.0 | https://www.sweethome3d.com/freeModels.jsp |
 
 Créditos CC-BY de `SweetHome3D`: microondas (Jay-Artist); cama_simple (SirOccor & Emmanuel Puybaret); ropero (Richu); sofa_cuero (3dModeling); arbolito (Hermescn); olla (Jay-Artist); estufa (Atszgo).
