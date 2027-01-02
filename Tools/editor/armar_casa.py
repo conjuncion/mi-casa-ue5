@@ -313,6 +313,8 @@ def afuera():
         if round(q["yaw"] / 90) % 2:
             a, f = f, a
         x, y, _ = q["centro_cm"]
+        if x + f / 2 > -1900 and x - f / 2 < 372 and y + a / 2 > -520 and y - a / 2 < 565:
+            continue  # pisaría nuestro terreno
         caja(f"Casa_{i:02d}", "Cuadra/Casas", x - f / 2, x + f / 2, y - a / 2, y + a / 2, -20, q["alto_cm"], "Exterior", "Provisorio")
 
 

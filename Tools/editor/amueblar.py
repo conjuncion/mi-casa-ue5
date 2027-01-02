@@ -12,7 +12,7 @@ LUGARES = {
         ("binder_notebook", -490, -290, 67, 80, .8), ("gaming_console", -505, -404, 67, 70, .9), ("alarm_clock_01", -351, -440, 62, 15, 1),
         ("boombox", -268, -163, 118, 90, .8), ("standing_chalkboard_01", -500, -140, 0, 10, .8), ("cardboard_box_01", -540, -190, 0, 12, 1),
         ("dirty_football", -470, -190, 0, 0, 1), ("modern_ceiling_lamp_01", -340, -277, 165, 0, 1), ("hanging_picture_frame_02", -300, -458.5, 150, 0, 1),
-        ("book_encyclopedia_set_01", -440, -430, 188, 0, 1), ("throw_pillows_01", -279, -425, 50, 0, .55)],
+        ("book_encyclopedia_set_01", -440, -436, 126, 0, 1), ("throw_pillows_01", -279, -425, 50, 0, .55)],
     "living": [
         ("wooden_table_02", -485, 200, 0, 0, 1), ("painted_wooden_chair_01", -485, 150, 0, 180, 1), ("industrial_pipe_lamp", -525, 215, 80, 30, 1),
         ("vintage_radio_transceiver", -470, 210, 80, 0, .7), ("wooden_bookshelf_worn", -529, 82, 0, 90, .9), ("modern_arm_chair_01", -435, 75, 0, 60, .9),
@@ -57,6 +57,8 @@ LUGARES = {
         ("trashbag", 600, 330, -2, 0, 1), ("korean_public_payphone_01", 1105, 909, 105, -90, 1), ("potted_plant_01", 395, -60, -2, 0, .7)],
 }
 
+PANTALLAS = {"modern_ceiling_lamp_01", "industrial_pipe_lamp", "desk_lamp_arm_01", "street_lamp_01"}
+
 
 def amueblar(*cuales):
     for a in M.ACT.get_all_level_actors():
@@ -67,5 +69,8 @@ def amueblar(*cuales):
         if cuales and amb not in cuales:
             continue
         for k, x, y, z, g, e in filas:
-            n += M.poner(k, x, y, z, g, e, f"Muebles/{amb}", tags=(amb,)) is not None
+            a = M.poner(k, x, y, z, g, e, f"Muebles/{amb}", tags=(amb,))
+            if a and k in PANTALLAS:
+                a.static_mesh_component.set_cast_shadow(False)  # la luz sale de adentro
+            n += a is not None
     return n

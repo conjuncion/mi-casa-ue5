@@ -14,7 +14,7 @@ C = unreal.LinearColor
 
 # nombre: (textura, tinte, tamaño en cm de la repetición, rugosidad x, fuerza del relieve, desaturar)
 INSTANCIAS = {
-    "MuroClaro": ("plastered_wall_04", (0.86, 0.80, 0.69), 220, 1.0, 0.7, 1), "MuroRojo": ("plastered_wall_04", (0.20, 0.008, 0.012), 220, 0.9, 0.7, 1),
+    "MuroClaro": ("plastered_wall_04", (0.86, 0.80, 0.69), 220, 1.0, 0.7, 1), "MuroRojo": ("plastered_wall_04", (0.42, 0.018, 0.024), 220, 0.9, 0.7, 1),
     "MuroDormi": ("plastered_wall_04", (0.80, 0.70, 0.52), 220, 1.0, 0.7, 1), "MuroNaranja": ("plastered_wall_04", (0.62, 0.24, 0.07), 220, 1.0, 0.7, 1),
     "MuroCocina": ("plastered_wall_04", (0.84, 0.82, 0.76), 220, 0.95, 0.7, 1), "MuroFondo": ("plastered_wall_04", (0.80, 0.74, 0.60), 220, 0.9, 0.6, 1),
     "Cielorraso": ("plastered_wall_04", (0.86, 0.84, 0.79), 300, 1.1, 0.4, 1), "Garage": ("grey_plaster_02", (0.95, 0.90, 0.80), 260, 1.0, 1.0, 0),
