@@ -14,7 +14,7 @@ _cuenta = {"t": 0.0}
 
 def _hacer(dt):
     _cuenta["t"] += dt
-    if _cuenta["t"] < 12:
+    if _cuenta["t"] < 3:
         return
     # Con el juego en Play no se puede importar ni tocar el mapa: espera a que se corte.
     if unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world():

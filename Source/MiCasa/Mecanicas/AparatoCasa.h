@@ -197,6 +197,36 @@ protected:
 	virtual void Funcionar(float Dt) override;
 };
 
+/** Bacha o lavatorio. Con el tapón puesto se llena mientras la canilla corre; si no, se vacía. Con agua, sirve para llenar cosas con G. */
+UCLASS()
+class MICASA_API APileta : public AAparatoCasa
+{
+	GENERATED_BODY()
+
+public:
+	APileta();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
+	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UStaticMeshComponent> Agua;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") TObjectPtr<ACanilla> Canilla;
+	/** Medio ancho y medio fondo del espejo de agua lleno, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") FVector2D Medio = FVector2D(20.f, 14.f);
+	/** Altura del agua llena sobre el fondo. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float Hondo = 14.f;
+	/** Cuánto se angosta abajo: 1 es un cajón, 0,5 un lavatorio redondo. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float Abajo = 0.95f;
+	UPROPERTY(Replicated, SaveGame, BlueprintReadOnly, Category = "Casa") bool bTapon = false;
+	UPROPERTY(Replicated, SaveGame, BlueprintReadOnly, Category = "Casa") float Nivel = 0.f;
+
+private:
+	float Visto = 0.f, Suena = 0.f;
+	bool bAviso = false;
+};
+
 /** El origen va en la flor. Moja, apaga y hace ruido que tapa otros. */
 UCLASS()
 class MICASA_API ADucha : public AAguaCasa

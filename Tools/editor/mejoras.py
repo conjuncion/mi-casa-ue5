@@ -130,6 +130,8 @@ def materiales():
     compuesto("M_Chorro", CHORRO, {"uv": uv, "reloj": t, "borde": unreal.MaterialExpressionFresnel}, (.80, .88, .93), .02, brillo=1.5, used_with_instanced_static_meshes=True, **px)
     compuesto("M_Lluvia", "return 0.42 * smoothstep(0.0, 0.35, uv.y) * smoothstep(1.0, 0.65, uv.y);", {"uv": uv}, (.66, .72, .78), .1, brillo=1.6, used_with_instanced_static_meshes=True, blend_mode=tr)
     compuesto("M_Salpica", "float r = length(uv * 2 - 1); return 0.4 * smoothstep(0.55, 0.8, r) * smoothstep(1.0, 0.86, r);", {"uv": uv}, (.7, .76, .82), .1, brillo=1.2, used_with_instanced_static_meshes=True, blend_mode=tr)
+    compuesto("M_Pileta", "return saturate(0.34 + 0.5 * pow(borde, 2) + 0.06 * sin(uv.x * 40 + reloj * 2.1) * sin(uv.y * 34 - reloj * 1.7));", {"uv": uv, "reloj": t, "borde": unreal.MaterialExpressionFresnel},
+              (.55, .68, .72), .03, brillo=.8, **px)
     compuesto("M_Mojado", MOJADO, {"uv": unreal.MaterialExpressionTextureCoordinate, "mojado": 0}, (.004, .004, .005), .09, blend_mode=tr, material_domain=unreal.MaterialDomain.MD_DEFERRED_DECAL)
     cuadra.material("M_Esquirla", (0.42, 0.52, 0.52), 0.04, "float t = 1 - uv.y; return step(abs(uv.x - 0.32 - 0.25 * uv.y) * 2.1, t) * step(0.06, uv.y);")
 
@@ -323,9 +325,27 @@ def agua():
     return r
 
 
+def piletas():
+    """El agua de la bacha y del lavatorio, en el centro y fondo de cada modelo."""
+    if not hasattr(unreal, "Pileta"):
+        return "falta compilar"
+    r = []
+    for nom, mueble, canilla, p, medio, hondo, abajo in (("Pileta_cocina", "SH_bajo_bacha", "Canilla_cocina", (0, 2, 70.5), (22, 18), 14.0, .97),
+                                                         ("Pileta_bano", "SH_lavatorio", "Canilla_bano", (0, 1, 65.5), (19, 12.5), 9.0, .35)):
+        m, c = busca(mueble), busca(canilla)
+        if not m or not c or cuadra.hay(nom):
+            continue
+        t = m.get_actor_transform()
+        w = t.transform_location(C.V(*p))
+        a = cuadra.poner(unreal.Pileta, nom, w.x, w.y, w.z, m.get_actor_rotation().yaw, ("Guardar",))
+        a.set_editor_properties({"canilla": c, "medio": unreal.Vector2D(*medio), "hondo": hondo, "abajo": abajo})
+        r.append(nom)
+    return r
+
+
 def todo():
     r = {}
-    for f in (materiales, agua, fuego, vidrios, pasaje, calle, quietos, puerta_patio, cocina):
+    for f in (materiales, agua, piletas, fuego, vidrios, pasaje, calle, quietos, puerta_patio, cocina):
         try:
             r[f.__name__] = f()
         except Exception as e:  # noqa: BLE001 - que una falle no frena a las demás

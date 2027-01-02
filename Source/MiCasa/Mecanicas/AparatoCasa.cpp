@@ -487,6 +487,85 @@ ACanilla::ACanilla()
 	Pico = FVector(9.f, 0.f, -3.f);
 }
 
+APileta::APileta()
+{
+	Nombre = INVTEXT("Pileta");
+	Tamano = FVector(24.f, 24.f, 3.f);
+	PrimaryActorTick.bStartWithTickEnabled = true;
+	// La zona sólo se mira: el chorro y las cosas pasan y llegan al fondo.
+	Malla->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Malla->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Malla->SetVisibility(false);
+	Hoja->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Agua = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Agua"));
+	Agua->SetupAttachment(RootComponent);
+	Agua->SetMobility(EComponentMobility::Movable);
+	Agua->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Agua->SetCastShadow(false);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cilindro(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	Agua->SetStaticMesh(Cilindro.Object);
+	Agua->SetVisibility(false);
+}
+
+void APileta::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(APileta, bTapon);
+	DOREPLIFETIME(APileta, Nivel);
+}
+
+void APileta::BeginPlay()
+{
+	Super::BeginPlay();
+	Malla->SetVisibility(false);
+	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MiCasa/Materiales/M_Pileta.M_Pileta"), nullptr, LOAD_NoWarn | LOAD_Quiet)) Agua->SetMaterial(0, M);
+}
+
+FText APileta::TextoUsar_Implementation(const APersonajeCasa*) const { return bTapon ? INVTEXT("Sacar el tapón") : INVTEXT("Poner el tapón"); }
+
+void APileta::Usar_Implementation(APersonajeCasa*)
+{
+	bTapon = !bTapon;
+	Ruido(0.06f);
+	Decir(bTapon ? TEXT("Ponés el tapón.") : Nivel > 0.05f ? TEXT("El agua se va en remolino.") : TEXT("Sacás el tapón."), 1.5f);
+}
+
+void APileta::Tick(float Dt)
+{
+	// No llama a la base: ésa se apaga sola y la pileta tiene que seguir llenándose.
+	if (HasAuthority())
+	{
+		const bool bCorre = Canilla && Canilla->bPrendido;
+		// Destapada igual junta un charquito si la canilla está a pleno.
+		const float Meta = bTapon ? (bCorre ? 1.f : Nivel) : (bCorre ? 0.06f : 0.f);
+		Nivel = FMath::FInterpConstantTo(Nivel, Meta, Dt, Meta > Nivel ? 1.f / 28.f : 1.f / 7.f);
+		const bool bHay = Nivel > 0.15f;
+		if (bHay != Propiedades.HasTag(UsoTags::FuenteAgua))
+		{
+			if (bHay) Propiedades.AddTag(UsoTags::FuenteAgua); else Propiedades.RemoveTag(UsoTags::FuenteAgua);
+		}
+		const bool bRebalsa = Nivel >= 0.995f && bCorre;
+		if (bRebalsa && !bAviso) { Decir(TEXT("La pileta rebalsa. El agua cae al piso."), 3.f); Ruido(0.5f); }
+		bAviso = bRebalsa;
+	}
+	if (GetNetMode() == NM_DedicatedServer) return;
+	Visto = FMath::FInterpTo(Visto, Nivel, Dt, 6.f);
+	const bool bVer = Visto > 0.02f;
+	if (Agua->IsVisible() != bVer) Agua->SetVisibility(bVer);
+	if (bVer)
+	{
+		const float Ancho = FMath::Lerp(Abajo, 1.f, FMath::Sqrt(Visto)), Mece = FMath::Sin(GetWorld()->GetTimeSeconds() * 2.3f) * 0.12f;
+		Agua->SetRelativeLocation(FVector(0.f, 0.f, Visto * Hondo + Mece));
+		Agua->SetRelativeScale3D(FVector(Medio.X * Ancho * 0.02, Medio.Y * Ancho * 0.02, 0.002));
+	}
+	// El gorgoteo del desagüe.
+	if (!bTapon && Nivel > 0.07f && (Suena -= Dt) <= 0.f)
+	{
+		Suena = 0.55f;
+		SinteCasa::TocarEn(this, GetActorLocation(), {FNotaCasa::Soplo(0.5f, 340.f, 190.f, 0.16f, 3.f), FNotaCasa::Tono(FMath::FRandRange(110.f, 210.f), 0.12f, 0.1f, 0.2f)}, 1.f, 130.f);
+	}
+}
+
 ADucha::ADucha()
 {
 	Nombre = INVTEXT("Ducha");
