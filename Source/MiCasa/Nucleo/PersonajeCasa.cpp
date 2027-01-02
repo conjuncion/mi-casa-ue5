@@ -208,7 +208,7 @@ void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
 	if (O && bPuede)
 	{
 		// Medio ancho de la cosa hacia cada lado, según cómo está girada.
-		const FBoxSphereBounds L = O->Malla->CalcLocalBounds();
+		const FBoxSphereBounds L = O->Malla->CalcBounds(FTransform::Identity);
 		const FTransform T = O->Malla->GetComponentTransform();
 		const FVector C = T.TransformPosition(L.Origin), E = L.BoxExtent * T.GetScale3D().GetAbs();
 		auto Medio = [&](const FVector& N) { return FMath::Abs(N | T.GetUnitAxis(EAxis::X)) * E.X + FMath::Abs(N | T.GetUnitAxis(EAxis::Y)) * E.Y + FMath::Abs(N | T.GetUnitAxis(EAxis::Z)) * E.Z; };

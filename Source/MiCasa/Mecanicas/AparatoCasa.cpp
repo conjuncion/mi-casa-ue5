@@ -277,7 +277,7 @@ void AMicroondas::Funcionar(float Dt)
 
 /* ---- horno, hornalla, canilla, ducha ---- */
 
-AFuegoCasa::AFuegoCasa()
+ALlamaCasa::ALlamaCasa()
 {
 	Llamas = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Llamas"));
 	Llamas->SetupAttachment(RootComponent);
@@ -297,17 +297,17 @@ AFuegoCasa::AFuegoCasa()
 	Luz->SetLightColor(FLinearColor(0.18f, 0.42f, 1.f));
 }
 
-void AFuegoCasa::BeginPlay()
+void ALlamaCasa::BeginPlay()
 {
 	Super::BeginPlay();
 	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MiCasa/Materiales/M_Llama.M_Llama"), nullptr, LOAD_NoWarn | LOAD_Quiet)) Llamas->SetMaterial(0, M);
 	Luz->SetRelativeLocation(Quemador + FVector(0.f, 0.f, 8.f));
 	TArray<FTransform> T;
-	T.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector(0.001)), bCorona ? FMath::Clamp(FMath::RoundToInt(Boca.X * 3.4f), 12, 30) : 28);
+	T.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector(0.001)), bCorona ? FMath::Clamp(FMath::RoundToInt32(Boca.X * 3.4), 12, 30) : 28);
 	Llamas->AddInstances(T, false);
 }
 
-void AFuegoCasa::Tick(float Dt)
+void ALlamaCasa::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	if (GetNetMode() == NM_DedicatedServer) return;

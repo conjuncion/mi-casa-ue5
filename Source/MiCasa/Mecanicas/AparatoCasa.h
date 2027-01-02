@@ -113,12 +113,12 @@ protected:
 
 /** Artefacto con llama a la vista. La corona o las hileras van donde las tiene el modelo. */
 UCLASS(Abstract)
-class MICASA_API AFuegoCasa : public AAparatoCasa
+class MICASA_API ALlamaCasa : public AAparatoCasa
 {
 	GENERATED_BODY()
 
 public:
-	AFuegoCasa();
+	ALlamaCasa();
 	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
 
@@ -133,7 +133,7 @@ public:
 
 /** Horno a gas. La franja de arriba es la perilla. */
 UCLASS()
-class MICASA_API AHorno : public AFuegoCasa
+class MICASA_API AHorno : public ALlamaCasa
 {
 	GENERATED_BODY()
 
@@ -146,7 +146,7 @@ public:
 };
 
 UCLASS()
-class MICASA_API AHornalla : public AFuegoCasa
+class MICASA_API AHornalla : public ALlamaCasa
 {
 	GENERATED_BODY()
 

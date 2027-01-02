@@ -271,7 +271,7 @@ public:
 				{
 					const UWorld* W = M.IsValid() ? M->GetWorld() : nullptr;
 					if (!W) return T(TEXT("—"));
-					for (TActorIterator<ACuadraCasa> It(W); It; ++It)
+					if (const TActorIterator<ACuadraCasa> It(W); It)
 					{
 						return FText::FromString(FString::Printf(TEXT("llueve %d %%   ·   charcos %d %%"), FMath::RoundToInt(It->Lluvia * 100.f), FMath::RoundToInt(It->Mojado * 100.f)));
 					}

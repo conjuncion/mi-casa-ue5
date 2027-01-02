@@ -109,27 +109,35 @@ def vidrios():
     return n
 
 
-def techo(x, y):
-    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    h = unreal.SystemLibrary.line_trace_single(w, C.V(x, y, 120), C.V(x, y, 600), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
-    return h.to_tuple()[4].z if h else 285
-
-
 def pasaje():
-    n = 0
+    """Apliques de exterior contra la medianera. Saca las lámparas colgadas que puso la versión anterior."""
+    for a in list(ACT.get_all_level_actors()):
+        if etiqueta(a).startswith(("Luz_pasaje_", "Lampara_pasaje_")):
+            ACT.destroy_actor(a)
+    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    malla, n, e = unreal.load_asset(M.ruta("security_light")), 0, .7
+    if not malla:
+        return "falta el modelo"
     for i, x in enumerate((-430, -640, -850)):
-        nom = f"Luz_pasaje_{i}"
-        if cuadra.hay(nom):
+        if cuadra.hay(f"Aplique_pasaje_{i}"):
             continue
-        z = min(techo(x, 488), 330)
-        a = ACT.spawn_actor_from_class(unreal.LuzCasa, C.V(x, 488, z - 26))
-        a.set_editor_properties({"nombre": "Luz del pasaje", "cuarto": unreal.Cuarto.GARAGE, "circuito": unreal.Circuito.LUCES, "lumenes": 1500.0, "kelvin": 4300.0, "alcance": 520.0,
-                                 "tocable": False, "prendida": True})
-        a.set_actor_label(nom)
+        h = unreal.SystemLibrary.line_trace_single(w, C.V(x, 488, 232), C.V(x, 620, 232), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
+        if not h:
+            continue  # sin pared no se pone nada
+        # En el modelo la base que va a la pared está en y = -3,1 y la lámpara sale hacia +y.
+        y = h.to_tuple()[4].y - 3.1 * e
+        a = ACT.spawn_actor_from_class(unreal.StaticMeshActor, C.V(x, y, 232), C.R(yaw=180, pitch=0, roll=0))
+        a.static_mesh_component.set_static_mesh(malla)
+        a.static_mesh_component.set_cast_shadow(False)
+        a.set_actor_scale3d(C.V(e, e, e))
+        a.set_actor_label(f"Aplique_pasaje_{i}")
         a.set_folder_path("Casa/Luces")
-        k = "modern_ceiling_lamp_01"
-        if EAL.does_asset_exist(M.ruta(k)):
-            M.poner(k, x, 488, z - M.medidas(k)[2], carpeta="Casa/Luces", nombre=f"Lampara_pasaje_{i}", tags=("garage",))
+        a.tags = [unreal.Name("garage")]
+        b = ACT.spawn_actor_from_class(unreal.LuzCasa, a.get_actor_transform().transform_location(C.V(0, 22, -20)))
+        b.set_editor_properties({"nombre": "Aplique del pasillo", "cuarto": unreal.Cuarto.GARAGE, "circuito": unreal.Circuito.LUCES, "lumenes": 1300.0, "kelvin": 3900.0, "alcance": 520.0,
+                                 "tocable": False, "prendida": True})
+        b.set_actor_label(f"LuzAplique_pasaje_{i}")
+        b.set_folder_path("Casa/Luces")
         n += 1
     return n
 

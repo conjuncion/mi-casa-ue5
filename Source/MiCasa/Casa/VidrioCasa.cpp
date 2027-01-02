@@ -116,7 +116,7 @@ void AVidrioCasa::Desparramar(bool bYaEstaba)
 	const FVector Ancho = bFinoX ? FVector(0.0, B.BoxExtent.Y, 0.0) : FVector(B.BoxExtent.X, 0.0, 0.0), Cara = bFinoX ? FVector::ForwardVector : FVector::RightVector;
 	const FQuat Parado = FRotationMatrix::MakeFromZ(Cara).ToQuat();
 	TArray<FTransform> T;
-	const int32 Sueltos = FMath::Clamp(FMath::RoundToInt(B.BoxExtent.Size() * 0.8f), 34, 90);
+	const int32 Sueltos = FMath::Clamp(FMath::RoundToInt32(B.BoxExtent.Size() * 0.8), 34, 90);
 	for (int32 i = 0; i < Sueltos; ++i)
 	{
 		FPedazo E;
