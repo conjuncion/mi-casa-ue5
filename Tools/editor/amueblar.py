@@ -39,7 +39,7 @@ LUGARES = {
         ("modified_thermos", -735, 110, 88, 20, 1), ("wall_clock", -575, -45, 225, 90, 1),
         ("potted_plant_02", -905, -60, 0, 0, .8), ("trashbag", -905, 20, 0, 0, .6)],
     "bano": [
-        ("sh:inodoro", 165, -22, 0, 180, 1), ("sh:bidet", 108, -14, 0, 180, 1), ("sh:lavatorio", 100, -142, 0, 0, 1), ("sh:ducha", 232, -108, 0, 0, 1),
+        ("sh:inodoro", 165, -22, 0, 180, 1), ("sh:bidet", 108, -14, 0, 180, 1), ("sh:lavatorio", 100, -142, 0, 0, 1), ("sh:ducha", 224, -118, 0, 90, 1),
         ("sh:toallero", 17, -125, 120, -90, 1), ("sh:papel", 192, 7, 68, 180, 1), ("sh:escobilla", 196, 2, 0, 180, 1),
         ("hanging_picture_frame_01", 100, -164.5, 130, 0, .75), ("bleach_bottle", 50, -155, 0, 0, 1), ("medical_box", 17, -155, 150, -90, .6)],
     "garage": [

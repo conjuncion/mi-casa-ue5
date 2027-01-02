@@ -55,6 +55,10 @@ def muro(nombre, eje, en, desde, hasta, caras, alto=H, grosor=12, huecos=(), zoc
         for k, (g0, g1) in enumerate(((en - grosor / 2, en), (en, en + grosor / 2))):
             args = (a, b, g0, g1) if eje == "x" else (g0, g1, a, b)
             caja(f"{n}_{'AB'[k]}", "Casa/Muros", *args, za, zb, caras[k])
+        # Alma maciza: las dos caras sueltas son finas y Lumen dejaba pasar la luz de afuera.
+        g = grosor / 2 - 0.5
+        args = (a, b, en - g, en + g) if eje == "x" else (en - g, en + g, a, b)
+        caja(f"{n}_N", "Casa/Muros", *args, za, zb, "Medianera")
 
     def zoc(a, b):
         for k, s in enumerate((-1, 1)):
@@ -143,6 +147,8 @@ def arquitectura():
     ):
         caja(f"Piso_{n}", P, x0, x1, y0, y1, -12, 0, m)
     caja("Piso_Patio", P, -955, -563, -446, -96, -14, -2, "PisoPatio")
+
+    caja("Platea", P, -1890, 370, -512, 560, -19.5, -11.5, "Medianera")
 
     T = "Casa/Techos"
     for n, x0, x1, y0, y1, m in (
@@ -292,7 +298,7 @@ def luces():
         amb, x, y, z, lm, k, alc, toca, pren, nom, cir = q
         a = ACT.spawn_actor_from_class(unreal.LuzCasa, V(x, y, z))
         a.set_editor_properties({"nombre": nom, "cuarto": getattr(unreal.Cuarto, CUARTO[amb]), "circuito": getattr(unreal.Circuito, cir),
-                                 "lumenes": lm, "kelvin": k, "alcance": alc, "tocable": bool(toca), "prendida": bool(pren)})
+                                 "lumenes": lm * 3.2, "kelvin": k, "alcance": alc, "tocable": bool(toca), "prendida": bool(pren)})
         marcar(a, f"Luz_{amb}_{limpio(nom)}", "Casa/Luces")
     for amb, x, y, z, yaw in (("pieza", -556, -101, 115, 0), ("living", -192, 97, 115, 180), ("hall", -178, 21, 115, 0), ("bano", 13, -101, 115, 0),
                               ("cocina", -586, -89, 115, 90), ("garage", 75, 117, 115, 90), ("fondo", -1056, 74, 115, 180), ("dorm", -25, -142, 115, -90)):
