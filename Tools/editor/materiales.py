@@ -161,7 +161,9 @@ def instancias():
             x = unreal.load_asset(f"{TEX}/T_{t}_{s}")
             if x:
                 MEL.set_material_instance_texture_parameter_value(i, s, x)
-        MEL.set_material_instance_vector_parameter_value(i, "Tinte", C(*c, 1))
+        # El revoque original refleja un 35 %: se compensa para que una pared crema sea crema.
+        k = 2.3 if t == "plastered_wall_04" and n != "Provisorio" else 1.0
+        MEL.set_material_instance_vector_parameter_value(i, "Tinte", C(*(x * k for x in c), 1))
         for k, v in (("Tamano", tam), ("Rugosidad", rug), ("Relieve", rel), ("Desaturar", des)):
             MEL.set_material_instance_scalar_parameter_value(i, k, v)
         MEL.update_material_instance(i)
