@@ -13,6 +13,7 @@
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "Net/UnrealNetwork.h"
+#include "Mecanicas/VehiculoCasa.h"
 #include "Nucleo/EstadoCasa.h"
 #include "Ernesto/VisitaInicial.h"
 #include "Interfaz/AjustesCasa.h"
@@ -153,7 +154,9 @@ void APersonajeCasa::SetupPlayerInputComponent(UInputComponent* Entrada)
 	UInputAction* IACorrer = Boton("IA_Correr", {EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick}, [this] { Correr(true); });
 	E->BindActionValueLambda(IACorrer, ETriggerEvent::Completed, [this](const FInputActionValue&) { Correr(false); });
 	Boton("IA_Agacharse", {EKeys::C, EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right}, [this] { Agachar(); });
-	Boton("IA_Saltar", {EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, [this] { if (Postura == EPostura::DePie) Jump(); });
+	UInputAction* IASaltar = Boton("IA_Saltar", {EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, [this] { if (Postura == EPostura::DePie) Jump(); bBotonVehiculo = true; });
+	E->BindActionValueLambda(IASaltar, ETriggerEvent::Completed, [this](const FInputActionValue&) { bBotonVehiculo = false; });
+	Boton("IA_Camara", {EKeys::V, EKeys::Gamepad_RightThumbstick}, [this] { bCamaraLejos = !bCamaraLejos; });
 	Boton("IA_Usar", {EKeys::E, EKeys::Gamepad_FaceButton_Left}, [this] { TeclaUsar(); });
 	Boton("IA_Agarrar", {EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger}, [this] { TeclaAgarrar(); });
 	Boton("IA_Lanzar", {EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger}, [this] { TeclaLanzar(); });
@@ -184,6 +187,7 @@ void APersonajeCasa::Mover(const FInputActionValue& V)
 		if (Lado != 0 && Lado != UltimoTiron) { UltimoTiron = Lado; ServidorTironear(Lado); }
 		return;
 	}
+	if (Postura == EPostura::Manejando) { TeclasVehiculo = D; return; }
 	if (Postura != EPostura::DePie)
 	{
 		if (Postura != EPostura::Manejando && D.SizeSquared() > 0.5f && LugarOcupado) ServidorLevantarse();
@@ -194,7 +198,13 @@ void APersonajeCasa::Mover(const FInputActionValue& V)
 	AddMovementInput(Giro.RotateVector(FVector::RightVector), D.X);
 }
 
-void APersonajeCasa::MoverFin(const FInputActionValue&) {}
+void APersonajeCasa::MoverFin(const FInputActionValue&) { TeclasVehiculo = FVector2D::ZeroVector; }
+
+void APersonajeCasa::ServidorManejar_Implementation(FVector2D Teclas, bool bBoton)
+{
+	AVehiculoCasa* V = Cast<AVehiculoCasa>(LugarOcupado);
+	if (V && V->Conductor == this) V->Mandar(Teclas, bBoton);
+}
 
 void APersonajeCasa::Mirar(const FInputActionValue& V)
 {
@@ -222,7 +232,7 @@ void APersonajeCasa::TeclaUsar()
 {
 	if (Postura == EPostura::Atado) return;
 	// Escondido o acostado, usar es siempre salir.
-	if (Postura == EPostura::Escondido || Postura == EPostura::Acostado) { ServidorLevantarse(); return; }
+	if (Postura == EPostura::Escondido || Postura == EPostura::Acostado || Postura == EPostura::Manejando) { ServidorLevantarse(); return; }
 	if (ActorMirado.IsValid()) ServidorUsar(ActorMirado.Get());
 	else if (Postura != EPostura::DePie) ServidorLevantarse();
 }
@@ -329,6 +339,11 @@ void APersonajeCasa::Ocupar(AActor* Lugar, EPostura Nueva, const FTransform& Don
 void APersonajeCasa::Levantarse()
 {
 	if (Postura == EPostura::DePie) return;
+	if (AVehiculoCasa* V = Cast<AVehiculoCasa>(LugarOcupado))
+	{
+		V->Bajo();
+		LugarPrevio = FVector::ZeroVector;
+	}
 	Postura = EPostura::DePie;
 	const AActor* Lugar = LugarOcupado;
 	LugarOcupado = nullptr;
@@ -399,7 +414,31 @@ FText APersonajeCasa::TextoMirado() const
 	const AActor* A = ActorMirado.Get();
 	if (Postura == EPostura::Escondido) return INVTEXT("Salir del escondite");
 	if (Postura == EPostura::Acostado) return INVTEXT("Levantarte");
+	if (Postura == EPostura::Manejando) return FText::GetEmpty();
 	return A && A->Implements<UInteractuable>() ? IInteractuable::Execute_TextoUsar(A, this) : FText::GetEmpty();
+}
+
+void APersonajeCasa::CamaraVehiculo(float Dt)
+{
+	const AVehiculoCasa* V = Cast<AVehiculoCasa>(LugarOcupado);
+	if (!V) return;
+	if ((ProximoMando -= Dt) <= 0.f)
+	{
+		ProximoMando = 0.04f;
+		ServidorManejar(TeclasVehiculo, bBotonVehiculo);
+	}
+	// La vista gira con el vehículo; el mouse se suma encima.
+	const float Yaw = static_cast<float>(V->GetActorRotation().Yaw);
+	if (GiroVehiculo < 999.f && Controller) Controller->SetControlRotation(GetControlRotation() + FRotator(0.f, FMath::FindDeltaAngleDegrees(GiroVehiculo, Yaw), 0.f));
+	GiroVehiculo = Yaw;
+	if (!bCamaraLejos) { Camara->SetWorldLocation(V->Ojos()); return; }
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(CamaraVehiculo), false, this);
+	Q.AddIgnoredActor(V);
+	const FVector Desde = V->GetActorLocation() + FVector(0.f, 0.f, V->bCerrado ? 110.f : 130.f);
+	FVector Hasta = Desde - GetControlRotation().Vector() * V->DistanciaCamara;
+	FHitResult H;
+	if (GetWorld()->SweepSingleByChannel(H, Desde, Hasta, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(14.f), Q)) Hasta = H.Location;
+	Camara->SetWorldLocation(Hasta);
 }
 
 void APersonajeCasa::Tick(float Dt)
@@ -412,6 +451,8 @@ void APersonajeCasa::Tick(float Dt)
 	const float Vel = GetVelocity().Size2D();
 	if (IsLocallyControlled())
 	{
+		if (Postura == EPostura::Manejando) CamaraVehiculo(Dt);
+		else GiroVehiculo = 1000.f;
 		FCollisionQueryParams Q(SCENE_QUERY_STAT(MirarCasa), true, this);
 		if (AActor* Mano = Inventario->EnMano()) Q.AddIgnoredActor(Mano);
 		if (LugarOcupado && Postura == EPostura::Escondido) Q.AddIgnoredActor(LugarOcupado);
@@ -425,7 +466,7 @@ void APersonajeCasa::Tick(float Dt)
 			if (GetWorld()->SweepSingleByChannel(G, De, Nuevo ? G.ImpactPoint : A, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(6.f), Q)
 				&& G.GetActor() && G.GetActor()->Implements<UInteractuable>()) Nuevo = G.GetActor();
 		}
-		ActorMirado = Nuevo && Nuevo->Implements<UInteractuable>() ? Nuevo : nullptr;
+		ActorMirado = Nuevo && Postura != EPostura::Manejando && Nuevo->Implements<UInteractuable>() ? Nuevo : nullptr;
 
 		// Cámara: altura de ojos según la postura y un balanceo apenas perceptible.
 		const float Ojo = Postura == EPostura::Acostado ? 30.f : Postura == EPostura::Sentado || Postura == EPostura::Atado ? 30.f
@@ -433,9 +474,10 @@ void APersonajeCasa::Tick(float Dt)
 		Balanceo += Dt * Vel * 0.062f;
 		const float Peso = GetCharacterMovement()->IsMovingOnGround() ? FMath::Clamp(Vel / 400.f, 0.f, 1.f) : 0.f;
 		FVector L = Camara->GetRelativeLocation();
+		L.X = 6.f;
 		L.Z = FMath::FInterpTo(L.Z, Ojo + FMath::Sin(Balanceo) * 1.3f * Peso, Dt, 11.f);
 		L.Y = FMath::FInterpTo(L.Y, FMath::Sin(Balanceo * 0.5f) * 0.9f * Peso, Dt, 11.f);
-		Camara->SetRelativeLocation(L);
+		if (Postura != EPostura::Manejando) Camara->SetRelativeLocation(L);
 	}
 
 	if (!HasAuthority()) return;

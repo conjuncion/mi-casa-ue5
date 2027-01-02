@@ -89,6 +89,8 @@ protected:
 	UFUNCTION(Server, Reliable) void ServidorLevantarse();
 	UFUNCTION(Server, Reliable) void ServidorGesto(EGestoCasa Gesto);
 	UFUNCTION(Server, Unreliable) void ServidorTironear(int32 Lado);
+	UFUNCTION(Server, Unreliable) void ServidorManejar(FVector2D Teclas, bool bBoton);
+	void CamaraVehiculo(float Dt);
 	UFUNCTION() void OnRep_Linterna();
 	UFUNCTION() void OnRep_Postura();
 
@@ -108,5 +110,10 @@ protected:
 	float AlturaCaida = 0.f;
 	float ProximoPaso = 0.f;
 	float Balanceo = 0.f;
+	FVector2D TeclasVehiculo = FVector2D::ZeroVector;
+	bool bBotonVehiculo = false;
+	bool bCamaraLejos = true;
+	float ProximoMando = 0.f;
+	float GiroVehiculo = 1000.f;
 	int32 UltimoTiron = 0;
 };

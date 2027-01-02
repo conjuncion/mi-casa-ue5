@@ -15,3 +15,9 @@ Cada paquete va en `Content/ThirdParty/<Paquete>/` y figura acá con el nombre e
 | `SweetHome3D` | BlendSwap, ver lista | CC0 y CC-BY 3.0 | https://www.sweethome3d.com/freeModels.jsp |
 
 Créditos CC-BY de `SweetHome3D`: microondas (Jay-Artist); cama_simple (SirOccor & Emmanuel Puybaret); ropero (Richu); sofa_cuero (3dModeling); arbolito (Hermescn); olla (Jay-Artist); estufa (Atszgo).
+
+## Sólo en la compu
+
+| Carpeta | Qué es | Licencia | Reemplazo libre |
+| --- | --- | --- | --- |
+| `Content/Vehicles` | Auto de las plantillas de Unreal | EULA de Unreal | `covered_car` de Poly Haven |

@@ -37,3 +37,6 @@ __pycache__/
 *.pfx
 *.pem
 *.key
+
+# Contenido de las plantillas de Unreal: sólo en esta compu
+/Content/Vehicles/
