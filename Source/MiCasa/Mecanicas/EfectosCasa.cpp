@@ -21,8 +21,8 @@ AEfectosCasa::AEfectosCasa()
 void AEfectosCasa::Tocar_Implementation(EEfectoCasa Cual, FVector_NetQuantize Lugar, FVector_NetQuantizeNormal Dir, float Escala)
 {
 	if (GetNetMode() == NM_DedicatedServer) return;
-	UFXSystemAsset* Recurso = nullptr;
-	if (const TSoftObjectPtr<UFXSystemAsset>* P = Particulas.Find(Cual)) Recurso = P->LoadSynchronous();
+	UObject* Recurso = nullptr;
+	if (const TSoftObjectPtr<UObject>* P = Particulas.Find(Cual)) Recurso = P->LoadSynchronous();
 	if (const TSoftObjectPtr<USoundBase>* S = Sonidos.Find(Cual))
 	{
 		if (USoundBase* Suena = S->LoadSynchronous()) UGameplayStatics::PlaySoundAtLocation(this, Suena, Lugar, FMath::Clamp(Escala, 0.1f, 1.5f));

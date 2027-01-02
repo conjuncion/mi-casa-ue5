@@ -4,7 +4,6 @@
 #include "GameFramework/Actor.h"
 #include "EfectosCasa.generated.h"
 
-class UFXSystemAsset;
 class UMaterialInterface;
 class UPointLightComponent;
 class USoundBase;
@@ -29,11 +28,11 @@ public:
 	UFUNCTION(NetMulticast, Unreliable) void Tocar(EEfectoCasa Cual, FVector_NetQuantize Lugar, FVector_NetQuantizeNormal Dir, float Escala);
 
 	/** Cascade se lanza solo. Los Niagara se lanzan desde AlEfecto en el Blueprint. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TMap<EEfectoCasa, TSoftObjectPtr<UFXSystemAsset>> Particulas;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TMap<EEfectoCasa, TSoftObjectPtr<UObject>> Particulas;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TMap<EEfectoCasa, TSoftObjectPtr<USoundBase>> Sonidos;
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Casa")
-	void AlEfecto(EEfectoCasa Cual, FVector Lugar, FVector Dir, float Escala, UFXSystemAsset* Recurso);
+	void AlEfecto(EEfectoCasa Cual, FVector Lugar, FVector Dir, float Escala, UObject* Recurso);
 };
 
 /** Una llama: lastima, calienta lo cercano, consume lo que arde y deja tizne. */
@@ -54,7 +53,7 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UPointLightComponent> Luz;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TSoftObjectPtr<UMaterialInterface> Tizne;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TSoftObjectPtr<UFXSystemAsset> Llamas;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TSoftObjectPtr<UObject> Llamas;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TSoftObjectPtr<USoundBase> Sonido;
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Medida = 1.f;
 
