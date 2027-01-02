@@ -190,6 +190,7 @@ const TArray<FTeclaCasa>& UAjustesCasa::Catalogo()
 		{TEXT("Combinar"), TEXT("IA_Combinar"), EKeys::G},
 		{TEXT("Linterna"), TEXT("IA_Linterna"), EKeys::L},
 		{TEXT("Cámara del vehículo"), TEXT("IA_Camara"), EKeys::V},
+		{TEXT("Cambiar el clima"), TEXT("IA_Clima"), EKeys::Y},
 		{TEXT("Cuaderno"), TEXT("IA_Cuaderno"), EKeys::J},
 		{TEXT("Lugar 1"), TEXT("IA_Lugar1"), EKeys::One},
 		{TEXT("Lugar 2"), TEXT("IA_Lugar2"), EKeys::Two},

@@ -354,6 +354,7 @@ void APersonajeCasa::SetupPlayerInputComponent(UInputComponent* Entrada)
 	Boton("IA_Agacharse", {EKeys::C, EKeys::LeftControl, EKeys::Gamepad_FaceButton_Right}, [this] { Agachar(); });
 	UInputAction* IASaltar = Boton("IA_Saltar", {EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, [this] { if (Postura == EPostura::DePie) Jump(); bBotonVehiculo = true; });
 	E->BindActionValueLambda(IASaltar, ETriggerEvent::Completed, [this](const FInputActionValue&) { bBotonVehiculo = false; });
+	Boton("IA_Clima", {EKeys::Y}, [this] { ServidorGesto(EGestoCasa::Clima); });
 	Boton("IA_Camara", {EKeys::V, EKeys::Gamepad_RightThumbstick}, [this] { bCamaraLejos = !bCamaraLejos; });
 	Boton("IA_Usar", {EKeys::E, EKeys::Gamepad_FaceButton_Left}, [this] { TeclaUsar(); });
 	Boton("IA_Agarrar", {EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger}, [this] { TeclaAgarrar(); });
@@ -535,6 +536,16 @@ void APersonajeCasa::ServidorGesto_Implementation(EGestoCasa Gesto)
 	case EGestoCasa::Saltear:
 		if (AVisitaInicial* V = AVisitaInicial::De(this)) V->Saltear();
 		break;
+	case EGestoCasa::Clima:
+	{
+		// Pasa al siguiente: el mismo ajuste que está en el menú.
+		static const TCHAR* Nombres[] = {TEXT("según la noche"), TEXT("sin lluvia"), TEXT("garúa"), TEXT("lluvia"), TEXT("tormenta")};
+		float& M = UAjustesCasa::Mis().Op.LluviaModo;
+		const int32 Cual = (FMath::RoundToInt(M) + 1) % 5;
+		M = static_cast<float>(Cual);
+		S->Decir(FString(), FString(TEXT("Clima: ")) + Nombres[Cual], 2.5f);
+		break;
+	}
 	}
 }
 

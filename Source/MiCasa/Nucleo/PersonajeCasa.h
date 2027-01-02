@@ -20,7 +20,7 @@ UENUM(BlueprintType)
 enum class EPostura : uint8 { DePie, Sentado, Acostado, Escondido, Atado, Manejando };
 
 UENUM()
-enum class EGestoCasa : uint8 { Pilas, Golpear, Saltear };
+enum class EGestoCasa : uint8 { Pilas, Golpear, Saltear, Clima };
 
 /** El inquilino. El cliente mira y pide; el servidor resuelve. */
 UCLASS()

@@ -164,8 +164,8 @@ void ACuadraCasa::Tick(float Dt)
 		// El menú del que creó la partida manda sobre la suerte de la noche.
 		static constexpr float Fijas[] = {0.f, 0.f, 0.3f, 0.65f, 1.f};
 		const int32 Modo = FMath::Clamp(FMath::RoundToInt(UAjustesCasa::Mis().Op.LluviaModo), 0, 4);
-		Lluvia = FMath::FInterpConstantTo(Lluvia, Modo == 0 ? MetaLluvia : Fijas[Modo], Dt, Modo == 0 ? 0.06f : 0.18f);
-		Mojado = FMath::Clamp(Mojado + Dt * (Lluvia > 0.02f ? Lluvia / 75.f : -1.f / 200.f), 0.f, 1.f);
+		Lluvia = FMath::FInterpConstantTo(Lluvia, Modo == 0 ? MetaLluvia : Fijas[Modo], Dt, Modo == 0 ? 0.06f : 0.5f);
+		Mojado = FMath::Clamp(Mojado + Dt * (Modo == 0 ? 1.f : 3.f) * (Lluvia > 0.02f ? Lluvia / 75.f : -1.f / 200.f), 0.f, 1.f);
 	}
 	if (GetNetMode() == NM_DedicatedServer || Dt <= 0.f) return;
 	TickHojas(FMath::Min(Dt, 0.05f));

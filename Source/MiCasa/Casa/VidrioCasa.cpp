@@ -57,18 +57,21 @@ void AVidrioCasa::BeginPlay()
 
 bool AVidrioCasa::PuedeUsar_Implementation(const APersonajeCasa* Quien) const
 {
-	const AObjetoCasa* O = Quien ? Quien->Inventario->EnMano() : nullptr;
-	return !bRoto && O && O->Fila().Masa >= 0.4f;
+	return !bRoto;
 }
 
 FText AVidrioCasa::TextoUsar_Implementation(const APersonajeCasa* Quien) const
 {
-	return PuedeUsar_Implementation(Quien) ? FText::Format(INVTEXT("Romper el vidrio con {0}"), FText::FromString(Quien->Inventario->EnMano()->NombreCorto())) : FText::GetEmpty();
+	if (bRoto) return FText::GetEmpty();
+	const AObjetoCasa* O = Quien ? Quien->Inventario->EnMano() : nullptr;
+	return O ? FText::Format(INVTEXT("Romper el vidrio con {0}"), FText::FromString(O->NombreCorto())) : INVTEXT("Romper el vidrio de una piña");
 }
 
 void AVidrioCasa::Usar_Implementation(APersonajeCasa* Quien)
 {
 	const FVector Dir = Quien->HaciaDonde();
+	// Con la mano vacía se rompe igual, pero te cortás.
+	if (!Quien->Inventario->EnMano()) Quien->Lastimar(0.08f, TEXT("vidrio"));
 	const FBox Caja = Malla->Bounds.GetBox();
 	Romper(Caja.GetClosestPointTo(Quien->Ojos() + Dir * FVector::Dist(Quien->Ojos(), Caja.GetCenter())), Dir * 320.0, Quien);
 }
@@ -77,7 +80,7 @@ void AVidrioCasa::AlGolpear(UPrimitiveComponent*, AActor* Otro, UPrimitiveCompon
 {
 	const AObjetoCasa* O = Cast<AObjetoCasa>(Otro);
 	// Una almohada rebota; un vaso a 3 m/s ya lo rompe.
-	if (bRoto || !O || O->Fila().Masa < 0.15f || Impulso.Size() < FMath::Max(60.f, O->Fila().Masa * 220.f)) return;
+	if (bRoto || !O || O->Fila().Masa < 0.15f || Impulso.Size() < O->Fila().Masa * 150.f) return;
 	const FVector Hacia = (GetActorLocation() - O->GetActorLocation()).GetSafeNormal2D() * 260.0;
 	const TWeakObjectPtr<AActor> Con(Otro);
 	GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this, Donde = FVector(Golpe.ImpactPoint), Hacia, Con] { Romper(Donde, Hacia, Con.Get()); }));
