@@ -26,7 +26,10 @@ def _hacer(dt):
             if unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_path_name().split(".")[0] != _mapa:
                 niv.load_level(_mapa)
             for n in lineas:
-                s.write(f"{n}: {importlib.import_module(n).todo()}\n")
+                try:
+                    s.write(f"{n}: {importlib.import_module(n).todo()}\n")
+                except Exception:  # noqa: BLE001 - que uno falle no frena a los demás
+                    s.write(f"{n}: {traceback.format_exc()}\n")
             niv.save_current_level()
         except Exception:  # noqa: BLE001
             s.write(traceback.format_exc())

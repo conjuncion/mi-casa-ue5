@@ -70,6 +70,7 @@ void AVehiculoCasa::OnConstruction(const FTransform& T)
 
 FText AVehiculoCasa::TextoUsar_Implementation(const APersonajeCasa* Quien) const
 {
+	if (bDeLinea || IsHidden()) return FText::GetEmpty();
 	if (Conductor) return Conductor == Quien ? INVTEXT("Bajarte") : FText::GetEmpty();
 	return FText::Format(INVTEXT("Subirte: {0}"), Nombre);
 }
@@ -83,6 +84,7 @@ void AVehiculoCasa::Usar_Implementation(APersonajeCasa* Quien)
 {
 	if (Conductor || Quien->Postura != EPostura::DePie) return;
 	Conductor = Quien;
+	bPasaSolo = false;
 	Cuerpo->IgnoreActorWhenMoving(Quien, true);
 	Teclas = FVector2D::ZeroVector;
 	Quien->Ocupar(this, EPostura::Manejando, FTransform(GetActorRotation(), Ojos() - FVector(0.f, 0.f, 77.f)));
@@ -112,6 +114,39 @@ void AVehiculoCasa::Mandar(const FVector2D& T, bool b)
 	bBoton = b;
 }
 
+void AVehiculoCasa::PasarSolo(float Dt)
+{
+	const AEstadoCasa* S = AEstadoCasa::De(this);
+	if (!S) return;
+	if (EsperaSalir < 0.f && Salida.GetLocation().IsZero()) { Salida = GetActorTransform(); EsperaSalir = FMath::FRandRange(3.f, 15.f); }
+	if (EsperaSalir > 0.f)
+	{
+		Velocidad = 0.f;
+		if (!IsHidden()) { SetActorHiddenInGame(true); SetActorEnableCollision(false); }
+		if ((EsperaSalir -= Dt) > 0.f) return;
+		if (bDeLinea && S->HayToque()) { EsperaSalir = 20.f; return; }
+		SetActorTransform(Salida, false, nullptr, ETeleportType::TeleportPhysics);
+		bPisoLeido = false;
+		SetActorHiddenInGame(false);
+		SetActorEnableCollision(true);
+		Velocidad = Crucero;
+		EsperaSalir = 0.f;
+	}
+	if (FVector::Dist2D(GetActorLocation(), Salida.GetLocation()) > Recorrido) { EsperaSalir = FMath::FRandRange(20.f, 75.f); return; }
+
+	// Mira adelante y frena si hay alguien.
+	FHitResult H;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(MirarAdelante), false, this);
+	const FVector A = GetActorLocation(), Ade = GetActorForwardVector();
+	const double Largo = Medida.X * 0.5 + 180.0 + FMath::Square(Velocidad) / 900.0;
+	const bool bTapado = GetWorld()->SweepSingleByObjectType(H, A, A + Ade * Largo, GetActorQuat(), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllDynamicObjects),
+		FCollisionShape::MakeBox(FVector(10.0, Medida.Y * 0.5, 30.0)), Q);
+	// De noche, al pasar por la casa, baja la velocidad. Nunca para.
+	const float Quiere = bTapado ? 0.f : !bDeLinea && S->EsNoche() && FMath::Abs(A.Y) < 900.0 ? 105.f : Crucero;
+	Velocidad = FMath::FInterpConstantTo(Velocidad, Quiere, Dt, Quiere < Velocidad ? 700.f : 180.f);
+	Giro = 0.f;
+}
+
 float AVehiculoCasa::Piso() const
 {
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(PisoVehiculo), false, this);
@@ -129,11 +164,13 @@ void AVehiculoCasa::Tick(float Dt)
 	if (HasAuthority())
 	{
 		if (Conductor && !IsValid(Conductor)) Conductor = nullptr;
+		if (bPasaSolo) PasarSolo(Dt);
+		if (IsHidden()) return;
 		const float Acel = static_cast<float>(Teclas.Y > 0.0 ? Teclas.Y : Teclas.Y * 0.55);
 		const bool bFreno = bBoton && bCerrado;
 		Giro = FMath::FInterpTo(Giro, static_cast<float>(Teclas.X), Dt, 6.f);
 		Velocidad += Acel * Aceleracion * Dt;
-		Velocidad -= Velocidad * FMath::Min(1.f, Dt * (Roce + (bFreno ? 4.f : 0.f) + (Conductor ? 0.f : 0.8f)));
+		if (!bPasaSolo) Velocidad -= Velocidad * FMath::Min(1.f, Dt * (Roce + (bFreno ? 4.f : 0.f) + (Conductor ? 0.f : 0.8f)));
 		Velocidad = FMath::Clamp(Velocidad, -Maxima * 0.3f, Maxima);
 		if (FMath::Abs(Velocidad) < 3.f && Acel == 0.f) Velocidad = 0.f;
 
@@ -182,7 +219,7 @@ void AVehiculoCasa::Tick(float Dt)
 	}
 	if (!bCerrado) Malla->SetRelativeRotation(FRotator(0.f, Malla->GetRelativeRotation().Yaw, Giro * 9.f * FMath::Min(1.f, FMath::Abs(Velocidad) / 500.f)));
 	const AEstadoCasa* S = AEstadoCasa::De(this);
-	const bool bLuz = bCerrado && Conductor && S && S->EsNoche();
+	const bool bLuz = bCerrado && (Conductor || bPasaSolo) && S && S->EsNoche();
 	for (USpotLightComponent* F : Faros)
 	{
 		if (F->IsVisible() != bLuz) F->SetVisibility(bLuz);

@@ -1,0 +1,62 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "CuadraCasa.generated.h"
+
+class APersonajeCasa;
+class UAudioComponent;
+class UInstancedStaticMeshComponent;
+struct FCapaCasa;
+
+/** Hojas de la vereda, huellas y lluvia. El servidor sólo decide si llueve; lo demás es para ver y corre en cada máquina. */
+UCLASS()
+class MICASA_API ACuadraCasa : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ACuadraCasa();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+	virtual void EndPlay(const EEndPlayReason::Type Razon) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Hojas;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Barro;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Agua;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Gotas;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasHojas = 420;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasGotas = 700;
+	/** Noches de cada cien en que llueve. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 Chance = 45;
+	/** Cuánto llueve ahora, 0 a 1. */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Lluvia = 0.f;
+
+private:
+	struct FHoja { FVector P, V = FVector::ZeroVector; float Giro = 0.f, Vuelco = 0.f, Talle = 1.f, Piso = 0.f; bool bQuieta = true; };
+	struct FPie { FVector Antes; float Acumulado = 0.f, Barro = 0.f, Agua = 0.f; int32 Lado = 1; };
+	struct FGota { FVector P; float Techo = -1.e6f; };
+
+	void TickHojas(float Dt);
+	void TickHuellas(float Dt);
+	void TickGotas(float Dt);
+	void Pisar(UInstancedStaticMeshComponent* En, int32& Cual, const FVector& P, float Yaw, int32 Lado);
+	float TechoEn(double X, double Y) const;
+	bool DuchaPrendida();
+
+	TArray<FHoja> L;
+	TMap<TWeakObjectPtr<APersonajeCasa>, FPie> Pies;
+	TArray<FGota> G;
+	TArray<float> VidaAgua;
+	int32 SigueBarro = 0, SigueAgua = 0;
+	float Rafaga = 3.f, Viento = 0.f;
+	float MetaLluvia = 0.f, CambiaLluvia = 0.f;
+	int32 NocheVista = -1;
+	float RelojDucha = 0.f;
+	bool bDucha = false;
+	TSharedPtr<TArray<TUniquePtr<FCapaCasa>>, ESPMode::ThreadSafe> Capas;
+	FCapaCasa* Ruido = nullptr;
+	UPROPERTY(Transient) TObjectPtr<UAudioComponent> Sonido;
+};

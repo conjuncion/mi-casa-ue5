@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Ernesto/CabezaErnesto.h"
+#include "Ernesto/VecinoCasa.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
@@ -176,10 +177,11 @@ UAnimSequence* AErnesto::AnimacionDeAhora(float& Ritmo) const
 void UAnimErnesto::NativeUpdateAnimation(float Dt)
 {
 	Super::NativeUpdateAnimation(Dt);
-	const AErnesto* E = Cast<AErnesto>(TryGetPawnOwner());
-	if (!E) return;
+	const AErnesto* E = Cast<AErnesto>(GetOwningActor());
+	const AVecinoCasa* V = E ? nullptr : Cast<AVecinoCasa>(GetOwningActor());
+	if (!E && !V) return;
 	float Ritmo = 1.f;
-	UAnimSequence* Nueva = E->AnimacionDeAhora(Ritmo);
+	UAnimSequence* Nueva = E ? E->AnimacionDeAhora(Ritmo) : V->AnimacionDeAhora();
 	if (Nueva && Nueva != Ahora)
 	{
 		Antes = Ahora;
@@ -195,8 +197,8 @@ void UAnimErnesto::NativeUpdateAnimation(float Dt)
 	};
 	Avanza(Antes, TiempoAntes, Dt);
 	Avanza(Ahora, TiempoAhora, Dt * Ritmo);
-	Yaw = E->MiradaYaw;
-	Pitch = E->MiradaPitch;
+	Yaw = E ? E->MiradaYaw : V->MiradaYaw;
+	Pitch = E ? E->MiradaPitch : V->MiradaPitch;
 }
 
 void FProxyErnesto::PreUpdate(UAnimInstance* I, float Dt)

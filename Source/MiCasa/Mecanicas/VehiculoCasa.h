@@ -22,7 +22,7 @@ public:
 	virtual void Tick(float Dt) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
-	virtual bool PuedeUsar_Implementation(const APersonajeCasa* Quien) const override { return Conductor == nullptr; }
+	virtual bool PuedeUsar_Implementation(const APersonajeCasa* Quien) const override { return Conductor == nullptr && !bDeLinea && !IsHidden(); }
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
 
 	/** Servidor. X: doblar, Y: acelerar; bBoton: freno de mano o salto. */
@@ -50,6 +50,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float RadioRueda = 32.f;
 	/** Carrocería y motor. Sin esto es una patineta: salta y si chocás te caés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bCerrado = true;
+	/** Pasa solo por la calle, derecho, desde donde lo pusieron. Si alguien se sube deja de hacerlo. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bPasaSolo = false;
+	/** El colectivo: no se maneja y no pasa después de las diez. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bDeLinea = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float Crucero = 460.f;
+	/** Cuánto recorre antes de desaparecer a lo lejos. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float Recorrido = 15000.f;
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") TObjectPtr<APersonajeCasa> Conductor;
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Velocidad = 0.f;
@@ -58,9 +65,12 @@ public:
 private:
 	void Chocar(const FHitResult& H);
 	float Piso() const;
+	void PasarSolo(float Dt);
 
 	FVector2D Teclas = FVector2D::ZeroVector;
 	bool bBoton = false;
 	float Altura = 0.f, Subida = 0.f, Rodado = 0.f, ProximoRuido = 0.f, ProximoGolpe = 0.f, AlturaPiso = 0.f;
 	bool bPisoLeido = false;
+	FTransform Salida;
+	float EsperaSalir = -1.f, Frenado = 0.f;
 };

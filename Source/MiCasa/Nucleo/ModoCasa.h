@@ -5,6 +5,8 @@
 #include "GameFramework/HUD.h"
 #include "ModoCasa.generated.h"
 
+class APersonajeCasa;
+
 /** Partida de 1 a 5. */
 UCLASS()
 class MICASA_API AModoCasa : public AGameModeBase
@@ -31,6 +33,8 @@ public:
 
 private:
 	void Centrado(const FString& T, float Y, float Escala, const FLinearColor& C);
+	void DibujarDialogo(const APersonajeCasa& P, float K);
+	void DibujarCarta(const struct FCartaCasa& C, float X, float Y, float W, float H, float K, bool bClara);
 	FString Quien, Que;
 	float Hasta = 0.f;
 	float Ojo = 0.f;

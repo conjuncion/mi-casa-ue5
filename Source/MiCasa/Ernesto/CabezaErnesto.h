@@ -66,6 +66,8 @@ public:
 
 	void EmpezarGuia(const FVector& Donde, float Yaw);
 	void Guiar(const FVector& En, const FVector& Mira, bool bSenala);
+	/** Deja lo que hace y va caminando a la mesa de cartas. Se termina con TerminarGuia. */
+	void IrAJugar(const FVector& En, const FVector& Mira);
 	void EsperarGuia(bool b);
 	void TerminarGuia();
 	bool LlegoGuia() const { return bGuia && Fase == EFase::Haciendo; }

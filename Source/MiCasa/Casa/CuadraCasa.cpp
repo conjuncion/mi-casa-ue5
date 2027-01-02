@@ -1,0 +1,328 @@
+#include "Casa/CuadraCasa.h"
+
+#include "Camera/PlayerCameraManager.h"
+#include "Components/AudioComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "Interfaz/AjustesCasa.h"
+#include "Materials/MaterialInterface.h"
+#include "Mecanicas/AparatoCasa.h"
+#include "Mecanicas/VehiculoCasa.h"
+#include "Net/UnrealNetwork.h"
+#include "Nucleo/EstadoCasa.h"
+#include "Nucleo/PersonajeCasa.h"
+#include "Tension/SinteCasa.h"
+#include "UObject/ConstructorHelpers.h"
+
+namespace
+{
+	constexpr int32 MaxHuellas = 170;
+	const FTransform Nada(FQuat::Identity, FVector(0.0, 0.0, -5000.0), FVector(0.001));
+}
+
+ACuadraCasa::ACuadraCasa()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	bAlwaysRelevant = true;
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Raiz")));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Plano(TEXT("/Engine/BasicShapes/Plane"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cubo(TEXT("/Engine/BasicShapes/Cube"));
+	auto Nuevo = [this](const TCHAR* N, UStaticMesh* M)
+	{
+		UInstancedStaticMeshComponent* C = CreateDefaultSubobject<UInstancedStaticMeshComponent>(N);
+		C->SetupAttachment(RootComponent);
+		C->SetStaticMesh(M);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(false);
+		C->SetCanEverAffectNavigation(false);
+		C->bAffectDistanceFieldLighting = false;
+		return C;
+	};
+	Hojas = Nuevo(TEXT("Hojas"), Plano.Object);
+	Barro = Nuevo(TEXT("Barro"), Plano.Object);
+	Agua = Nuevo(TEXT("Agua"), Plano.Object);
+	Gotas = Nuevo(TEXT("Gotas"), Cubo.Object);
+}
+
+void ACuadraCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ACuadraCasa, Lluvia);
+}
+
+float ACuadraCasa::TechoEn(double X, double Y) const
+{
+	FHitResult H;
+	const FCollisionQueryParams Q(SCENE_QUERY_STAT(TechoLluvia), false, this);
+	return GetWorld()->LineTraceSingleByObjectType(H, FVector(X, Y, 1600.0), FVector(X, Y, -100.0), FCollisionObjectQueryParams(ECC_WorldStatic), Q) ? static_cast<float>(H.ImpactPoint.Z) : -40.f;
+}
+
+void ACuadraCasa::BeginPlay()
+{
+	Super::BeginPlay();
+	if (GetNetMode() == NM_DedicatedServer) return;
+	SetActorTransform(FTransform::Identity);
+
+	// Sin material propio no se ven cuadrados sueltos: esa parte queda apagada.
+	auto Vestir = [](UInstancedStaticMeshComponent* C, const TCHAR* N)
+	{
+		UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/MiCasa/Materiales/%s.%s"), N, N));
+		if (M) C->SetMaterial(0, M);
+		return M != nullptr;
+	};
+	if (!Vestir(Hojas, TEXT("M_Hoja"))) CuantasHojas = 0;
+	if (!Vestir(Gotas, TEXT("M_Gota"))) CuantasGotas = 0;
+	const bool bBarro = Vestir(Barro, TEXT("M_HuellaBarro")), bAgua = Vestir(Agua, TEXT("M_HuellaAgua"));
+	Barro->SetVisibility(bBarro);
+	Agua->SetVisibility(bAgua);
+
+	TArray<FTransform> T;
+	for (int32 i = 0; i < CuantasHojas; ++i)
+	{
+		// Dos de cada tres en la vereda; el resto en la calle, contra el cordón.
+		const bool bVereda = FMath::FRand() < 0.67f;
+		FHoja H;
+		H.P.X = bVereda ? FMath::FRandRange(390.f, 630.f) : FMath::FRandRange(660.f, 900.f);
+		H.P.Y = FMath::FRandRange(-800.f, 900.f);
+		H.Piso = TechoEn(H.P.X, H.P.Y) + 0.5f;
+		if (H.Piso > 30.f) H.Piso = bVereda ? -1.5f : -16.5f; // cayó arriba de un techo o de un auto
+		H.P.Z = H.Piso;
+		H.Giro = FMath::FRandRange(0.f, 360.f);
+		H.Talle = FMath::FRandRange(0.7f, 1.4f);
+		L.Add(H);
+		T.Emplace(FRotator(0.f, H.Giro, 0.f), H.P, FVector(0.075, 0.05, 1.0) * H.Talle);
+	}
+	if (T.Num() > 0) Hojas->AddInstances(T, false, true);
+	T.Init(Nada, MaxHuellas);
+	Barro->AddInstances(T, false, true);
+	Agua->AddInstances(T, false, true);
+	VidaAgua.SetNumZeroed(MaxHuellas);
+	T.Init(Nada, CuantasGotas);
+	if (T.Num() > 0) Gotas->AddInstances(T, false, true);
+	Gotas->SetVisibility(false);
+	G.SetNum(CuantasGotas);
+}
+
+void ACuadraCasa::EndPlay(const EEndPlayReason::Type Razon)
+{
+	if (Sonido) Sonido->Stop();
+	Ruido = nullptr;
+	Super::EndPlay(Razon);
+}
+
+void ACuadraCasa::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	if (HasAuthority())
+	{
+		const AEstadoCasa* S = AEstadoCasa::De(this);
+		if (S && S->EsNoche())
+		{
+			if (NocheVista != S->GetNoche())
+			{
+				NocheVista = S->GetNoche();
+				MetaLluvia = 0.f;
+				CambiaLluvia = FMath::RandRange(1, 100) <= Chance ? FMath::FRandRange(5.f, 60.f) : -1.f;
+			}
+			if (CambiaLluvia > 0.f && (CambiaLluvia -= Dt) <= 0.f)
+			{
+				MetaLluvia = MetaLluvia > 0.f ? 0.f : FMath::FRandRange(0.45f, 1.f);
+				CambiaLluvia = MetaLluvia > 0.f ? FMath::FRandRange(90.f, 220.f) : -1.f;
+			}
+		}
+		else MetaLluvia = 0.f;
+		Lluvia = FMath::FInterpConstantTo(Lluvia, MetaLluvia, Dt, 0.06f);
+	}
+	if (GetNetMode() == NM_DedicatedServer || Dt <= 0.f) return;
+	TickHojas(FMath::Min(Dt, 0.05f));
+	TickHuellas(Dt);
+	TickGotas(FMath::Min(Dt, 0.05f));
+}
+
+void ACuadraCasa::TickHojas(float Dt)
+{
+	if (L.Num() == 0) return;
+	if ((Rafaga -= Dt) < 0.f)
+	{
+		Rafaga = FMath::FRandRange(4.f, 11.f);
+		Viento = (FMath::RandBool() ? 1.f : -1.f) * FMath::FRandRange(120.f, 280.f) * (1.f + Lluvia * 0.5f);
+	}
+	const float W = Viento * FMath::Max(0.f, FMath::Sin(FMath::Min(1.f, Rafaga / 3.f) * PI));
+
+	struct FEmpuje { FVector P, V; float R; bool bAuto; };
+	TArray<FEmpuje, TInlineAllocator<12>> Quien;
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		if (It->Postura == EPostura::DePie && It->GetVelocity().SizeSquared2D() > 3600.0) Quien.Add({It->GetActorLocation() - FVector(0.0, 0.0, 90.0), It->GetVelocity(), 55.f, false});
+	}
+	for (TActorIterator<AVehiculoCasa> It(GetWorld()); It; ++It)
+	{
+		if (FMath::Abs(It->Velocidad) > 200.f) Quien.Add({It->GetActorLocation(), It->GetActorForwardVector() * It->Velocidad, static_cast<float>(It->Medida.X) * 0.58f, It->bCerrado});
+	}
+
+	for (int32 i = 0; i < L.Num(); ++i)
+	{
+		FHoja& H = L[i];
+		for (const FEmpuje& Q : Quien)
+		{
+			const FVector D(H.P.X - Q.P.X, H.P.Y - Q.P.Y, 0.0);
+			const double E = D.SizeSquared() / FMath::Square(Q.R);
+			if (E >= 1.0 || (!Q.bAuto && FMath::Abs(H.P.Z - Q.P.Z) > 60.0)) continue;
+			const double K = 0.75 * (1.0 - E);
+			H.V += (Q.V * 0.35 + D * 2.2) * K * (Q.bAuto ? 0.4 : 1.0) * FMath::Min(1.f, Dt * 20.f);
+			H.V.Z = FMath::Max(H.V.Z, Q.bAuto ? 140.0 : 110.0 * K);
+			H.bQuieta = false;
+		}
+		if (FMath::Abs(W) > 90.f && FMath::FRand() < Dt * 1.4f)
+		{
+			H.V += FVector(FMath::FRandRange(-35.f, 35.f), W * 0.7f, FMath::FRandRange(50.f, 100.f) * (1.f - 0.7f * Lluvia));
+			H.bQuieta = false;
+		}
+		if (H.bQuieta) continue;
+
+		const float Roza = H.P.Z > H.Piso + 1.f ? 1.2f : 7.f;
+		H.V.Z -= 260.0 * Dt;
+		H.V.Y += (W * 0.35 - H.V.Y) * Dt * Roza;
+		H.V.X -= H.V.X * Dt * Roza;
+		H.P += H.V * Dt;
+		// No entran a las casas ni se escapan de la cuadra.
+		if (H.P.X < 385.0) { H.P.X = 385.0; H.V.X = FMath::Abs(H.V.X) * 0.3; }
+		if (H.P.X > 1005.0) { H.P.X = 1005.0; H.V.X = -FMath::Abs(H.V.X) * 0.3; }
+		if (H.P.Y > 900.0) H.P.Y -= 1700.0;
+		if (H.P.Y < -800.0) H.P.Y += 1700.0;
+		H.Piso = H.P.X > 655.0 && H.P.X < 1000.0 ? -16.5f : -1.5f;
+		if (H.P.Z <= H.Piso)
+		{
+			H.P.Z = H.Piso;
+			H.V.Z = 0.0;
+			H.Vuelco *= 0.6f;
+			if (H.V.SizeSquared2D() < 9.0) { H.bQuieta = true; H.Vuelco = 0.f; }
+		}
+		else
+		{
+			H.Giro += 290.f * Dt;
+			H.Vuelco = FMath::Sin(FMath::DegreesToRadians(H.Giro * 1.3f)) * 60.f;
+		}
+		Hojas->UpdateInstanceTransform(i, FTransform(FRotator(H.Vuelco, H.Giro, H.Vuelco * 0.6f), H.P, FVector(0.075, 0.05, 1.0) * H.Talle), true, true, true);
+	}
+}
+
+bool ACuadraCasa::DuchaPrendida()
+{
+	if ((RelojDucha -= GetWorld()->GetDeltaSeconds()) <= 0.f)
+	{
+		RelojDucha = 0.5f;
+		bDucha = false;
+		for (TActorIterator<ADucha> It(GetWorld()); It; ++It) bDucha |= It->bPrendido;
+	}
+	return bDucha;
+}
+
+void ACuadraCasa::Pisar(UInstancedStaticMeshComponent* En, int32& Cual, const FVector& P, float Yaw, int32 Lado)
+{
+	// El espejo del pie izquierdo sale de dar vuelta el ancho.
+	En->UpdateInstanceTransform(Cual, FTransform(FRotator(0.f, Yaw, 0.f), P, FVector(0.27, 0.105 * Lado, 1.0)), true, true, true);
+	Cual = (Cual + 1) % MaxHuellas;
+}
+
+void ACuadraCasa::TickHuellas(float Dt)
+{
+	const bool bBano = DuchaPrendida();
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		const FVector P = It->GetActorLocation();
+		FPie* Pie = Pies.Find(*It);
+		if (!Pie)
+		{
+			Pies.Add(*It).Antes = P;
+			continue;
+		}
+		const double Paso = FVector::Dist2D(P, Pie->Antes);
+		const float Yaw = static_cast<float>((P - Pie->Antes).Rotation().Yaw);
+		Pie->Antes = P;
+		if (Paso > 100.0 || Paso < 0.01 || It->Postura != EPostura::DePie || FMath::Abs(It->GetVelocity().Z) > 60.0) continue;
+
+		const ECuarto C = Casa::Cuarto(P);
+		// La tierra de los canteros de la vereda: cinco, cada tres metros y medio.
+		bool bTierra = false;
+		for (int32 i = 0; i < 5; ++i) bTierra |= FMath::Abs(P.Y + 750.0 - i * 350.0) < 50.0 && FMath::Abs(P.X - 586.0) < 50.0;
+		if (bTierra) Pie->Barro = FMath::Min(1.f, Pie->Barro + static_cast<float>(Paso) * 0.012f);
+		if ((Lluvia > 0.25f && (C == ECuarto::Calle || C == ECuarto::Patio)) || (bBano && C == ECuarto::Bano && P.X > 190.0)) Pie->Agua = 1.f;
+
+		if ((Pie->Acumulado += static_cast<float>(Paso)) < 42.f) continue;
+		Pie->Acumulado = 0.f;
+		Pie->Lado *= -1;
+		const bool bBarro = Pie->Barro > 0.06f && !bTierra;
+		if (!bBarro && Pie->Agua <= 0.06f) continue;
+		FHitResult H;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(Huella), false, *It);
+		const FVector Donde = P + FRotator(0.f, Yaw, 0.f).RotateVector(FVector(0.0, 9.0 * Pie->Lado, 0.0));
+		if (!GetWorld()->LineTraceSingleByObjectType(H, Donde, Donde - FVector(0.0, 0.0, 130.0), FCollisionObjectQueryParams(ECC_WorldStatic), Q)) continue;
+		if (bBarro)
+		{
+			Pisar(Barro, SigueBarro, H.ImpactPoint + FVector(0.0, 0.0, 0.25), Yaw, Pie->Lado);
+			Pie->Barro = FMath::Max(0.f, Pie->Barro - 0.055f);
+		}
+		else
+		{
+			VidaAgua[SigueAgua] = 26.f;
+			Pisar(Agua, SigueAgua, H.ImpactPoint + FVector(0.0, 0.0, 0.2), Yaw, Pie->Lado);
+			Pie->Agua = FMath::Max(0.f, Pie->Agua - 0.05f);
+		}
+	}
+	for (int32 i = 0; i < VidaAgua.Num(); ++i)
+	{
+		if (VidaAgua[i] > 0.f && (VidaAgua[i] -= Dt) <= 0.f) Agua->UpdateInstanceTransform(i, Nada, true, true, true);
+	}
+}
+
+void ACuadraCasa::TickGotas(float Dt)
+{
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (!PC || !PC->PlayerCameraManager) return;
+	const FVector Ojo = PC->PlayerCameraManager->GetCameraLocation();
+
+	// Adentro se oye apagada, contra el techo.
+	if (Lluvia > 0.02f && !Ruido)
+	{
+		const FCapasCasa Nuevas = SinteCasa::NuevasCapas();
+		Ruido = SinteCasa::Agregar(Nuevas, {1.f}, EOndaCasa::Ruido, 2600.f);
+		Capas = Nuevas;
+		Sonido = SinteCasa::Continuo(this, Nuevas);
+	}
+	if (Ruido)
+	{
+		const bool bBajoTecho = TechoEn(Ojo.X, Ojo.Y) > Ojo.Z;
+		Ruido->Ganancia = Lluvia * (bBajoTecho ? 0.05f : 0.11f) * UAjustesCasa::Volumen(ECanalCasa::Efectos);
+		Ruido->Corte = bBajoTecho ? 700.f : 3400.f;
+		Ruido->Tau = 0.4f;
+	}
+
+	const bool bVer = Lluvia > 0.02f && G.Num() > 0;
+	if (Gotas->IsVisible() != bVer) Gotas->SetVisibility(bVer);
+	if (!bVer) return;
+
+	constexpr double Radio = 850.0, Alto = 900.0;
+	const int32 Vivas = FMath::CeilToInt(G.Num() * Lluvia);
+	TArray<FTransform> T;
+	T.Reserve(G.Num());
+	for (int32 i = 0; i < G.Num(); ++i)
+	{
+		FGota& D = G[i];
+		D.P.Z -= 950.0 * Dt;
+		const bool bLejos = FMath::Abs(D.P.X - Ojo.X) > Radio || FMath::Abs(D.P.Y - Ojo.Y) > Radio;
+		if (i < Vivas && (bLejos || D.P.Z < FMath::Max<double>(D.Techo, Ojo.Z - 500.0)))
+		{
+			D.P = Ojo + FVector(FMath::FRandRange(-Radio, Radio), FMath::FRandRange(-Radio, Radio), FMath::FRandRange(0.0, Alto));
+			D.Techo = TechoEn(D.P.X, D.P.Y);
+		}
+		const bool bMuestra = i < Vivas && D.P.Z > D.Techo;
+		T.Add(bMuestra ? FTransform(FRotator(0.f, 45.f, 2.f), D.P, FVector(0.0016, 0.0016, 0.3)) : Nada);
+	}
+	Gotas->BatchUpdateInstancesTransforms(0, T, true, true, true);
+}

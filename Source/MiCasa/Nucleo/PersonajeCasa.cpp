@@ -82,6 +82,7 @@ void APersonajeCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(APersonajeCasa, Postura);
 	DOREPLIFETIME(APersonajeCasa, LugarOcupado);
 	DOREPLIFETIME(APersonajeCasa, Vida);
+	DOREPLIFETIME_CONDITION(APersonajeCasa, Dialogo, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(APersonajeCasa, Miedo, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(APersonajeCasa, Pilas, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(APersonajeCasa, Nudo, COND_OwnerOnly);
@@ -228,23 +229,68 @@ void APersonajeCasa::Agachar()
 	if (bIsCrouched) UnCrouch(); else Crouch();
 }
 
+/* ---- conversaciones y cartas ---- */
+
+void APersonajeCasa::Preguntar(FDialogoCasa Nuevo, AActor* Con, TFunction<void(int32)> F)
+{
+	if (!HasAuthority()) return;
+	Nuevo.Serie = ++UltimaSerie;
+	Dialogo = MoveTemp(Nuevo);
+	DialogoCon = Con;
+	AlElegir = MoveTemp(F);
+	OnRep_Dialogo();
+}
+
+void APersonajeCasa::CerrarDialogo()
+{
+	if (!HasAuthority()) return;
+	Dialogo = FDialogoCasa();
+	DialogoCon.Reset();
+	AlElegir = nullptr;
+	OnRep_Dialogo();
+}
+
+void APersonajeCasa::OnRep_Dialogo() { Opcion = 0; }
+
+void APersonajeCasa::Elegir(int32 i)
+{
+	if (Dialogo.Opciones.IsValidIndex(i)) ServidorOpcion(Dialogo.Serie, i);
+}
+
+void APersonajeCasa::ServidorOpcion_Implementation(int32 Serie, int32 i)
+{
+	if (Serie <= 0 || Serie != Dialogo.Serie || !Dialogo.Opciones.IsValidIndex(i)) return;
+	const int32 Antes = Dialogo.Serie;
+	// Copia: la respuesta suele abrir otra pregunta y pisar esta función.
+	const TFunction<void(int32)> F = AlElegir;
+	if (F) F(i);
+	// El que pregunta vuelve a preguntar o cierra; si no hizo nada, se cierra solo.
+	if (Dialogo.Serie == Antes) CerrarDialogo();
+}
+
 void APersonajeCasa::TeclaUsar()
 {
+	if (EnDialogo()) { Elegir(Opcion); return; }
 	if (Postura == EPostura::Atado) return;
 	// Escondido o acostado, usar es siempre salir.
 	if (Postura == EPostura::Escondido || Postura == EPostura::Acostado || Postura == EPostura::Manejando) { ServidorLevantarse(); return; }
 	if (ActorMirado.IsValid()) ServidorUsar(ActorMirado.Get());
 	else if (Postura != EPostura::DePie) ServidorLevantarse();
 }
-void APersonajeCasa::TeclaAgarrar() { if (Postura != EPostura::Atado && ActorMirado.IsValid()) ServidorAgarrar(ActorMirado.Get()); }
-void APersonajeCasa::TeclaLanzar() { ServidorSoltar(620.f, HaciaDonde()); }
-void APersonajeCasa::TeclaSoltar() { ServidorSoltar(40.f, HaciaDonde()); }
+void APersonajeCasa::TeclaAgarrar() { if (EnDialogo()) { Elegir(Opcion); return; } if (Postura != EPostura::Atado && ActorMirado.IsValid()) ServidorAgarrar(ActorMirado.Get()); }
+void APersonajeCasa::TeclaLanzar() { if (EnDialogo()) return; ServidorSoltar(620.f, HaciaDonde()); }
+void APersonajeCasa::TeclaSoltar() { if (EnDialogo()) Elegir(Dialogo.Opciones.Num() - 1); else ServidorSoltar(40.f, HaciaDonde()); }
 void APersonajeCasa::TeclaCombinar() { if (Postura != EPostura::Atado) ServidorCombinar(ActorMirado.Get()); }
 void APersonajeCasa::TeclaLinterna() { ServidorLinterna(!bLinterna); }
-void APersonajeCasa::TeclaLugar(int32 i) { ServidorElegir(i); }
+void APersonajeCasa::TeclaLugar(int32 i) { if (EnDialogo()) { Elegir(i); return; } ServidorElegir(i); }
 void APersonajeCasa::Rueda(const FInputActionValue& V)
 {
 	const int32 Paso = V.Get<float>() > 0.f ? -1 : 1;
+	if (EnDialogo())
+	{
+		if (const int32 N = Dialogo.Opciones.Num()) Opcion = (Opcion + Paso + N) % N;
+		return;
+	}
 	ServidorElegir((Inventario->Elegido() + Paso + UInventarioCasa::Lugares) % UInventarioCasa::Lugares);
 }
 
@@ -478,6 +524,18 @@ void APersonajeCasa::Tick(float Dt)
 		L.Z = FMath::FInterpTo(L.Z, Ojo + FMath::Sin(Balanceo) * 1.3f * Peso, Dt, 11.f);
 		L.Y = FMath::FInterpTo(L.Y, FMath::Sin(Balanceo * 0.5f) * 0.9f * Peso, Dt, 11.f);
 		if (Postura != EPostura::Manejando) Camara->SetRelativeLocation(L);
+	}
+
+	if (HasAuthority() && EnDialogo())
+	{
+		const AActor* Con = DialogoCon.Get();
+		if (!Con || Postura == EPostura::Atado || Vida <= 0.f || FVector::DistSquared2D(Con->GetActorLocation(), GetActorLocation()) > FMath::Square(330.f))
+		{
+			const int32 Antes = Dialogo.Serie;
+			const TFunction<void(int32)> F = AlElegir;
+			if (F) F(-1);
+			if (Dialogo.Serie == Antes) CerrarDialogo();
+		}
 	}
 
 	if (!HasAuthority()) return;

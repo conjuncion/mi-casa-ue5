@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "InputActionValue.h"
+#include "Nucleo/DialogoCasa.h"
 #include "PersonajeCasa.generated.h"
 
 class UCameraComponent;
@@ -64,6 +65,15 @@ public:
 	/** Servidor: tirón de soga al alternar A y D (-1 o 1). */
 	TMulticastDelegate<void(APersonajeCasa*, int32)> AlTironear;
 
+	/* ---- conversaciones y cartas ---- */
+
+	/** Servidor: muestra opciones y espera. F recibe el número elegido, o -1 si se fue o se alejó de Con. */
+	void Preguntar(FDialogoCasa Nuevo, AActor* Con, TFunction<void(int32)> F);
+	void CerrarDialogo();
+	bool EnDialogo() const { return Dialogo.Serie > 0; }
+	const FDialogoCasa& GetDialogo() const { return Dialogo; }
+	int32 OpcionElegida() const { return Opcion; }
+
 protected:
 	void Mover(const FInputActionValue& V);
 	void MoverFin(const FInputActionValue& V);
@@ -87,6 +97,9 @@ protected:
 	UFUNCTION(Server, Reliable) void ServidorCorrer(bool b);
 	UFUNCTION(Server, Reliable) void ServidorLinterna(bool b);
 	UFUNCTION(Server, Reliable) void ServidorLevantarse();
+	UFUNCTION(Server, Reliable) void ServidorOpcion(int32 Serie, int32 i);
+	UFUNCTION() void OnRep_Dialogo();
+	void Elegir(int32 i);
 	UFUNCTION(Server, Reliable) void ServidorGesto(EGestoCasa Gesto);
 	UFUNCTION(Server, Unreliable) void ServidorTironear(int32 Lado);
 	UFUNCTION(Server, Unreliable) void ServidorManejar(FVector2D Teclas, bool bBoton);
@@ -116,4 +129,10 @@ protected:
 	float ProximoMando = 0.f;
 	float GiroVehiculo = 1000.f;
 	int32 UltimoTiron = 0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dialogo) FDialogoCasa Dialogo;
+	TWeakObjectPtr<AActor> DialogoCon;
+	TFunction<void(int32)> AlElegir;
+	int32 UltimaSerie = 0;
+	int32 Opcion = 0;
 };

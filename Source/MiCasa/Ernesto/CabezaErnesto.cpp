@@ -582,6 +582,16 @@ void ACabezaErnesto::Guiar(const FVector& En, const FVector& Mira, bool bSenala)
 	Hacer(T);
 }
 
+void ACabezaErnesto::IrAJugar(const FVector& En, const FVector& Mira)
+{
+	if (!GetPawn() || bGuia) return;
+	bGuia = true;
+	bVisita = false;
+	Cola.Reset();
+	StopMovement();
+	Guiar(En, Mira, false);
+}
+
 void ACabezaErnesto::EsperarGuia(bool b)
 {
 	if (!bGuia || b == bEsperaGuia) return;
