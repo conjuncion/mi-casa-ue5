@@ -140,6 +140,9 @@ protected:
 	UFUNCTION(NetMulticast, Unreliable) void Alcanzar(FVector_NetQuantize Donde);
 	FVector PuntoToque = FVector::ZeroVector;
 	float Toque = 0.f;
+	/** Muñecas respecto de la vista: así acompañan la cámara sin quedarse atrás. */
+	FVector ManoVista[2] = {FVector(20.0, 24.0, -34.0), FVector(20.0, -24.0, -34.0)};
+	float RitmoManos = 0.f;
 	/** Entrar o salir de un lugar: la vista viaja, no salta. */
 	void TickPaso(float Dt);
 	FVector PasoDe = FVector::ZeroVector;

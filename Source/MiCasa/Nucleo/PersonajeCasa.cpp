@@ -188,6 +188,23 @@ void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
 	float Quiere[2] = {0.f, 0.f};
 	FBrazoCasa Va[2] = {Brazos[0], Brazos[1]};
 
+	// En primera persona las dos manos están siempre a la vista, abajo, y se mueven al caminar y al respirar.
+	if (IsLocallyControlled() && bPuede)
+	{
+		const float Vel = GetVelocity().Size2D(), Anda = FMath::Clamp(Vel / 370.f, 0.f, 1.f);
+		RitmoManos += Dt * (1.5f + Vel * 0.031f);
+		for (int32 i = 0; i < 2; ++i)
+		{
+			const double Lado = i == 0 ? 1.0 : -1.0, Va1 = FMath::Sin(RitmoManos + (i == 0 ? 0.0 : PI));
+			const double Sube = (Anda > 0.05f ? Va1 * 4.5 * Anda : Va1 * 0.35) + (GetCharacterMovement()->IsFalling() ? 4.0 : 0.0);
+			Va[i].Meta = Ojos() + Ade * (27.0 + Va1 * 5.0 * Anda) + Der * Lado * (16.5 - 2.5 * Anda) + Arr * (-17.5 + Sube);
+			Va[i].Dedos = (Ade + Arr * 0.22 - Der * Lado * 0.28).GetSafeNormal();
+			Va[i].Palma = (-Der * Lado * 0.8 - Arr * 0.6).GetSafeNormal();
+			Va[i].Cierra = FMath::Lerp(0.32f, 0.85f, Anda);
+			Quiere[i] = 1.f;
+		}
+	}
+	bool bLleva[2] = {false, false};
 	if (O && bPuede)
 	{
 		// Medio ancho de la cosa hacia cada lado, según cómo está girada.
@@ -206,26 +223,30 @@ void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
 			Va[i].Dedos = (Ade + Arr * 0.15 - Der * Lado * 0.12).GetSafeNormal();
 			Va[i].Cierra = bDos ? 0.28f : FMath::Clamp(static_cast<float>(1.05 - Ancho * 0.085), 0.3f, 0.95f);
 			Quiere[i] = 1.f;
+			bLleva[i] = true;
 		}
 	}
-	if (Toque > 0.f && bPuede && Quiere[1] <= 0.f)
+	if (Toque > 0.f && bPuede && !bLleva[1])
 	{
 		// Estira la mano hasta lo que toca: la libre, si la otra está ocupada.
-		const int32 i = Quiere[0] > 0.f ? 1 : 0;
+		const int32 i = bLleva[0] ? 1 : 0;
 		const FVector Hacia = (PuntoToque - GetActorLocation() - FVector(0.0, 0.0, 50.0)).GetSafeNormal();
-		Va[i].Meta = PuntoToque - Hacia * 15.0;
+		// Va y vuelve desde donde estaba la mano.
+		const float Estira = FMath::Sin(Toque * PI);
+		Va[i].Meta = Quiere[i] > 0.f ? FMath::Lerp(Va[i].Meta, PuntoToque - Hacia * 15.0, static_cast<double>(Estira)) : PuntoToque - Hacia * 15.0;
 		Va[i].Dedos = Hacia;
 		Va[i].Palma = (FVector::DownVector + Der * (i == 0 ? -0.5 : 0.5)).GetSafeNormal();
 		Va[i].Cierra = 0.22f;
-		Quiere[i] = FMath::Sin(Toque * PI);
+		Quiere[i] = FMath::Max(Quiere[i], Estira);
 	}
 	for (int32 i = 0; i < 2; ++i)
 	{
 		const float Antes = Brazos[i].Peso;
-		const float K = Antes < 0.05f ? 1.f : FMath::Min(1.f, Dt * 26.f);
-		Brazos[i].Meta = Quiere[i] > 0.f && Antes > 0.95f ? Va[i].Meta : FMath::Lerp(Brazos[i].Meta, Va[i].Meta, K);
-		Brazos[i].Dedos = Va[i].Dedos;
-		Brazos[i].Palma = Va[i].Palma;
+		const double K = FMath::Min(1.f, Dt * 20.f);
+		if (Quiere[i] > 0.f) ManoVista[i] = FMath::Lerp(ManoVista[i], Q.UnrotateVector(Va[i].Meta - Ojos()), K);
+		Brazos[i].Meta = Ojos() + Q.RotateVector(ManoVista[i]);
+		Brazos[i].Dedos = FMath::Lerp(Brazos[i].Dedos, Va[i].Dedos, K).GetSafeNormal();
+		Brazos[i].Palma = FMath::Lerp(Brazos[i].Palma, Va[i].Palma, K).GetSafeNormal();
 		Brazos[i].Cierra = FMath::FInterpTo(Brazos[i].Cierra, Va[i].Cierra, Dt, 14.f);
 		Brazos[i].Codo = (FVector::DownVector + GetActorRightVector() * (i == 0 ? 0.55 : -0.55) - GetActorForwardVector() * 0.35).GetSafeNormal();
 		Brazos[i].Peso = FMath::FInterpTo(Antes, Quiere[i], Dt, Quiere[i] > Antes ? 15.f : 8.f);
