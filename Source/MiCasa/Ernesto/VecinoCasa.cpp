@@ -630,7 +630,7 @@ void AVecinoCasa::Golpearon(APersonajeCasa* P)
 		else if (S->EsNoche())
 		{
 			if (E == ETrato::Cercano) Vela = FMath::Max(Vela, 12.f);
-			else S->Decir(TEXT(""), E == ETrato::Neutro ? TEXT("La luz de adentro se apaga.") : TEXT("Del otro lado pasan la traba."), 3.f);
+			else S->Decir(TEXT(""), E == ETrato::Neutro ? TEXT("La luz de adentro se apaga.") : FMath::RandBool() ? TEXT("Del otro lado pasan la traba.") : TEXT("Nadie contesta. Abajo de la puerta se ven dos pies, quietos."), 3.f);
 		}
 		else if (Adentro > 0.f) S->Decir(TEXT(""), TEXT("Está adentro. No abre."), 3.f);
 		else S->Decir(Nombre(), TEXT("—Acá estoy, acá."), 2.f);
