@@ -52,7 +52,7 @@ namespace
 			{TEXT("Osvaldo"), TEXT("Don Osvaldo"), {TEXT("SensorDeMovimiento"), TEXT("AireComprimido")}, {TEXT("Soga"), TEXT("LataVacia"), TEXT("CintaAdhesiva"), TEXT("Ladrillo")},
 				{TEXT("—Cuarenta años en la cuadra llevo."), TEXT("—Ese muchacho Ernesto es muy correcto. Muy correcto.")},
 				{TEXT("—A las diez ya estaba acostado, como todos."), TEXT("—Vos no estuviste anoche en la vereda, ¿no?")},
-				TEXT("—…"), TEXT("zapato"), FVector(-1110.0, 35.0, 6.0)},
+				TEXT("—…"), TEXT("reloj"), FVector(-1110.0, 35.0, 6.0)},
 			{TEXT("Lucas"), TEXT("Lucas"), {TEXT("Handy"), TEXT("Handy")}, {TEXT("Pelota"), TEXT("Desodorante"), TEXT("AerosolDePintura"), TEXT("Mochila")},
 				{TEXT("—¡Hola! ¿Vos sos el que alquila la pieza?"), TEXT("—El anterior también era simpático.")},
 				{TEXT("—Tenía los auriculares puestos."), TEXT("—Mejor no preguntes esas cosas acá afuera.")},

@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(RAIZ, "Tools"))
 import bajar_polyhaven as PH  # noqa: E402
 
 # nombre que usa el juego -> modelo de Poly Haven
-COSAS = {"anteojos": "round_spectacles", "encendedor": "vintage_lighter"}
+COSAS = {"anteojos": "round_spectacles", "encendedor": "vintage_lighter", "reloj": "pocket_watch"}
 EAL = unreal.EditorAssetLibrary
 
 
