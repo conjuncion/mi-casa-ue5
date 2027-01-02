@@ -112,7 +112,8 @@ void AObjetoCasa::BeginPlay()
 			if (AObjetoCasa* O = Crear(GetWorld(), Cosa, GetActorLocation())) O->Guardar(this);
 		}
 	}
-	AplicarEstado();
+	if (HasAuthority() && bQuieto && Estado == EEstadoObjeto::Suelto) PonerEstado(EEstadoObjeto::Fijo);
+	else AplicarEstado();
 }
 
 void AObjetoCasa::Destroyed()

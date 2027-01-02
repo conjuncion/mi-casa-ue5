@@ -147,6 +147,36 @@ void APantallaCasa::DrawHUD()
 	const float K = Canvas->ClipY / 1080.f, CX = Canvas->ClipX * 0.5f, CY = Canvas->ClipY * 0.5f;
 	const FLinearColor Claro(0.93f, 0.9f, 0.83f, 0.92f);
 
+	// Escondido se espía por una rendija: parada en los muebles, acostada abajo de la cama o del auto.
+	if (P->Postura == EPostura::Escondido)
+	{
+		const float W = Canvas->ClipX, H = Canvas->ClipY;
+		const bool bAbajo = P->Ojos().Z < 60.0;
+		for (int32 i = 0; i < 12; ++i)
+		{
+			const float A = i == 0 ? 0.97f : 0.35f * (1.f - i / 12.f);
+			const float G = (bAbajo ? H : W) * 0.012f;
+			if (bAbajo)
+			{
+				const float Tapa = H * 0.27f;
+				if (i == 0) { DrawRect(FLinearColor(0.f, 0.f, 0.f, A), 0.f, 0.f, W, Tapa); DrawRect(FLinearColor(0.f, 0.f, 0.f, A), 0.f, H - Tapa * 0.6f, W, Tapa * 0.6f); }
+				else { DrawRect(FLinearColor(0.f, 0.f, 0.f, A), 0.f, Tapa + (i - 1) * G, W, G); DrawRect(FLinearColor(0.f, 0.f, 0.f, A), 0.f, H - Tapa * 0.6f - i * G, W, G); }
+			}
+			else
+			{
+				const float Tapa = W * 0.31f;
+				if (i == 0) { DrawRect(FLinearColor(0.f, 0.f, 0.f, A), 0.f, 0.f, Tapa, H); DrawRect(FLinearColor(0.f, 0.f, 0.f, A), W - Tapa, 0.f, Tapa, H); }
+				else { DrawRect(FLinearColor(0.f, 0.f, 0.f, A), Tapa + (i - 1) * G, 0.f, G, H); DrawRect(FLinearColor(0.f, 0.f, 0.f, A), W - Tapa - i * G, 0.f, G, H); }
+			}
+		}
+	}
+	if (P->EstaAcostado())
+	{
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, S->Durmiendo() ? 0.82f : 0.35f), 0.f, 0.f, Canvas->ClipX, Canvas->ClipY);
+		const int32 Min = FMath::FloorToInt(S->Hora() * 60.f);
+		Centrado(S->Durmiendo() ? FString::Printf(TEXT("Durmiendo…  %02d:%02d"), Min / 60, Min % 60) : FString(TEXT("Falta que se acuesten los demás")), CY - 40.f * K, 1.2f * K, Claro);
+	}
+
 	DrawRect(FLinearColor(1.f, 1.f, 1.f, P->Mirado() ? 0.85f : 0.3f), CX - 1.5f * K, CY - 1.5f * K, 3.f * K, 3.f * K);
 
 	if (P->EnDialogo())

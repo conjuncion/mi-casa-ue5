@@ -87,9 +87,14 @@ void ACuadraCasa::BeginPlay()
 		// Dos de cada tres en la vereda; el resto en la calle, contra el cordón.
 		const bool bVereda = FMath::FRand() < 0.67f;
 		FHoja H;
-		H.P.X = bVereda ? FMath::FRandRange(390.f, 630.f) : FMath::FRandRange(660.f, 900.f);
-		H.P.Y = FMath::FRandRange(-800.f, 900.f);
-		H.Piso = TechoEn(H.P.X, H.P.Y) + 0.5f;
+		// Si cae arriba de un auto, un techo o un cantero, busca otro lugar: así no queda metida adentro.
+		for (int32 Vez = 0; Vez < 8; ++Vez)
+		{
+			H.P.X = bVereda ? FMath::FRandRange(390.f, 630.f) : FMath::FRandRange(660.f, 900.f);
+			H.P.Y = FMath::FRandRange(-800.f, 900.f);
+			H.Piso = TechoEn(H.P.X, H.P.Y) + 0.5f;
+			if (H.Piso < 4.f) break;
+		}
 		if (H.Piso > 30.f) H.Piso = bVereda ? -1.5f : -16.5f; // cayó arriba de un techo o de un auto
 		H.P.Z = H.Piso;
 		H.Giro = FMath::FRandRange(0.f, 360.f);
@@ -165,6 +170,11 @@ void ACuadraCasa::TickHojas(float Dt)
 		if (FMath::Abs(It->Velocidad) > 200.f) Quien.Add({It->GetActorLocation(), It->GetActorForwardVector() * It->Velocidad, static_cast<float>(It->Medida.X) * 0.58f, It->bCerrado});
 	}
 
+	FCollisionObjectQueryParams Solidos(ECC_WorldStatic);
+	Solidos.AddObjectTypesToQuery(ECC_WorldDynamic);
+	Solidos.AddObjectTypesToQuery(ECC_PhysicsBody);
+	Solidos.AddObjectTypesToQuery(ECC_Vehicle);
+	const FCollisionQueryParams Consulta(SCENE_QUERY_STAT(HojaChoca), false, this);
 	for (int32 i = 0; i < L.Num(); ++i)
 	{
 		FHoja& H = L[i];
@@ -185,21 +195,49 @@ void ACuadraCasa::TickHojas(float Dt)
 		}
 		if (H.bQuieta) continue;
 
-		const float Roza = H.P.Z > H.Piso + 1.f ? 1.2f : 7.f;
+		const float Roza = H.bApoyada ? 7.f : 1.2f;
 		H.V.Z -= 260.0 * Dt;
 		H.V.Y += (W * 0.35 - H.V.Y) * Dt * Roza;
 		H.V.X -= H.V.X * Dt * Roza;
-		H.P += H.V * Dt;
+		// Chocan de verdad: paredes, árboles, tachos y autos las frenan, y se apoyan en lo que tengan abajo.
+		H.bApoyada = false;
+		const FVector Va = H.P + H.V * Dt;
+		FHitResult Choque;
+		const FVector Alto(0.0, 0.0, 1.0);
+		if (GetWorld()->LineTraceSingleByObjectType(Choque, H.P + Alto, Va + (Va - H.P).GetSafeNormal() * 4.0, Solidos, Consulta) && !Choque.bStartPenetrating)
+		{
+			if (Choque.ImpactNormal.Z > 0.6)
+			{
+				// Corre apoyada: que el costado tampoco la deje pasar.
+				const double Z = Choque.ImpactPoint.Z + 0.5;
+				const FVector Lado = FVector(H.V.X, H.V.Y, 0.0).GetSafeNormal() * 4.0;
+				if (GetWorld()->LineTraceSingleByObjectType(Choque, FVector(H.P.X, H.P.Y, Z + 1.0), FVector(Va.X, Va.Y, Z + 1.0) + Lado, Solidos, Consulta) && !Choque.bStartPenetrating)
+				{
+					H.V.X = H.V.Y = 0.0;
+					H.P.Z = Z;
+				}
+				else H.P = FVector(Va.X, Va.Y, Z);
+				H.Piso = static_cast<float>(H.P.Z);
+				H.V.Z = 0.0;
+				H.bApoyada = true;
+			}
+			else
+			{
+				H.P = Choque.ImpactPoint + Choque.ImpactNormal * 4.5;
+				H.V -= Choque.ImpactNormal * FMath::Min(0.0, FVector::DotProduct(H.V, Choque.ImpactNormal)) * 1.2;
+			}
+		}
+		else H.P = Va;
 		// No entran a las casas ni se escapan de la cuadra.
 		if (H.P.X < 385.0) { H.P.X = 385.0; H.V.X = FMath::Abs(H.V.X) * 0.3; }
 		if (H.P.X > 1005.0) { H.P.X = 1005.0; H.V.X = -FMath::Abs(H.V.X) * 0.3; }
 		if (H.P.Y > 900.0) H.P.Y -= 1700.0;
 		if (H.P.Y < -800.0) H.P.Y += 1700.0;
-		H.Piso = H.P.X > 655.0 && H.P.X < 1000.0 ? -16.5f : -1.5f;
-		if (H.P.Z <= H.Piso)
+		// Red de seguridad por si no hay piso abajo.
+		const double Fondo = H.P.X > 655.0 && H.P.X < 1000.0 ? -16.5 : -1.5;
+		if (H.P.Z < Fondo) { H.P.Z = Fondo; H.V.Z = 0.0; H.bApoyada = true; }
+		if (H.bApoyada)
 		{
-			H.P.Z = H.Piso;
-			H.V.Z = 0.0;
 			H.Vuelco *= 0.6f;
 			if (H.V.SizeSquared2D() < 9.0) { H.bQuieta = true; H.Vuelco = 0.f; }
 		}

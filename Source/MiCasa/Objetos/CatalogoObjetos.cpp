@@ -174,6 +174,37 @@ namespace
 		Arde(TEXT("CajonDeMadera"), TEXT("Cajón de madera"), 2.04f, {42.f, 42.f, 42.f}, 34.f);
 		A(TEXT("Maceta"), TEXT("Maceta"), 6.f, {44.f, 44.f, 100.f}, {});
 		A(TEXT("Pelota"), TEXT("Pelota"), 0.5f, {28.f, 28.f, 28.f}, {});
+
+		// Lo que antes era decoración y ahora también se agarra
+		A(TEXT("Notebook"), TEXT("Notebook"), 2.f, {33.f, 24.f, 22.f}, {});
+		A(TEXT("Utiles"), TEXT("Útiles"), 0.3f, {12.f, 12.f, 14.f}, {});
+		A(TEXT("Despertador"), TEXT("Despertador"), 0.4f, {12.f, 6.f, 14.f}, {});
+		A(TEXT("Radiograbador"), TEXT("Radiograbador"), 3.f, {45.f, 14.f, 24.f}, {});
+		A(TEXT("RadioVieja"), TEXT("Radio vieja"), 3.f, {30.f, 18.f, 20.f}, {});
+		A(TEXT("Florero"), TEXT("Florero"), 1.5f, {16.f, 16.f, 30.f}, {});
+		A(TEXT("Televisor"), TEXT("Televisor"), 11.f, {60.f, 45.f, 45.f}, {});
+		A(TEXT("Botellas"), TEXT("Botellas"), 2.f, {24.f, 10.f, 32.f}, {});
+		A(TEXT("Lavandina"), TEXT("Lavandina"), 1.f, {12.f, 8.f, 26.f}, {});
+		A(TEXT("Botiquin"), TEXT("Botiquín"), 1.f, {28.f, 20.f, 10.f}, {});
+		A(TEXT("Plantita"), TEXT("Plantita"), 2.f, {25.f, 25.f, 40.f}, {});
+		A(TEXT("CajonPlastico"), TEXT("Cajón de plástico"), 1.5f, {40.f, 30.f, 25.f}, {});
+		A(TEXT("JuegoDeTe"), TEXT("Juego de té"), 1.5f, {35.f, 25.f, 18.f}, {});
+		A(TEXT("RelojDePared"), TEXT("Reloj de pared"), 0.8f, {30.f, 5.f, 30.f}, {});
+		A(TEXT("Neumatico"), TEXT("Neumático"), 9.f, {60.f, 60.f, 18.f}, {});
+		A(TEXT("CajaHerramientas"), TEXT("Caja de herramientas"), 6.f, {45.f, 22.f, 22.f}, {});
+		A(TEXT("Sarten"), TEXT("Sartén"), 1.f, {40.f, 26.f, 6.f}, {});
+		A(TEXT("Bol"), TEXT("Bol"), 0.5f, {22.f, 22.f, 9.f}, {});
+		A(TEXT("Limon"), TEXT("Limón"), 0.12f, {7.f, 6.f, 6.f}, {});
+		A(TEXT("Cebolla"), TEXT("Cebolla"), 0.15f, {8.f, 8.f, 8.f}, {});
+		A(TEXT("Escobilla"), TEXT("Escobilla"), 0.4f, {12.f, 12.f, 38.f}, {});
+		Arde(TEXT("Carpeta"), TEXT("Carpeta"), 0.5f, {30.f, 25.f, 5.f}, 15.f);
+		Arde(TEXT("Libros"), TEXT("Libros"), 3.f, {40.f, 20.f, 28.f}, 15.f);
+		Arde(TEXT("Cuadro"), TEXT("Cuadro"), 1.f, {50.f, 4.f, 40.f}, 15.f);
+		Arde(TEXT("Portarretrato"), TEXT("Portarretrato"), 0.4f, {18.f, 8.f, 22.f}, 15.f);
+		Arde(TEXT("BolsaDeBasura"), TEXT("Bolsa de basura"), 2.f, {45.f, 45.f, 50.f}, 15.f);
+		Arde(TEXT("Medialuna"), TEXT("Medialuna"), 0.08f, {14.f, 9.f, 5.f}, 15.f);
+		Arde(TEXT("Tabla"), TEXT("Tabla de cortar"), 0.8f, {40.f, 24.f, 2.f}, 15.f);
+		Arde(TEXT("PapelHigienico"), TEXT("Papel higiénico"), 0.15f, {12.f, 12.f, 11.f}, 15.f);
 		return M;
 	}
 }

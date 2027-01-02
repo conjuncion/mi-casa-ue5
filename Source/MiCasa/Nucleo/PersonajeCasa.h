@@ -6,6 +6,7 @@
 #include "Nucleo/DialogoCasa.h"
 #include "PersonajeCasa.generated.h"
 
+class UAnimSequence;
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
@@ -27,7 +28,10 @@ class MICASA_API APersonajeCasa : public ACharacter
 
 public:
 	APersonajeCasa();
+	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
+	/** Lo que muestra el cuerpo, en cada máquina. */
+	UAnimSequence* AnimacionDeAhora(float& Ritmo) const;
 	virtual void SetupPlayerInputComponent(UInputComponent* Entrada) override;
 	virtual void PawnClientRestart() override;
 	virtual void Landed(const FHitResult& Golpe) override;
@@ -114,6 +118,16 @@ protected:
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> Mapa;
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UInputAction>> Acciones;
 	UPROPERTY(Transient) TObjectPtr<UPercepcionCasa> Percepcion;
+	/** Cuál de los cinco cuerpos le tocó. */
+	UPROPERTY(ReplicatedUsing = Vestir) uint8 Cuerpo = 255;
+	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequence>> Animaciones;
+	UFUNCTION() void Vestir();
+	void TickCuerpo();
+	void CabezaVisible(bool b);
+	bool bCabeza = true;
+	bool bTirado = false;
+	/** La tecla de caminar que ya venía apretada no te levanta del asiento. */
+	bool bSoltoTeclas = true;
 	TWeakObjectPtr<AActor> ActorMirado;
 
 	UPROPERTY(Replicated) bool bCorre = false;

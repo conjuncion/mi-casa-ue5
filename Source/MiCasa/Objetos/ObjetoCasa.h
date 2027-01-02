@@ -79,6 +79,8 @@ public:
 	UPROPERTY(EditAnywhere, ReplicatedUsing = OnRep_Tipo, SaveGame, BlueprintReadOnly, Category = "Casa") FName Tipo;
 	/** Si el mapa le pone una malla propia, gana sobre la del catálogo. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TSoftObjectPtr<UStaticMesh> MallaPropia;
+	/** Arranca apoyado o colgado donde está, sin física, hasta que alguien lo agarra. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") bool bQuieto = false;
 	/** Tipos que trae adentro al empezar, si es un bolso. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") TArray<FName> TraeAdentro;
 

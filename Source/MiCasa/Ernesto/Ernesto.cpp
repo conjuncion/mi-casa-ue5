@@ -179,9 +179,10 @@ void UAnimErnesto::NativeUpdateAnimation(float Dt)
 	Super::NativeUpdateAnimation(Dt);
 	const AErnesto* E = Cast<AErnesto>(GetOwningActor());
 	const AVecinoCasa* V = E ? nullptr : Cast<AVecinoCasa>(GetOwningActor());
-	if (!E && !V) return;
+	const APersonajeCasa* J = E || V ? nullptr : Cast<APersonajeCasa>(GetOwningActor());
+	if (!E && !V && !J) return;
 	float Ritmo = 1.f;
-	UAnimSequence* Nueva = E ? E->AnimacionDeAhora(Ritmo) : V->AnimacionDeAhora();
+	UAnimSequence* Nueva = E ? E->AnimacionDeAhora(Ritmo) : V ? V->AnimacionDeAhora() : J->AnimacionDeAhora(Ritmo);
 	if (Nueva && Nueva != Ahora)
 	{
 		Antes = Ahora;
@@ -197,8 +198,8 @@ void UAnimErnesto::NativeUpdateAnimation(float Dt)
 	};
 	Avanza(Antes, TiempoAntes, Dt);
 	Avanza(Ahora, TiempoAhora, Dt * Ritmo);
-	Yaw = E ? E->MiradaYaw : V->MiradaYaw;
-	Pitch = E ? E->MiradaPitch : V->MiradaPitch;
+	Yaw = E ? E->MiradaYaw : V ? V->MiradaYaw : 0.f;
+	Pitch = E ? E->MiradaPitch : V ? V->MiradaPitch : FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(J->GetBaseAimRotation().Pitch)), -40.f, 40.f);
 }
 
 void FProxyErnesto::PreUpdate(UAnimInstance* I, float Dt)

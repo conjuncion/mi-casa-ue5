@@ -35,7 +35,7 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Lluvia = 0.f;
 
 private:
-	struct FHoja { FVector P, V = FVector::ZeroVector; float Giro = 0.f, Vuelco = 0.f, Talle = 1.f, Piso = 0.f; bool bQuieta = true; };
+	struct FHoja { FVector P, V = FVector::ZeroVector; float Giro = 0.f, Vuelco = 0.f, Talle = 1.f, Piso = 0.f; bool bQuieta = true, bApoyada = true; };
 	struct FPie { FVector Antes; float Acumulado = 0.f, Barro = 0.f, Agua = 0.f; int32 Lado = 1; };
 	struct FGota { FVector P; float Techo = -1.e6f; };
 

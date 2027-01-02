@@ -1,10 +1,15 @@
 #include "Nucleo/PersonajeCasa.h"
 
+#include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -13,6 +18,8 @@
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "Net/UnrealNetwork.h"
+#include "Casa/LugarCasa.h"
+#include "Ernesto/Ernesto.h"
 #include "Mecanicas/VehiculoCasa.h"
 #include "Nucleo/EstadoCasa.h"
 #include "Ernesto/VisitaInicial.h"
@@ -58,7 +65,8 @@ APersonajeCasa::APersonajeCasa()
 
 	Inventario = CreateDefaultSubobject<UInventarioCasa>(TEXT("Inventario"));
 
-	// El dueño ve su propia sombra completa; el cuerpo se asigna en BP_Inquilino.
+	// El cuerpo se pone en Vestir(), según el número de inquilino.
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetMesh()->SetRelativeLocation(FVector(-14.f, 0.f, -MediaAltura));
 	GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	GetMesh()->bCastHiddenShadow = true;
@@ -89,6 +97,95 @@ void APersonajeCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME_CONDITION(APersonajeCasa, RuidoNudo, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(APersonajeCasa, bCorre, COND_SkipOwner);
 	DOREPLIFETIME(APersonajeCasa, bLinterna);
+	DOREPLIFETIME(APersonajeCasa, Cuerpo);
+}
+
+/* ---- cuerpo propio ---- */
+
+void APersonajeCasa::BeginPlay()
+{
+	Super::BeginPlay();
+	if (!HasAuthority()) { if (Cuerpo != 255) Vestir(); return; }
+	// El primer cuerpo que no esté usando otro.
+	int32 Usados = 0;
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		if (*It != this && It->Cuerpo < 5) Usados |= 1 << It->Cuerpo;
+	}
+	Cuerpo = 0;
+	while (Cuerpo < 4 && (Usados & (1 << Cuerpo))) ++Cuerpo;
+	Vestir();
+}
+
+void APersonajeCasa::Vestir()
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+	const FString N = FString::Printf(TEXT("Inquilino%d"), Cuerpo + 1);
+	USkeletalMesh* M = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("/Game/ThirdParty/Rocketbox/%s/SK_%s.SK_%s"), *N, *N, *N), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!M) return;
+	static const TCHAR* Juego[][2] = {{TEXT("quieto"), TEXT("idle_breathe_01")}, {TEXT("caminar"), TEXT("walk_neutral_01")}, {TEXT("correr"), TEXT("run_neutral_01")},
+		{TEXT("agachado"), TEXT("crouch_idle")}, {TEXT("sentado"), TEXT("sit_chair_breathe_01")}};
+	for (const auto& J : Juego)
+	{
+		const FString Ruta = FString::Printf(TEXT("/Game/ThirdParty/Rocketbox/Ernesto/AS_%s.AS_%s"), J[1], J[1]);
+		if (UAnimSequence* S = LoadObject<UAnimSequence>(nullptr, *Ruta, nullptr, LOAD_NoWarn | LOAD_Quiet)) Animaciones.Add(J[0], S);
+	}
+	GetMesh()->SetSkeletalMesh(M);
+	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	GetMesh()->SetAnimInstanceClass(UAnimErnesto::StaticClass());
+	bCabeza = true;
+}
+
+UAnimSequence* APersonajeCasa::AnimacionDeAhora(float& Ritmo) const
+{
+	auto Busca = [this](const TCHAR* Cual) -> UAnimSequence*
+	{
+		const TObjectPtr<UAnimSequence>* S = Animaciones.Find(Cual);
+		if (!S) S = Animaciones.Find(TEXT("quieto"));
+		return S ? S->Get() : nullptr;
+	};
+	Ritmo = 1.f;
+	if (Postura == EPostura::Sentado || Postura == EPostura::Atado) return Busca(TEXT("sentado"));
+	if (Postura != EPostura::DePie) return Busca(TEXT("quieto"));
+	if (bIsCrouched) return Busca(TEXT("agachado"));
+	const float Vel = GetVelocity().Size2D();
+	if (Vel < 15.f) return Busca(TEXT("quieto"));
+	if (Vel > 260.f) { Ritmo = FMath::Clamp(Vel / 340.f, 0.7f, 1.4f); return Busca(TEXT("correr")); }
+	Ritmo = FMath::Clamp(Vel / 135.f, 0.5f, 1.6f);
+	return Busca(TEXT("caminar"));
+}
+
+/** Adentro de tu propia cabeza no se ve la cabeza. */
+void APersonajeCasa::CabezaVisible(bool b)
+{
+	if (b == bCabeza) return;
+	bCabeza = b;
+	for (const TCHAR* N : {TEXT("Bip01-Head"), TEXT("Bip01 Head"), TEXT("Bip01_Head")})
+	{
+		if (GetMesh()->GetBoneIndex(N) == INDEX_NONE) continue;
+		if (b) GetMesh()->UnHideBoneByName(N); else GetMesh()->HideBoneByName(N, PBO_None);
+	}
+}
+
+void APersonajeCasa::TickCuerpo()
+{
+	USkeletalMeshComponent* M = GetMesh();
+	if (!M->GetSkeletalMeshAsset()) return;
+	const bool bMio = IsLocallyControlled();
+	const AVehiculoCasa* V = Postura == EPostura::Manejando ? Cast<AVehiculoCasa>(LugarOcupado) : nullptr;
+	const bool bAfuera = V && bCamaraLejos;
+	CabezaVisible(!bMio || bAfuera);
+	// Escondido no se ve a nadie. Agachado, atado o sentado, el propio cuerpo taparía la vista.
+	bool bVer = Postura != EPostura::Escondido && !(V && V->bCerrado);
+	if (bMio && !bAfuera && (bIsCrouched || (Postura != EPostura::DePie && Postura != EPostura::Acostado))) bVer = false;
+	M->SetVisibility(bVer);
+	// Boca arriba: la cabeza en la almohada y los pies para donde mira. Sólo al cambiar, para no pelear con el suavizado de la red.
+	const bool bAhora = Postura == EPostura::Acostado;
+	if (bAhora == bTirado) return;
+	bTirado = bAhora;
+	const FQuat DePie = FRotator(0.f, -90.f, 0.f).Quaternion();
+	M->SetRelativeLocationAndRotation(bAhora ? FVector(168.f, 0.f, -2.f) : FVector(-14.f, 0.f, -MediaAltura), bAhora ? FRotator(90.f, 0.f, 0.f).Quaternion() * DePie : DePie);
+	CacheInitialMeshOffset(M->GetRelativeLocation(), M->GetRelativeRotation());
 }
 
 /* ---- controles: se arman en código para que existan siempre; el menú los reasigna sobre el mapa ---- */
@@ -191,7 +288,8 @@ void APersonajeCasa::Mover(const FInputActionValue& V)
 	if (Postura == EPostura::Manejando) { TeclasVehiculo = D; return; }
 	if (Postura != EPostura::DePie)
 	{
-		if (Postura != EPostura::Manejando && D.SizeSquared() > 0.5f && LugarOcupado) ServidorLevantarse();
+		// De un escondite o de la cama se sale sólo con E: antes alcanzaba con traer la W apretada para salir al instante.
+		if (Postura == EPostura::Sentado && bSoltoTeclas && D.SizeSquared() > 0.5f && LugarOcupado) ServidorLevantarse();
 		return;
 	}
 	const FRotator Giro(0.f, GetControlRotation().Yaw, 0.f);
@@ -199,7 +297,7 @@ void APersonajeCasa::Mover(const FInputActionValue& V)
 	AddMovementInput(Giro.RotateVector(FVector::RightVector), D.X);
 }
 
-void APersonajeCasa::MoverFin(const FInputActionValue&) { TeclasVehiculo = FVector2D::ZeroVector; }
+void APersonajeCasa::MoverFin(const FInputActionValue&) { TeclasVehiculo = FVector2D::ZeroVector; bSoltoTeclas = true; }
 
 void APersonajeCasa::ServidorManejar_Implementation(FVector2D Teclas, bool bBoton)
 {
@@ -274,6 +372,7 @@ void APersonajeCasa::TeclaUsar()
 	if (Postura == EPostura::Atado) return;
 	// Escondido o acostado, usar es siempre salir.
 	if (Postura == EPostura::Escondido || Postura == EPostura::Acostado || Postura == EPostura::Manejando) { ServidorLevantarse(); return; }
+	bSoltoTeclas = GetPendingMovementInputVector().IsNearlyZero() && GetLastMovementInputVector().IsNearlyZero();
 	if (ActorMirado.IsValid()) ServidorUsar(ActorMirado.Get());
 	else if (Postura != EPostura::DePie) ServidorLevantarse();
 }
@@ -505,12 +604,36 @@ void APersonajeCasa::Tick(float Dt)
 		FHitResult G;
 		const FVector De = Ojos(), A = De + HaciaDonde() * Alcance;
 		AActor* Nuevo = nullptr;
-		if (GetWorld()->LineTraceSingleByChannel(G, De, A, ECC_Visibility, Q)) Nuevo = G.GetActor();
+		double Tope = Alcance;
+		bool bPared = false;
+		if (GetWorld()->LineTraceSingleByChannel(G, De, A, ECC_Visibility, Q))
+		{
+			Nuevo = G.GetActor();
+			Tope = G.Distance;
+			bPared = Nuevo && Nuevo->ActorHasTag(TEXT("Armado"));
+		}
 		// Lo chico cuesta apuntarlo: si el rayo fino no da con nada útil, prueba uno con 6 cm de margen.
 		if (!Nuevo || !Nuevo->Implements<UInteractuable>())
 		{
 			if (GetWorld()->SweepSingleByChannel(G, De, Nuevo ? G.ImpactPoint : A, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(6.f), Q)
 				&& G.GetActor() && G.GetActor()->Implements<UInteractuable>()) Nuevo = G.GetActor();
+		}
+		// Camas, asientos y escondites: el mueble suele tapar la zona que se usa, así que alcanza con apuntarle al mueble.
+		if (!Nuevo || !Nuevo->Implements<UInteractuable>())
+		{
+			float Mejor = 1.f;
+			for (TActorIterator<ALugarCasa> It(GetWorld()); It; ++It)
+			{
+				if (FVector::DistSquared(It->GetActorLocation(), De) > FMath::Square(420.0)) continue;
+				const FBox Caja = It->Zona->Bounds.GetBox().ExpandBy(14.0);
+				FVector Lugar, Cara;
+				float Cuando = 1.f;
+				if (Caja.IsInsideOrOn(De)) Cuando = 0.f;
+				else if (!FMath::LineExtentBoxIntersection(Caja, De, A, FVector::ZeroVector, Lugar, Cara, Cuando)) continue;
+				if (Cuando * Alcance > Tope + (bPared ? 0.0 : 70.0) || Cuando >= Mejor) continue;
+				Mejor = Cuando;
+				Nuevo = *It;
+			}
 		}
 		ActorMirado = Nuevo && Postura != EPostura::Manejando && Nuevo->Implements<UInteractuable>() ? Nuevo : nullptr;
 
@@ -538,6 +661,7 @@ void APersonajeCasa::Tick(float Dt)
 		}
 	}
 
+	if (GetNetMode() != NM_DedicatedServer) TickCuerpo();
 	if (!HasAuthority()) return;
 
 	// Los pasos suenan: agachado casi nada, caminando poco, corriendo se oye en toda la casa.

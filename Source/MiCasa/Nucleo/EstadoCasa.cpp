@@ -37,14 +37,16 @@ void AEstadoCasa::Tick(float Dt)
 
 	if (HasAuthority())
 	{
-		// De noche, si todos están acostados, el tiempo corre siete veces más rápido.
+		// Si todos los que juegan están acostados, la noche entera pasa en unos quince segundos. De día también se adelanta.
 		int32 Vivos = 0, Acostados = 0;
 		for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
 		{
+			if (!It->GetPlayerState()) continue;
 			++Vivos;
 			Acostados += It->EstaAcostado() ? 1 : 0;
 		}
-		Apuro = (EsNoche() && Vivos > 0 && Acostados == Vivos) ? 7.f : 1.f;
+		const bool bDuermen = Vivos > 0 && Acostados == Vivos && NivelErnesto != ENivelErnesto::TeVio;
+		Apuro = !bDuermen ? 1.f : EsNoche() ? 20.f : 8.f;
 	}
 
 	const float Segundos = EsNoche() ? Casa::SegundosHoraNoche : Casa::SegundosHoraDia;

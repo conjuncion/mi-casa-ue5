@@ -58,6 +58,8 @@ public:
 	/** Cosas raras que ya pasaron hoy en la cuadra. Como mucho dos. */
 	UPROPERTY(SaveGame) int32 RarezasHoy = 0;
 	bool GastarRareza() { if (RarezasHoy >= 2) return false; ++RarezasHoy; return true; }
+	/** El tiempo está corriendo rápido porque duermen todos. */
+	bool Durmiendo() const { return Apuro > 1.5f; }
 	/** Detiene el reloj (menú en solitario, pruebas). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bRelojQuieto = false;
 
