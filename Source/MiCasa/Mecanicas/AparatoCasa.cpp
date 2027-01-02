@@ -372,18 +372,128 @@ bool AHornalla::Alcanza(const FVector& P) const
 	return D.SizeSquared2D() < FMath::Square(13.f) && D.Z > -10.f && D.Z < 50.f;
 }
 
+AAguaCasa::AAguaCasa()
+{
+	Propiedades.AddTag(UsoTags::FuenteAgua);
+	Chorro = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Chorro"));
+	Chorro->SetupAttachment(RootComponent);
+	Chorro->SetMobility(EComponentMobility::Movable);
+	Chorro->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Chorro->SetCastShadow(false);
+	Chorro->SetUsingAbsoluteLocation(true);
+	Chorro->SetUsingAbsoluteRotation(true);
+	Chorro->SetUsingAbsoluteScale(true);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cilindro(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	Chorro->SetStaticMesh(Cilindro.Object);
+	Chorro->SetVisibility(false);
+}
+
+void AAguaCasa::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MiCasa/Materiales/M_Chorro.M_Chorro"), nullptr, LOAD_NoWarn | LOAD_Quiet)) Chorro->SetMaterial(0, M);
+	TArray<FTransform> T;
+	T.Init(FTransform(FQuat::Identity, GetActorLocation(), FVector(0.0001)), Hilos + Gotas);
+	Chorro->AddInstances(T, false, true);
+}
+
+FText AAguaCasa::TextoUsar_Implementation(const APersonajeCasa*) const
+{
+	return FText::Format(bPrendido ? INVTEXT("Cerrar la {0}") : INVTEXT("Abrir la {0}"), FText::FromString(Nombre.ToString().ToLower()));
+}
+
+/** Dónde pega el agua: la bacha, una olla o el piso. */
+FVector AAguaCasa::Cae() const
+{
+	const FVector A = GetActorTransform().TransformPositionNoScale(Pico);
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(ChorroCae), true, this);
+	FHitResult H;
+	return GetWorld()->LineTraceSingleByChannel(H, A - FVector(0.0, 0.0, 1.5), A - FVector(0.0, 0.0, 260.0), ECC_WorldStatic, Q) ? FVector(H.ImpactPoint) : A - FVector(0.0, 0.0, 60.0);
+}
+
+void AAguaCasa::Funcionar(float Dt)
+{
+	if ((Oyen -= Dt) > 0.f) return;
+	Oyen = 1.5f;
+	Ruido(0.14f);
+}
+
+void AAguaCasa::Tick(float Dt)
+{
+	// La base apaga este aviso cuando no hay nada andando: el agua termina de caer primero.
+	Super::Tick(Dt);
+	if (GetNetMode() == NM_DedicatedServer) return;
+	Sale = FMath::FInterpConstantTo(Sale, bPrendido ? 1.f : 0.f, Dt, 5.f);
+	if (!bPrendido && Sale > 0.f) SetActorTickEnabled(true);
+	Chorro->SetVisibility(Sale > 0.f);
+	if (Sale <= 0.f) { Suena = 0.f; return; }
+
+	const float Hora = GetWorld()->GetTimeSeconds();
+	const FVector A = GetActorTransform().TransformPositionNoScale(Pico), B = Cae();
+	const double Largo = FMath::Max(0.5, A.Z - B.Z);
+	for (int32 i = 0; i < Hilos; ++i)
+	{
+		const float G = 2.f * PI * i / FMath::Max(1, Hilos) * (i % 2 ? 1.f : 1.7f), D = Abre * (Hilos > 8 ? FMath::Sqrt((i + 0.5f) / Hilos) : 1.f);
+		const FVector Lado(FMath::Cos(G) * D, FMath::Sin(G) * D, 0.0);
+		const double Gordo = Grosor * Sale * (1.0 + 0.18 * FMath::PerlinNoise1D(Hora * 11.f + i * 5.3f)) * 0.01;
+		// Al abrir baja desde el pico; al cerrar se corta desde arriba.
+		const double Z0 = bPrendido ? 0.0 : Largo * (1.0 - Sale), Z1 = bPrendido ? Largo * Sale : Largo;
+		Chorro->UpdateInstanceTransform(i, FTransform(FRotator(0.f, Hora * 190.f + i * 50.f, 0.f), A + Lado * 1.0 - FVector(0.0, 0.0, (Z0 + Z1) * 0.5), FVector(Gordo, Gordo, FMath::Max(0.001, (Z1 - Z0) * 0.01))), true, false, true);
+	}
+	for (int32 i = 0; i < Gotas; ++i)
+	{
+		// Gotitas que saltan de donde pega.
+		const float K = FMath::Frac(Hora * 2.6f + i * 0.618f), G = i * 2.4f + FMath::FloorToFloat(Hora * 2.6f + i * 0.618f) * 1.9f;
+		const double R = 1.0 + (3.0 + Abre * 1.1) * K;
+		const FVector P = B + FVector(FMath::Cos(G) * R, FMath::Sin(G) * R, 0.3 + 9.0 * K * (1.0 - K) * (1.0 + i % 3) * 0.45);
+		Chorro->UpdateInstanceTransform(Hilos + i, FTransform(FQuat::Identity, P, FVector(0.0028) * Sale), true, i == Gotas - 1, true);
+	}
+	if (bPrendido && (Suena -= Dt) <= 0.f)
+	{
+		Suena = 0.8f;
+		const bool bLejos = Largo > 90.0;
+		SinteCasa::TocarEn(this, B, {FNotaCasa::Soplo(1.05f, bLejos ? 2100.f : 1500.f, bLejos ? 1900.f : 1350.f, bLejos ? 0.2f : 0.13f, 0.7f), FNotaCasa::Soplo(1.05f, 620.f, 560.f, 0.07f, 1.5f)}, 1.f, 150.f);
+	}
+}
+
+bool ACanilla::Alcanza(const FVector& P) const
+{
+	const FVector D = P - GetActorTransform().TransformPositionNoScale(Pico);
+	return D.SizeSquared2D() < FMath::Square(14.f) && D.Z < 3.f && D.Z > -75.f;
+}
+
+void ACanilla::Funcionar(float Dt)
+{
+	const bool bToca = Oyen - Dt <= 0.f;
+	Super::Funcionar(Dt);
+	if (!bToca) return;
+	// Lo que quede abajo del chorro se llena solo.
+	for (TActorIterator<AObjetoCasa> It(GetWorld()); It; ++It)
+	{
+		if (!It->EstaEnMano() && It->Es(UsoTags::Recipiente) && It->Contenido.Cuanto <= 0.f && Alcanza(It->GetActorLocation()))
+		{
+			It->Contenido.Que = TEXT("Agua");
+			It->Contenido.Cuanto = 1.f;
+			It->Temperatura = 20.f;
+		}
+	}
+}
+
 ACanilla::ACanilla()
 {
 	Nombre = INVTEXT("Canilla");
 	Tamano = FVector(16.f, 5.f, 30.f);
-	Propiedades.AddTag(UsoTags::FuenteAgua);
+	// La del garage: un pico corto en la pared.
+	Pico = FVector(9.f, 0.f, -3.f);
 }
 
 ADucha::ADucha()
 {
 	Nombre = INVTEXT("Ducha");
 	Tamano = FVector(12.f, 12.f, 4.f);
-	Propiedades.AddTag(UsoTags::FuenteAgua);
+	Abre = 9.f;
+	Hilos = 26;
+	Grosor = 0.22f;
 }
 
 bool ADucha::Alcanza(const FVector& P) const

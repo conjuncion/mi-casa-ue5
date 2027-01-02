@@ -257,6 +257,28 @@ void APersonajeCasa::TickCuerpo()
 	bool bVer = Postura != EPostura::Escondido && !(V && V->bCerrado);
 	if (bMio && !bAfuera && (Postura != EPostura::DePie && Postura != EPostura::Acostado)) bVer = false;
 	M->SetVisibility(bVer);
+	// Primera persona: el cuerpo se corre para que el cuello quede siempre atrás y abajo de los ojos.
+	// Al caminar, correr o agacharse la animación inclina el torso y lo metía adelante de la cámara.
+	if (bMio && !bAfuera && Postura == EPostura::DePie)
+	{
+		int32 Cuello = INDEX_NONE;
+		for (const TCHAR* N : {TEXT("Bip01-Neck"), TEXT("Bip01 Neck"), TEXT("Bip01_Neck")})
+		{
+			if (Cuello == INDEX_NONE) Cuello = M->GetBoneIndex(N);
+		}
+		if (Cuello != INDEX_NONE && M->GetComponentSpaceTransforms().IsValidIndex(Cuello))
+		{
+			const FQuat DeFrente = FRotator(0.f, -90.f, 0.f).Quaternion();
+			const FVector C = DeFrente.RotateVector(M->GetComponentSpaceTransforms()[Cuello].GetLocation());
+			const float Abajo = FMath::Max(0.f, -FRotator::NormalizeAxis(GetControlRotation().Pitch)) / 90.f;
+			const float Piso = -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+			const FVector Ojo = Camara->GetRelativeLocation();
+			const FVector Meta(Ojo.X - 17.f - 16.f * Abajo - C.X, -C.Y, FMath::Min(static_cast<double>(Piso), Ojo.Z - 19.0 - C.Z));
+			M->SetRelativeLocationAndRotation(FMath::VInterpTo(M->GetRelativeLocation(), Meta, GetWorld()->GetDeltaSeconds(), 18.f), DeFrente);
+		}
+		bTirado = false;
+		return;
+	}
 	// Boca arriba: la cabeza en la almohada y los pies para donde mira. Sólo al cambiar, para no pelear con el suavizado de la red.
 	const bool bAhora = Postura == EPostura::Acostado;
 	if (bAhora == bTirado) return;

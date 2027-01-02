@@ -191,9 +191,22 @@ def cocina():
     return r
 
 
+def agua():
+    """Pone el pico de cada canilla donde lo tiene el modelo, esté donde esté."""
+    cuadra.material("M_Chorro", (0.62, 0.7, 0.74), 0.03, "return 0.30 + 0.22 * frac(sin(floor(uv.x * 14) * 12.9) * 437.5);", unreal.BlendMode.BLEND_TRANSLUCENT)
+    r = []
+    for nom, mueble, x, y, z in (("Canilla_cocina", "SH_bajo_bacha", -8.0, -9.9, 112.2), ("Canilla_bano", "SH_lavatorio", 0, -8.5, 86.0)):
+        a, m = busca(nom), busca(mueble)
+        if a and m:
+            w = m.get_actor_transform().transform_location(C.V(x, y, z))
+            a.set_editor_property("pico", a.get_actor_transform().inverse_transform_location(w))
+            r.append(nom)
+    return r
+
+
 def todo():
     r = {}
-    for f in (materiales, fuego, vidrios, pasaje, puerta_patio, cocina):
+    for f in (materiales, agua, fuego, vidrios, pasaje, puerta_patio, cocina):
         try:
             r[f.__name__] = f()
         except Exception as e:  # noqa: BLE001 - que una falle no frena a las demás

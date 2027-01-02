@@ -156,19 +156,50 @@ public:
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
 };
 
-/** Cocina, baño, garage. Llena recipientes con G. */
+/** Algo de donde sale agua: chorro a la vista hasta lo que tenga abajo, salpicado, sonido y ruido. */
+UCLASS(Abstract)
+class MICASA_API AAguaCasa : public AAparatoCasa
+{
+	GENERATED_BODY()
+
+public:
+	AAguaCasa();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+	virtual FText TextoUsar_Implementation(const APersonajeCasa* Quien) const override;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Chorro;
+	/** Punta del pico respecto del actor, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") FVector Pico = FVector::ZeroVector;
+	/** Radio en que se reparten los hilos de agua, y cuántos son. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float Abre = 0.35f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 Hilos = 3;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float Grosor = 0.55f;
+
+protected:
+	virtual void Funcionar(float Dt) override;
+	FVector Cae() const;
+	static constexpr int32 Gotas = 14;
+	float Suena = 0.f, Oyen = 0.f, Sale = 0.f;
+};
+
+/** Cocina, baño, garage. Se abre y se cierra con E; llena lo que tenga abajo, o lo de la mano con G. */
 UCLASS()
-class MICASA_API ACanilla : public AAparatoCasa
+class MICASA_API ACanilla : public AAguaCasa
 {
 	GENERATED_BODY()
 
 public:
 	ACanilla();
+	virtual bool Alcanza(const FVector& P) const override;
+
+protected:
+	virtual void Funcionar(float Dt) override;
 };
 
 /** El origen va en la flor. Moja, apaga y hace ruido que tapa otros. */
 UCLASS()
-class MICASA_API ADucha : public AAparatoCasa
+class MICASA_API ADucha : public AAguaCasa
 {
 	GENERATED_BODY()
 

@@ -211,7 +211,7 @@ void UAnimErnesto::NativeUpdateAnimation(float Dt)
 	Avanza(Antes, TiempoAntes, Dt);
 	Avanza(Ahora, TiempoAhora, Dt * Ritmo);
 	Yaw = E ? E->MiradaYaw : V ? V->MiradaYaw : 0.f;
-	Pitch = E ? E->MiradaPitch : V ? V->MiradaPitch : FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(J->GetBaseAimRotation().Pitch)), -40.f, 40.f);
+	Pitch = E ? E->MiradaPitch : V ? V->MiradaPitch : J->IsLocallyControlled() ? 0.f : FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(J->GetBaseAimRotation().Pitch)), -40.f, 40.f);
 }
 
 void FProxyErnesto::PreUpdate(UAnimInstance* I, float Dt)
