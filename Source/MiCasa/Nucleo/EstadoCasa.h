@@ -46,6 +46,13 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float AlertaErnesto = 0.f;
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") TArray<FName> Pruebas;
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") TArray<FString> Cuaderno;
+	/** 0 a 1. Cuánto anda mirando la cuadra. Por encima de la mitad están todos secos, aunque te quieran. */
+	UPROPERTY(SaveGame) float AlertaBarrio = 0.f;
+	void SubirBarrio(float Cuanto) { AlertaBarrio = FMath::Clamp(AlertaBarrio + Cuanto, 0.f, 1.f); }
+	bool BarrioAtento() const { return AlertaBarrio > 0.5f; }
+	/** El último al que se llevaron y nadie fue a buscar, y en qué noche. */
+	UPROPERTY(SaveGame) FString Desaparecido;
+	UPROPERTY(SaveGame) int32 NocheDesaparecido = -10;
 	/** Última noche en que hubo un corto: queda olor y el barrio lo comenta. */
 	UPROPERTY(SaveGame) int32 NocheHumo = -10;
 	/** Cosas raras que ya pasaron hoy en la cuadra. Como mucho dos. */

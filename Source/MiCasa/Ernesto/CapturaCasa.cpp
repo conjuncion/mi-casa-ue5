@@ -363,6 +363,9 @@ void ACapturaCasa::Despertar(FCautivo C)
 	APersonajeCasa* P = C.P.Get();
 	AEstadoCasa* S = AEstadoCasa::De(this);
 	if (!P || !S) return;
+	S->NocheDesaparecido = S->GetNoche();
+	S->Desaparecido = P->GetPlayerState() ? P->GetPlayerState()->GetPlayerName() : FString();
+	S->SubirBarrio(0.3f);
 	// El reloj es de todos: sólo salta al amanecer si no queda nadie jugando la noche.
 	bool bSolo = true;
 	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)

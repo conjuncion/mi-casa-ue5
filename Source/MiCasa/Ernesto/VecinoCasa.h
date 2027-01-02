@@ -27,8 +27,11 @@ struct MICASA_API FTratoVecino
 
 	/** -100 a 100. Cada vecino lleva la cuenta de cada jugador por separado. */
 	UPROPERTY(SaveGame) float Fama = 10.f;
-	/** Hechos: me_amenazo, lleva_algo_de_la_casa, hizo_patota, olor_a_humo. */
+	/** Hechos: me_amenazo, lleva_algo_de_la_casa, hizo_patota. Lo de hoy recién sale en la charla de mañana. */
 	UPROPERTY(SaveGame) TArray<FName> Hechos;
+	UPROPERTY(SaveGame) TArray<FName> DeHoy;
+	/** Noche en que le fió. -1: no le debe nada. */
+	UPROPERTY(SaveGame) int32 Deuda = -1;
 	UPROPERTY(SaveGame) float SubioHoy = 0.f;
 	/** Desconfiado: pide dos cosas por una. */
 	UPROPERTY(SaveGame) bool bAdelanto = false;
@@ -72,8 +75,6 @@ public:
 	UPROPERTY(SaveGame) TMap<FString, FTratoVecino> Tratos;
 	UPROPERTY(SaveGame) int32 NocheClave = -1;
 	UPROPERTY(SaveGame) int32 NochePatota = -1;
-	/** Noche en que te fió. -1: no le debés nada. */
-	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Casa") int32 Deuda = -1;
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Casa") TArray<FName> Tiene;
 	UPROPERTY(SaveGame) bool bPreparado = false;
 	UPROPERTY(SaveGame) bool bConto = false;
@@ -90,6 +91,8 @@ private:
 	void Charlar(APersonajeCasa* P, const FString& Frase);
 	FTratoVecino& De(const APersonajeCasa* P);
 	static FString Quienes(const APersonajeCasa* P);
+	/** Insistir sin parar. Devuelve true si se cansó. */
+	bool Cansar(const APersonajeCasa* P, float Cuanto);
 	void Subir(const APersonajeCasa* P, float Cuanto);
 	void Meterse(float Segundos);
 	void Noche_(float Dt, AEstadoCasa* S);
@@ -108,11 +111,13 @@ private:
 	/** Mirada fija: gira despacio y no la saca. */
 	UPROPERTY(Replicated) bool bFijo = false;
 	FVector Puesto = FVector::ZeroVector;
-	bool bSalioAnoche = false;
+	/** Se cierra hasta mañana apenas termine de sostener la mirada. */
+	float CierraEn = 0.f;
+	UPROPERTY(Replicated) bool bCamina = false;
+	UPROPERTY(SaveGame) bool bSalioAnoche = false;
 	float Adentro = 0.f, Sostiene = 0.f, Linternazo = 0.f, Charlas = 0.f, Distrae = 0.f, Esquina = 0.f;
-	int32 NocheSenal = -1;
+	int32 NocheSenal = -1, NocheDistrae = -1;
 	TWeakObjectPtr<APersonajeCasa> HablaCon;
-	TWeakObjectPtr<APersonajeCasa> Apuntado;
 	float Sospecha = 0.f, Vela = 0.f, Hablando = 0.f, YawBase = 0.f, Gesto = 0.f;
 	FName GestoActual = TEXT("quieto");
 	int32 NocheAviso = -1;

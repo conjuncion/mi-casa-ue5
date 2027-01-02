@@ -998,7 +998,8 @@ bool UReacciones::Corto(ECircuito C, const FVector& Lugar)
 	AEstadoCasa* S = AEstadoCasa::De(this);
 	if (!S || C == ECircuito::Ninguno || !S->HayCorriente(C)) return false;
 	S->PonerTermica(C, false);
-	S->NocheHumo = S->GetNoche();
+	if (S->EsNoche()) S->NocheHumo = S->GetNoche();
+	S->SubirBarrio(0.3f);
 	Efecto(EEfectoCasa::Corto, Lugar);
 	Ruido(Lugar, 0.9f);
 	for (TActorIterator<ALuzCasa> It(GetWorld()); It; ++It)
