@@ -86,7 +86,7 @@ OBJETOS = (
     ("Matafuegos", 236, 530, 2), ("Plomada", -50, 480, 8), ("Plomada", -38, 480, 8), ("Ladrillo", -135, 515, 6), ("Ladrillo", -135, 490, 6), ("Pelota", -180, 400, 16),
     ("Caja", -190, 490, 4), ("CajonDeMadera", 40, 500, 4), ("Iman", -36, 505, 6),
     # living
-    ("Pegamento", -500, 200, 82), ("Pilas", -455, 190, 82), ("Linterna", -440, 212, 84), ("Grabadora", -515, 190, 82), ("Mochila", -350, 215, 4), ("Almohadon", -435, 75, 60),
+    ("Pegamento", -500, 200, 82), ("Pilas", -455, 190, 82), ("Linterna", -440, 212, 84), ("Grabadora", -515, 190, 82), ("Mochila", -350, 215, 4), ("Almohadon", -290, -50, 60),
     # dormitorio de Ernesto
     ("Dormilon", 168, -466, 58), ("LlaveAzul", -88, -462, 58), ("Linterna", 155, -462, 58), ("Bolso", -60, -260, 4), ("SensorDeMovimiento", 205, -240, 46),
     # pieza
@@ -172,7 +172,7 @@ def lugares():
     # Ojos: dónde queda la vista en el mundo. Escondido, justo afuera de la hoja: se espía por la rendija.
     for txt, pos, x, y, z, ext, ojos, mira in (
         ("Acostarte en tu cama", P.ACOSTADO, -289, -354, 45, (44, 97, 20), (-289, -415, 78), 90), ("Sentarte al escritorio", P.SENTADO, -442, -330, 50, (26, 26, 45), (-450, -330, 118), 180),
-        ("Sentarte en el sillón", P.SENTADO, -435, 75, 45, (46, 46, 40), (-435, 75, 112), 20), ("Acostarte en la cama", P.ACOSTADO, 40, -387, 45, (72, 102, 20), (40, -445, 80), 90),
+        ("Sentarte en el sillón", P.SENTADO, -290, -46, 45, (42, 44, 42), (-290, -40, 112), 90), ("Acostarte en la cama", P.ACOSTADO, 40, -387, 45, (72, 102, 20), (40, -445, 80), 90),
         ("Sentarte en el sofá", P.SENTADO, -1760, 90, 45, (48, 92, 40), (-1745, 90, 112), 0), ("Esconderte en el placard", P.ESCONDIDO, -185, -335, 118, (40, 102, 118), (-148, -335, 150), 0),
         ("Esconderte en el ropero", P.ESCONDIDO, -262, -176, 100, (42, 54, 100), (-310, -176, 148), 180), ("Esconderte debajo de la cama", P.ESCONDIDO, 40, -300, 15, (74, 26, 14), (40, -278, 17), 90),
         ("Esconderte en la ducha", P.ESCONDIDO, 224, -118, 100, (60, 50, 100), (205, -104, 150), 120), ("Esconderte debajo del auto", P.ESCONDIDO, 98, 262, 17, (160, 16, 16), (98, 258, 18), -90),

@@ -806,7 +806,12 @@ void ACabezaErnesto::TickTarea(float Dt)
 
 	case EFase::Haciendo:
 		Girar(bGuia && !bSenalaGuia && Ernesto() ? Ernesto()->PuntoMira : Actual.Mira, 110.f);
-		if ((Resto -= Dt) <= 0.f) Seguir();
+		if ((Resto -= Dt) <= 0.f)
+		{
+			// Tampoco aparece de la nada: espera a que nadie mire la puerta.
+			if (Ernesto() && Ernesto()->bAdentro && LoVen()) Resto = 1.f;
+			else Seguir();
+		}
 		break;
 	}
 }

@@ -16,7 +16,7 @@ LUGARES = {
         ("book_encyclopedia_set_01", -455, -436, 119, 0, 1), ("vintage_radio_transceiver", -440, -436, 158, 0, .5)],
     "living": [
         ("wooden_table_02", -485, 200, 0, 0, 1), ("painted_wooden_chair_01", -485, 150, 0, 180, 1), ("industrial_pipe_lamp", -525, 215, 80, 30, 1),
-        ("vintage_radio_transceiver", -470, 210, 80, 0, .7), ("wooden_bookshelf_worn", -529, 82, 0, 90, .9), ("modern_arm_chair_01", -435, 75, 0, 60, .9),
+        ("vintage_radio_transceiver", -470, 210, 80, 0, .7), ("wooden_bookshelf_worn", -529, 82, 0, 90, .9), ("modern_arm_chair_01", -290, -46, 0, 0, .85),
         ("book_encyclopedia_set_01", -529, 60, 115, 90, 1), ("hanging_picture_frame_01", -440, 235.5, 140, 0, 1), ("modern_ceiling_lamp_01", -445, 51, 180, 0, .85),
         ("potted_plant_02", -222, -60, 0, 0, .6)],
     "hall": [("side_table_tall_01", -140, 30, 0, 0, 1), ("ceramic_vase_01", -140, 30, 76, 0, .8), ("hanging_picture_frame_02", -60, 48.5, 140, 0, 1)],
