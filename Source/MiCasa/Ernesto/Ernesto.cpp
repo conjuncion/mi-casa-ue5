@@ -1,5 +1,9 @@
 #include "Ernesto/Ernesto.h"
 
+#include "Animation/AnimSequence.h"
+#include "AnimationRuntime.h"
+#include "BoneContainer.h"
+#include "BonePose.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/World.h"
@@ -27,6 +31,7 @@ AErnesto::AErnesto()
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
 	GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+	GetMesh()->SetAnimInstanceClass(UAnimErnesto::StaticClass());
 
 	UCharacterMovementComponent* M = GetCharacterMovement();
 	M->bOrientRotationToMovement = true;
@@ -130,4 +135,101 @@ void AErnesto::Usar_Implementation(APersonajeCasa* Quien)
 	// El primer día todavía no hubo un "anoche".
 	const FString Frase = S->EsNoche() ? DeNoche[FMath::RandRange(0, 1)] : Dia[FMath::RandRange(S->GetNoche() > 0 ? 0 : 3, 5)];
 	S->Decir(TEXT("Ernesto"), Frase, 4.f);
+}
+
+/* ---- animación ---- */
+
+UAnimSequence* AErnesto::AnimacionDeAhora(float& Ritmo) const
+{
+	auto Busca = [this](FName N) -> UAnimSequence*
+	{
+		const TObjectPtr<UAnimSequence>* S = Animaciones.Find(N);
+		return S ? S->Get() : nullptr;
+	};
+	Ritmo = 1.f;
+	const float Vel = GetVelocity().Size2D();
+	if (Vel > 8.f)
+	{
+		Ritmo = FMath::Clamp(Vel / FMath::Max(VelocidadGrabada, 1.f), 0.5f, 1.7f);
+		return Busca(TEXT("caminar"));
+	}
+	if (UAnimSequence* S = Busca(Gesto)) return S;
+	return Busca(TEXT("quieto"));
+}
+
+void UAnimErnesto::NativeUpdateAnimation(float Dt)
+{
+	Super::NativeUpdateAnimation(Dt);
+	const AErnesto* E = Cast<AErnesto>(TryGetPawnOwner());
+	if (!E) return;
+	float Ritmo = 1.f;
+	UAnimSequence* Nueva = E->AnimacionDeAhora(Ritmo);
+	if (Nueva && Nueva != Ahora)
+	{
+		Antes = Ahora;
+		TiempoAntes = TiempoAhora;
+		Ahora = Nueva;
+		TiempoAhora = 0.f;
+		Peso = Antes ? 0.f : 1.f;
+	}
+	Peso = FMath::Min(1.f, Peso + Dt / 0.35f);
+	auto Avanza = [](const UAnimSequence* S, float& T, float D)
+	{
+		if (S && S->GetPlayLength() > 0.f) T = FMath::Fmod(T + D, S->GetPlayLength());
+	};
+	Avanza(Antes, TiempoAntes, Dt);
+	Avanza(Ahora, TiempoAhora, Dt * Ritmo);
+	Yaw = E->MiradaYaw;
+	Pitch = E->MiradaPitch;
+}
+
+void FProxyErnesto::PreUpdate(UAnimInstance* I, float Dt)
+{
+	FAnimInstanceProxy::PreUpdate(I, Dt);
+	const UAnimErnesto* E = CastChecked<UAnimErnesto>(I);
+	A = E->Antes;
+	B = E->Ahora;
+	TiempoA = E->TiempoAntes;
+	TiempoB = E->TiempoAhora;
+	PesoB = FMath::SmoothStep(0.f, 1.f, E->Peso);
+	Yaw = E->Yaw;
+	Pitch = E->Pitch;
+}
+
+bool FProxyErnesto::Evaluate(FPoseContext& Salida)
+{
+	if (!B)
+	{
+		Salida.ResetToRefPose();
+		return true;
+	}
+	FAnimationPoseData Final(Salida);
+	B->GetAnimationPose(Final, FAnimExtractContext(static_cast<double>(TiempoB), true));
+	if (A && PesoB < 0.999f)
+	{
+		FPoseContext Otra(Salida), Mezcla(Salida);
+		FAnimationPoseData DatosOtra(Otra), DatosMezcla(Mezcla);
+		A->GetAnimationPose(DatosOtra, FAnimExtractContext(static_cast<double>(TiempoA), true));
+		FAnimationRuntime::BlendTwoPosesTogether(Final, DatosOtra, PesoB, DatosMezcla);
+		Salida = Mezcla;
+	}
+
+	// La mirada se reparte entre cuello y cabeza, por encima de cualquier animación.
+	const FBoneContainer& Huesos = Salida.Pose.GetBoneContainer();
+	FCSPose<FCompactPose> CS;
+	CS.InitPose(Salida.Pose);
+	static const FName Nombres[] = {TEXT("Bip01-Neck"), TEXT("Bip01-Head"), TEXT("Bip01 Neck"), TEXT("Bip01 Head"), TEXT("Bip01_Neck"), TEXT("Bip01_Head")};
+	const FQuat Giro = FRotator(0.f, Yaw * 0.5f, 0.f).Quaternion() * FQuat(FVector::ForwardVector, FMath::DegreesToRadians(Pitch * 0.5f));
+	for (const FName& N : Nombres)
+	{
+		const int32 i = Huesos.GetPoseBoneIndexForBoneName(N);
+		if (i == INDEX_NONE) continue;
+		const FCompactPoseBoneIndex H = Huesos.MakeCompactPoseIndex(FMeshPoseBoneIndex(i));
+		if (!H.IsValid()) continue;
+		FTransform T = CS.GetComponentSpaceTransform(H);
+		T.SetRotation((Giro * T.GetRotation()).GetNormalized());
+		CS.SetComponentSpaceTransform(H, T);
+	}
+	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPoses(MoveTemp(CS), Salida.Pose);
+	return true;
 }

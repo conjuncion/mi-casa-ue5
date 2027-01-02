@@ -1,13 +1,48 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimInstanceProxy.h"
 #include "GameFramework/Character.h"
 #include "Mecanicas/Dormible.h"
 #include "Nucleo/Interactuable.h"
 #include "Ernesto.generated.h"
 
+class UAnimSequence;
 class USoundAttenuation;
 class USoundBase;
+
+/** Mezcla dos animaciones y le gira la cabeza. Evita un grafo de animación para algo tan simple. */
+USTRUCT()
+struct FProxyErnesto : public FAnimInstanceProxy
+{
+	GENERATED_BODY()
+
+	FProxyErnesto() = default;
+	explicit FProxyErnesto(UAnimInstance* I) : FAnimInstanceProxy(I) {}
+	virtual void PreUpdate(UAnimInstance* I, float Dt) override;
+	virtual bool Evaluate(FPoseContext& Salida) override;
+
+	TObjectPtr<UAnimSequence> A = nullptr, B = nullptr;
+	float TiempoA = 0.f, TiempoB = 0.f, PesoB = 1.f, Yaw = 0.f, Pitch = 0.f;
+};
+
+UCLASS(Transient, NotBlueprintable)
+class MICASA_API UAnimErnesto : public UAnimInstance
+{
+	GENERATED_BODY()
+
+public:
+	virtual void NativeUpdateAnimation(float Dt) override;
+
+	UPROPERTY(Transient) TObjectPtr<UAnimSequence> Antes;
+	UPROPERTY(Transient) TObjectPtr<UAnimSequence> Ahora;
+	float TiempoAntes = 0.f, TiempoAhora = 0.f, Peso = 1.f, Yaw = 0.f, Pitch = 0.f;
+
+protected:
+	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FProxyErnesto(this); }
+	virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* P) override { delete static_cast<FProxyErnesto*>(P); }
+};
 
 /** El cuerpo de Ernesto. No corre ni grita. Decide ACabezaErnesto; acá queda lo que el cliente necesita para animarlo. */
 UCLASS()
@@ -41,6 +76,12 @@ public:
 	/** llave, pava, respira, golpe, arrastre, metal, paso, porton. Se cargan en BP_Ernesto. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") TMap<FName, TObjectPtr<USoundBase>> Sonidos;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") TObjectPtr<USoundAttenuation> Atenuacion;
+
+	/** caminar, quieto, mirar, oreja, telefono, diario, hablar. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") TMap<FName, TObjectPtr<UAnimSequence>> Animaciones;
+	/** Velocidad a la que fue grabada la caminata, en cm/s: los pies no patinan. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float VelocidadGrabada = 85.f;
+	UAnimSequence* AnimacionDeAhora(float& Ritmo) const;
 
 	/** Qué hace con las manos: fregar, revolver, oreja, diario… */
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") FName Gesto;
