@@ -174,7 +174,7 @@ void APantallaCasa::DrawHUD()
 	{
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, S->Durmiendo() ? 0.82f : 0.35f), 0.f, 0.f, Canvas->ClipX, Canvas->ClipY);
 		const int32 Min = FMath::FloorToInt(S->Hora() * 60.f);
-		Centrado(S->Durmiendo() ? FString::Printf(TEXT("Durmiendo…  %02d:%02d"), Min / 60, Min % 60) : FString(TEXT("Falta que se acuesten los demás")), CY - 40.f * K, 1.2f * K, Claro);
+		Centrado(S->Durmiendo() ? FString::Printf(TEXT("Durmiendo…  %02d:%02d"), Min / 60, Min % 60) : FString(S->NivelErnesto == ENivelErnesto::TeVio ? TEXT("No podés dormir. Hay alguien mirándote.") : TEXT("Falta que se acuesten los demás")), CY - 40.f * K, 1.2f * K, Claro);
 	}
 
 	DrawRect(FLinearColor(1.f, 1.f, 1.f, P->Mirado() ? 0.85f : 0.3f), CX - 1.5f * K, CY - 1.5f * K, 3.f * K, 3.f * K);
