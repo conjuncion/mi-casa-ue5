@@ -164,7 +164,7 @@ FVector UInventarioCasa::LugarDeMano(const AObjetoCasa* O) const
 	const FVector De = P->Ojos();
 	const float R = O->Radio();
 	const bool bGrande = R > 13.f;
-	const FVector A = De + P->HaciaDonde().Rotation().RotateVector(bGrande ? FVector(34.f + R * 0.7f, 0.f, -24.f) : FVector(39.f, 14.f, -17.f));
+	const FVector A = De + P->HaciaDonde().Rotation().RotateVector(bGrande ? FVector(34.f + R * 0.7f, 0.f, -24.f) : FVector(41.f, 13.f, -13.f));
 	// Barrido desde los ojos: contra una pared se acerca, nunca la cruza.
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(ManoCasa), false, P);
 	Q.AddIgnoredActor(O);
@@ -229,9 +229,8 @@ void UInventarioCasa::TickComponent(float Dt, ELevelTick Tipo, FActorComponentTi
 		Llega = 0.f;
 	}
 	Llega = FMath::Min(1.f, Llega + Dt / 0.24f);
-	const FRotator Giro(P->HaciaDonde().Rotation().Pitch * 0.5f, P->HaciaDonde().Rotation().Yaw, 0.f);
 	// El origen de algunos modelos no está en el medio: se centra lo que se ve, no el origen.
-	O->SetActorRotation(Giro, ETeleportType::TeleportPhysics);
+	O->SetActorRotation(P->GiroEnMano(O), ETeleportType::TeleportPhysics);
 	const FVector Corre = O->GetActorLocation() - O->Malla->CalcBounds(O->Malla->GetComponentTransform()).Origin;
 	O->SetActorLocation(FMath::Lerp(Viene, LugarDeMano(O) + Corre, static_cast<double>(FMath::SmoothStep(0.f, 1.f, Llega))), false, nullptr, ETeleportType::TeleportPhysics);
 	const_cast<APersonajeCasa*>(P)->TickManos(O, Dt);

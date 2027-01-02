@@ -38,6 +38,14 @@ public:
 	FBrazoCasa Brazos[2];
 	/** Lo llama el inventario después de ubicar lo que llevás. */
 	void TickManos(const AObjetoCasa* O, float Dt);
+	/** Cómo se sostiene una cosa: las largas, paradas y por el mango; las demás, por el medio. Largo y grueso son medias medidas. */
+	static bool Alargado(const AObjetoCasa* O, FVector& EjeLocal, double& Largo, double& Grueso);
+	/** Giro con que va en la mano. */
+	FQuat GiroEnMano(const AObjetoCasa* O) const;
+	/** Cuando la pose ya está lista, pega la cosa a la palma. */
+	void PegarALaMano();
+	/** Sólo hace sombra: el cuerpo entero, con cabeza, para el que juega en primera persona. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<USkeletalMeshComponent> Sombra;
 	/** 0 a 1: cuánto falta para terminar de meterse o salir. */
 	float AvancePaso() const { return PasoK; }
 	virtual void SetupPlayerInputComponent(UInputComponent* Entrada) override;
@@ -143,6 +151,9 @@ protected:
 	/** Muñecas respecto de la vista: así acompañan la cámara sin quedarse atrás. */
 	FVector ManoVista[2] = {FVector(20.0, 24.0, -34.0), FVector(20.0, -24.0, -34.0)};
 	float RitmoManos = 0.f;
+	/** Dónde tendría que estar la muñeca derecha para la cosa que lleva. */
+	FVector MunecaPedida = FVector::ZeroVector;
+	bool bPegada = false;
 	/** Entrar o salir de un lugar: la vista viaja, no salta. */
 	void TickPaso(float Dt);
 	FVector PasoDe = FVector::ZeroVector;

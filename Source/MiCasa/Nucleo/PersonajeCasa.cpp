@@ -72,6 +72,12 @@ APersonajeCasa::APersonajeCasa()
 	GetMesh()->SetRelativeLocation(FVector(-14.f, 0.f, -MediaAltura));
 	GetMesh()->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	GetMesh()->bCastHiddenShadow = true;
+	Sombra = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Sombra"));
+	Sombra->SetupAttachment(GetMesh());
+	Sombra->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Sombra->SetHiddenInGame(true);
+	Sombra->bCastHiddenShadow = true;
+	Sombra->SetCastShadow(false);
 
 	UCharacterMovementComponent* M = GetCharacterMovement();
 	M->NavAgentProps.bCanCrouch = true;
@@ -133,12 +139,15 @@ void APersonajeCasa::Vestir()
 		if (UAnimSequence* S = LoadObject<UAnimSequence>(nullptr, *Ruta, nullptr, LOAD_NoWarn | LOAD_Quiet)) Animaciones.Add(J[0], S);
 	}
 	GetMesh()->SetSkeletalMesh(M);
+	Sombra->SetSkeletalMesh(M);
+	Sombra->SetLeaderPoseComponent(GetMesh());
 	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	GetMesh()->SetAnimInstanceClass(UAnimErnesto::StaticClass());
 	bCabeza = true;
 	// Primero la vista, después lo que llevás y al final el cuerpo: la mano nunca queda un cuadro atrás.
 	Inventario->AddTickPrerequisiteActor(this);
 	GetMesh()->AddTickPrerequisiteComponent(Inventario);
+	GetMesh()->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateWeakLambda(this, [this] { PegarALaMano(); }));
 }
 
 UAnimSequence* APersonajeCasa::AnimacionDeAhora(float& Ritmo) const
@@ -165,11 +174,15 @@ void APersonajeCasa::CabezaVisible(bool b)
 {
 	if (b == bCabeza) return;
 	bCabeza = b;
-	for (const TCHAR* N : {TEXT("Bip01-Head"), TEXT("Bip01 Head"), TEXT("Bip01_Head")})
+	// Se apagan la cara y el pelo, no el hueso: así la sombra la hace la copia entera.
+	const TArray<FName> Partes = GetMesh()->GetMaterialSlotNames();
+	for (int32 i = 0; i < Partes.Num(); ++i)
 	{
-		if (GetMesh()->GetBoneIndex(N) == INDEX_NONE) continue;
-		if (b) GetMesh()->UnHideBoneByName(N); else GetMesh()->HideBoneByName(N, PBO_None);
+		const FString N = Partes[i].ToString();
+		if (N.Contains(TEXT("head")) || N.Contains(TEXT("opacity")) || N.Contains(TEXT("hair"))) GetMesh()->ShowMaterialSection(i, 0, b, 0);
 	}
+	GetMesh()->SetCastShadow(b);
+	Sombra->SetCastShadow(!b);
 }
 
 void APersonajeCasa::Alcanzar_Implementation(FVector_NetQuantize Donde)
@@ -178,8 +191,46 @@ void APersonajeCasa::Alcanzar_Implementation(FVector_NetQuantize Donde)
 	Toque = 1.f;
 }
 
+bool APersonajeCasa::Alargado(const AObjetoCasa* O, FVector& EjeLocal, double& Largo, double& Grueso)
+{
+	const FVector E = O->Malla->CalcBounds(FTransform::Identity).BoxExtent * O->Malla->GetComponentScale().GetAbs();
+	const int32 i = E.X >= E.Y && E.X >= E.Z ? 0 : E.Y >= E.Z ? 1 : 2;
+	EjeLocal = FVector::ZeroVector;
+	EjeLocal[i] = 1.0;
+	Largo = E[i];
+	Grueso = FMath::Max(E[(i + 1) % 3], E[(i + 2) % 3]);
+	return Largo > 7.0 && Largo > Grueso * 2.0 && Grueso < 6.0;
+}
+
+FQuat APersonajeCasa::GiroEnMano(const AObjetoCasa* O) const
+{
+	const FRotator Ve = (IsLocallyControlled() ? GetControlRotation() : GetBaseAimRotation());
+	const FQuat Base = FRotator(FRotator::NormalizeAxis(Ve.Pitch) * 0.5f, Ve.Yaw, 0.f).Quaternion();
+	FVector Eje;
+	double Largo = 0.0, Grueso = 0.0;
+	if (!Alargado(O, Eje, Largo, Grueso)) return Base;
+	// Como se agarra una linterna o un martillo: cerrado el puño, con la punta arriba y adelante.
+	const FVector Hacia = Ve.Quaternion().RotateVector(FVector(0.62, 0.0, 0.78));
+	return FQuat::FindBetweenVectors(Base.RotateVector(Eje), Hacia) * Base;
+}
+
+void APersonajeCasa::PegarALaMano()
+{
+	if (!bPegada) return;
+	AObjetoCasa* O = Inventario->EnMano();
+	if (!O || !O->EstaEnMano() || Brazos[0].Peso < 0.9f) return;
+	for (const TCHAR* N : {TEXT("Bip01-R-Hand"), TEXT("Bip01 R Hand"), TEXT("Bip01_R_Hand")})
+	{
+		if (GetMesh()->GetBoneIndex(N) == INDEX_NONE) continue;
+		const FVector Falta = GetMesh()->GetSocketLocation(N) - MunecaPedida;
+		if (Falta.SizeSquared() < FMath::Square(40.0)) O->SetActorLocation(O->GetActorLocation() + Falta, false, nullptr, ETeleportType::TeleportPhysics);
+		return;
+	}
+}
+
 void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
 {
+	bPegada = false;
 	if (GetNetMode() == NM_DedicatedServer) return;
 	const FQuat Q = (IsLocallyControlled() ? GetControlRotation() : GetBaseAimRotation()).Quaternion();
 	const FVector Ade = Q.GetForwardVector(), Der = Q.GetRightVector(), Arr = Q.GetUpVector();
@@ -197,7 +248,9 @@ void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
 		{
 			const double Lado = i == 0 ? 1.0 : -1.0, Va1 = FMath::Sin(RitmoManos + (i == 0 ? 0.0 : PI));
 			const double Sube = (Anda > 0.05f ? Va1 * 4.5 * Anda : Va1 * 0.35) + (GetCharacterMovement()->IsFalling() ? 4.0 : 0.0);
-			Va[i].Meta = Ojos() + Ade * (27.0 + Va1 * 5.0 * Anda) + Der * Lado * (16.5 - 2.5 * Anda) + Arr * (-17.5 + Sube);
+			// La altura sale del campo de visión: con cualquier ajuste quedan dentro del cuadro.
+			const double Cuadro = FMath::Tan(FMath::DegreesToRadians(Camara->FieldOfView * 0.5f)) / 1.78;
+			Va[i].Meta = Ojos() + Ade * (32.0 + Va1 * 4.0 * Anda) + Der * Lado * (17.5 - 2.5 * Anda) + Arr * (-32.0 * Cuadro * 0.60 + Sube);
 			Va[i].Dedos = (Ade + Arr * 0.22 - Der * Lado * 0.28).GetSafeNormal();
 			Va[i].Palma = (-Der * Lado * 0.8 - Arr * 0.6).GetSafeNormal();
 			Va[i].Cierra = FMath::Lerp(0.32f, 0.85f, Anda);
@@ -221,7 +274,19 @@ void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
 			Va[i].Meta = C + Der * Lado * (FMath::Min(Ancho, 26.0) + 2.6) - Ade * (bDos ? FMath::Min(Fondo * 0.35, 9.0) + 8.0 : 8.5) - Arr * (bDos ? Medio(Arr) * 0.35 : 1.5);
 			Va[i].Palma = (-Der * Lado + Arr * (bDos ? 0.35 : 0.2)).GetSafeNormal();
 			Va[i].Dedos = (Ade + Arr * 0.15 - Der * Lado * 0.12).GetSafeNormal();
-			Va[i].Cierra = bDos ? 0.28f : FMath::Clamp(static_cast<float>(1.05 - Ancho * 0.085), 0.3f, 0.95f);
+			Va[i].Cierra = bDos ? 0.3f : FMath::Clamp(static_cast<float>(1.3 - Ancho * 0.13), 0.35f, 1.15f);
+			FVector Eje;
+			double Largo = 0.0, Grueso = 0.0;
+			if (!bDos && Alargado(O, Eje, Largo, Grueso))
+			{
+				// Por el mango: el palo cruza la palma y los dedos lo rodean.
+				const FVector Punta = T.TransformVectorNoScale(Eje);
+				Va[i].Meta = C - Punta * Largo * 0.5 + Der * (Grueso + 2.2) - Ade * 8.0;
+				Va[i].Palma = -Der;
+				Va[i].Dedos = (Ade - Punta * FVector::DotProduct(Ade, Punta)).GetSafeNormal();
+				Va[i].Cierra = FMath::Clamp(static_cast<float>(1.25 - Grueso * 0.09), 0.7f, 1.2f);
+			}
+			if (i == 0 && !bDos) { MunecaPedida = Va[i].Meta; bPegada = true; }
 			Quiere[i] = 1.f;
 			bLleva[i] = true;
 		}

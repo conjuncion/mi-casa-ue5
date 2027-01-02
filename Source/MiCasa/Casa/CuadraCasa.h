@@ -7,7 +7,10 @@
 class APersonajeCasa;
 class UAudioComponent;
 class UInstancedStaticMeshComponent;
+class UDecalComponent;
+class UDirectionalLightComponent;
 class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
 struct FCapaCasa;
 
 /** Hojas de la vereda, huellas y lluvia. El servidor sólo decide si llueve; lo demás es para ver y corre en cada máquina. */
@@ -31,7 +34,7 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Salpica;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasHojas = 420;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasGotas = 1300;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasGotas = 2400;
 	/** Noches de cada cien en que llueve. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 Chance = 45;
 	/** Cuánto llueve ahora, 0 a 1. */
@@ -49,6 +52,16 @@ private:
 	void TickGotas(float Dt);
 	void TickCharcos(float Dt);
 	void BuscarCharcos();
+	void TickTormenta(float Dt);
+	UFUNCTION(NetMulticast, Unreliable) void Rayo(float Lejos);
+	/** Cortinas de agua alrededor del que mira: dan la cantidad que las gotas sueltas no pueden. */
+	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> Telones;
+	/** Piso mojado: oscurece y da brillo a la calle, la vereda y el patio. */
+	UPROPERTY(Transient) TArray<TObjectPtr<UDecalComponent>> Brillos;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> Espejos;
+	UPROPERTY(Transient) TObjectPtr<UDirectionalLightComponent> Refucilo;
+	float RelojRayo = 12.f, Destello = 0.f, Trueno = 0.f, LejosRayo = 0.f, Cubierto = 0.f;
+	FCapaCasa* Chapa = nullptr;
 	void Pisar(UInstancedStaticMeshComponent* En, int32& Cual, const FVector& P, float Yaw, int32 Lado);
 	float TechoEn(double X, double Y) const;
 	bool DuchaPrendida();

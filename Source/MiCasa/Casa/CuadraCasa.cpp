@@ -1,8 +1,13 @@
 #include "Casa/CuadraCasa.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "Casa/CieloCasa.h"
 #include "Components/AudioComponent.h"
+#include "Components/DecalComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -49,8 +54,7 @@ ACuadraCasa::ACuadraCasa()
 	Agua = Nuevo(TEXT("Agua"), Plano.Object);
 	Gotas = Nuevo(TEXT("Gotas"), Cubo.Object);
 	Charcos = Nuevo(TEXT("Charcos"), Plano.Object);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Bola(TEXT("/Engine/BasicShapes/Sphere"));
-	Salpica = Nuevo(TEXT("Salpica"), Bola.Object);
+	Salpica = Nuevo(TEXT("Salpica"), Plano.Object);
 }
 
 void ACuadraCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -88,9 +92,56 @@ void ACuadraCasa::BeginPlay()
 	}
 	Charcos->SetVisibility(false);
 	Salpica->SetVisibility(false);
-	if (Vestir(Salpica, TEXT("M_Gota")))
+	auto Cargar = [](const TCHAR* N) { return LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/MiCasa/Materiales/%s.%s"), N, N), nullptr, LOAD_NoWarn | LOAD_Quiet); };
+	if (UMaterialInterface* M = Cargar(TEXT("M_Cortina")))
 	{
-		Salpicos.SetNum(150);
+		UStaticMesh* Tubo = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		for (const float Radio : {4.6f, 9.5f, 19.f})
+		{
+			UStaticMeshComponent* K = NewObject<UStaticMeshComponent>(this);
+			K->SetupAttachment(RootComponent);
+			K->SetMobility(EComponentMobility::Movable);
+			K->SetStaticMesh(Tubo);
+			K->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			K->SetCastShadow(false);
+			K->RegisterComponent();
+			K->SetWorldScale3D(FVector(Radio * 2.f, Radio * 2.f, 14.f));
+			UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(M, this);
+			D->SetScalarParameterValue(TEXT("Columnas"), Radio * 52.f);
+			K->SetMaterial(0, D);
+			K->SetVisibility(false);
+			Telones.Add(K);
+			Espejos.Add(D);
+		}
+	}
+	if (UMaterialInterface* M = Cargar(TEXT("M_Mojado")))
+	{
+		struct FZona { FVector Centro, Medida; };
+		for (const FZona& Z : {FZona{FVector(746.0, 0.0, -10.0), FVector(24.0, 2600.0, 374.0)}, FZona{FVector(-759.0, -271.0, 0.0), FVector(20.0, 172.0, 193.0)}})
+		{
+			UDecalComponent* K = NewObject<UDecalComponent>(this);
+			K->SetupAttachment(RootComponent);
+			K->DecalSize = Z.Medida;
+			K->SetFadeScreenSize(0.f);
+			K->RegisterComponent();
+			K->SetWorldLocationAndRotation(Z.Centro, FRotator(-90.f, 0.f, 0.f));
+			UMaterialInstanceDynamic* D = UMaterialInstanceDynamic::Create(M, this);
+			K->SetDecalMaterial(D);
+			K->SetVisibility(false);
+			Brillos.Add(K);
+			Espejos.Add(D);
+		}
+	}
+	Refucilo = NewObject<UDirectionalLightComponent>(this);
+	Refucilo->SetupAttachment(RootComponent);
+	Refucilo->SetMobility(EComponentMobility::Movable);
+	Refucilo->ForwardShadingPriority = -1;
+	Refucilo->SetLightColor(FLinearColor(0.72f, 0.82f, 1.f));
+	Refucilo->RegisterComponent();
+	Refucilo->SetVisibility(false);
+	if (Vestir(Salpica, TEXT("M_Salpica")))
+	{
+		Salpicos.SetNum(420);
 		TArray<FTransform> Vacias;
 		Vacias.Init(Nada, Salpicos.Num());
 		Salpica->AddInstances(Vacias, false, true);
@@ -172,6 +223,7 @@ void ACuadraCasa::Tick(float Dt)
 	TickHuellas(Dt);
 	TickGotas(FMath::Min(Dt, 0.05f));
 	TickCharcos(FMath::Min(Dt, 0.05f));
+	TickTormenta(FMath::Min(Dt, 0.1f));
 }
 
 void ACuadraCasa::TickHojas(float Dt)
@@ -355,6 +407,7 @@ void ACuadraCasa::TickGotas(float Dt)
 	{
 		const FCapasCasa Nuevas = SinteCasa::NuevasCapas();
 		Ruido = SinteCasa::Agregar(Nuevas, {1.f}, EOndaCasa::Ruido, 2600.f);
+		Chapa = SinteCasa::Agregar(Nuevas, {1.f}, EOndaCasa::Ruido, 900.f, 1.6f);
 		Capas = Nuevas;
 		Sonido = SinteCasa::Continuo(this, Nuevas);
 	}
@@ -364,6 +417,10 @@ void ACuadraCasa::TickGotas(float Dt)
 		Ruido->Ganancia = Lluvia * (bBajoTecho ? 0.05f : 0.11f) * UAjustesCasa::Volumen(ECanalCasa::Efectos) * UAjustesCasa::Mis().Op.LluviaVolumen;
 		Ruido->Corte = bBajoTecho ? 700.f : 3400.f;
 		Ruido->Tau = 0.4f;
+		// El repiqueteo grave de la chapa y los techos, que adentro es lo que más se oye.
+		Chapa->Ganancia = Lluvia * (bBajoTecho ? 0.12f : 0.045f) * UAjustesCasa::Volumen(ECanalCasa::Efectos) * UAjustesCasa::Mis().Op.LluviaVolumen;
+		Chapa->Corte = bBajoTecho ? 420.f : 950.f;
+		Chapa->Tau = 0.6f;
 	}
 
 	const bool bVer = Lluvia > 0.02f && G.Num() > 0;
@@ -395,7 +452,7 @@ void ACuadraCasa::TickGotas(float Dt)
 			D.Techo = TechoEn(D.P.X, D.P.Y);
 		}
 		const bool bMuestra = i < Vivas && D.P.Z > D.Techo;
-		T.Add(bMuestra ? FTransform(Caida, D.P, FVector(0.0016, 0.0016, 0.26 + 0.22 * ((i * 37) % 10) / 10.0)) : Nada);
+		T.Add(bMuestra ? FTransform(Caida, D.P, FVector(0.0013, 0.0013, 0.34 + 0.34 * ((i * 37) % 10) / 10.0)) : Nada);
 	}
 	Gotas->BatchUpdateInstancesTransforms(0, T, true, true, true);
 }
@@ -465,9 +522,74 @@ void ACuadraCasa::TickCharcos(float Dt)
 	T.Reserve(Salpicos.Num());
 	for (FSalpico& E : Salpicos)
 	{
-		E.Vida += Dt / 0.16f;
+		E.Vida += Dt / 0.24f;
 		const double K = E.Vida;
-		T.Add(K < 1.0 ? FTransform(FQuat::Identity, E.P + FVector(0.0, 0.0, K * 1.2), FVector(0.008 + 0.03 * K, 0.008 + 0.03 * K, 0.026 * (1.0 - K) + 0.002)) : Nada);
+		T.Add(K < 1.0 ? FTransform(FQuat::Identity, E.P, FVector(0.012 + 0.085 * K, 0.012 + 0.085 * K, 1.0)) : Nada);
 	}
 	Salpica->BatchUpdateInstancesTransforms(0, T, true, true, true);
+}
+
+/* ---- tormenta ---- */
+
+void ACuadraCasa::Rayo_Implementation(float Lejos)
+{
+	Destello = 1.f;
+	LejosRayo = Lejos;
+	Trueno = 0.25f + Lejos * 3.2f;
+	if (Refucilo) Refucilo->SetWorldRotation(FRotator(FMath::FRandRange(-62.f, -32.f), FMath::FRandRange(0.f, 360.f), 0.f));
+}
+
+void ACuadraCasa::TickTormenta(float Dt)
+{
+	if (HasAuthority() && Lluvia > 0.75f && (RelojRayo -= Dt) <= 0.f)
+	{
+		RelojRayo = FMath::FRandRange(9.f, 34.f);
+		Rayo(FMath::FRand());
+	}
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (!PC || !PC->PlayerCameraManager) return;
+	const FVector Ojo = PC->PlayerCameraManager->GetCameraLocation();
+
+	// Las cortinas sólo a cielo abierto: adentro de una pieza se verían flotando.
+	const bool bAbierto = TechoEn(Ojo.X, Ojo.Y) < Ojo.Z;
+	Cubierto = FMath::FInterpConstantTo(Cubierto, bAbierto ? 1.f : 0.f, Dt, 3.5f);
+	const float Densa = Lluvia * Cubierto * UAjustesCasa::Mis().Op.LluviaGotas;
+	for (UStaticMeshComponent* K : Telones)
+	{
+		if (K->IsVisible() != (Densa > 0.01f)) K->SetVisibility(Densa > 0.01f);
+		K->SetWorldLocationAndRotation(Ojo, FRotator(0.f, 0.f, FMath::Clamp(Viento * 0.014f, -6.f, 6.f)));
+	}
+	for (UDecalComponent* K : Brillos)
+	{
+		if (K->IsVisible() != (Mojado > 0.01f)) K->SetVisibility(Mojado > 0.01f);
+	}
+	for (UMaterialInstanceDynamic* D : Espejos)
+	{
+		D->SetScalarParameterValue(TEXT("Lluvia"), Densa);
+		// El piso se moja mucho antes de que se junten charcos.
+		D->SetScalarParameterValue(TEXT("Mojado"), FMath::Min(1.f, Mojado * 4.f));
+	}
+
+	// El cielo se cierra y la niebla sube.
+	for (TActorIterator<ACieloCasa> It(GetWorld()); It; ++It)
+	{
+		It->Nublado = Lluvia;
+		It->Niebla->SetFogDensity(0.006f + 0.022f * Lluvia);
+	}
+
+	if (Destello > 0.f && Refucilo)
+	{
+		Destello = FMath::Max(0.f, Destello - Dt / 0.55f);
+		// Dos o tres parpadeos seguidos, como los de verdad.
+		const float F = FMath::Square(Destello) * (FMath::Sin(Destello * 31.f) > -0.25f ? 1.f : 0.12f);
+		Refucilo->SetVisibility(Destello > 0.f);
+		Refucilo->SetIntensity(F * FMath::Lerp(420.f, 110.f, LejosRayo));
+	}
+	if (Trueno > 0.f && (Trueno -= Dt) <= 0.f)
+	{
+		const float V = FMath::Lerp(1.f, 0.4f, LejosRayo) * UAjustesCasa::Mis().Op.LluviaVolumen;
+		TArray<FNotaCasa> N = {FNotaCasa::Soplo(4.2f, 130.f, 42.f, V, 0.8f, 0.05f), FNotaCasa::Soplo(2.4f, 260.f, 70.f, V * 0.55f, 0.9f, 0.35f), FNotaCasa::Soplo(1.6f, 90.f, 50.f, V * 0.7f, 0.9f, 1.7f)};
+		if (LejosRayo < 0.35f) N.Add(FNotaCasa::Soplo(0.35f, 2400.f, 260.f, V * 0.8f, 0.7f));
+		SinteCasa::Tocar(this, N, UAjustesCasa::Volumen(ECanalCasa::Efectos));
+	}
 }
