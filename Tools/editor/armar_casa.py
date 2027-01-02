@@ -276,16 +276,16 @@ CUARTO = {"pieza": "PIEZA", "living": "LIVING", "hall": "PASILLO", "bano": "BANO
 def luces():
     # (ambiente, x, y, z, lúmenes, kelvin, alcance, se toca, prendida, nombre, circuito)
     for q in (
-        ("pieza", -340, -277, 196, 750, 3000, 800, 0, 1, "Lámpara", "LUCES"), ("pieza", -512, -237, 104, 260, 2700, 360, 1, 1, "lámpara de escritorio", "TOMAS"),
-        ("living", -445, 51, 246, 900, 2900, 750, 0, 1, "Luz", "LUCES"), ("living", -542, 213, 88, 300, 2500, 450, 1, 1, "velador", "TOMAS"),
+        ("pieza", -340, -277, 196, 750, 3000, 800, 0, 1, "Lámpara", "LUCES"), ("pieza", -512, -237, 104, 260, 3000, 360, 1, 1, "lámpara de escritorio", "TOMAS"),
+        ("living", -445, 51, 246, 900, 2900, 750, 0, 1, "Luz", "LUCES"), ("living", -542, 213, 88, 300, 2900, 450, 1, 1, "velador", "TOMAS"),
         ("hall", -90, -40, 250, 420, 2800, 420, 0, 1, "Luz del pasillo", "LUCES"), ("bano", 102, -146, 226, 700, 4000, 420, 0, 1, "Luz del baño", "BANO"),
-        ("dorm", 70, -350, 188, 650, 2600, 750, 0, 1, "Lámpara del dormitorio", "LUCES"), ("dorm", 150, -475, 100, 230, 2400, 300, 1, 1, "velador", "TOMAS"),
-        ("dorm", -70, -475, 100, 230, 2400, 300, 1, 0, "velador", "TOMAS"), ("cocina", -800, 129, 168, 450, 2700, 500, 0, 1, "Lámpara de la isla", "COCINA"),
-        ("cocina", -730, 129, 168, 450, 2700, 500, 0, 1, "Lámpara de la isla", "COCINA"), ("cocina", -725, 260, 246, 900, 3800, 700, 0, 1, "Luz de la cocina", "COCINA"),
+        ("dorm", 70, -350, 188, 650, 3000, 750, 0, 1, "Lámpara del dormitorio", "LUCES"), ("dorm", 150, -475, 100, 230, 2800, 300, 1, 1, "velador", "TOMAS"),
+        ("dorm", -70, -475, 100, 230, 2800, 300, 1, 0, "velador", "TOMAS"), ("cocina", -800, 129, 168, 450, 3000, 500, 0, 1, "Lámpara de la isla", "COCINA"),
+        ("cocina", -730, 129, 168, 450, 3000, 500, 0, 1, "Lámpara de la isla", "COCINA"), ("cocina", -725, 260, 246, 900, 3800, 700, 0, 1, "Luz de la cocina", "COCINA"),
         ("garage", -60, 524, 240, 500, 3000, 700, 0, 1, "Aplique", "LUCES"), ("garage", 330, 230, 252, 300, 3000, 450, 0, 1, "Luz del alero", "LUCES"),
-        ("garage", 330, 430, 252, 300, 3000, 450, 0, 1, "Luz del alero", "LUCES"), ("fondo", -1430, 220, 190, 600, 2500, 700, 0, 1, "Lámpara", "LUCES"),
-        ("fondo", -1400, -160, 190, 600, 2500, 700, 0, 1, "Lámpara", "LUCES"), ("fondo", -1730, 385, 112, 250, 2400, 400, 1, 1, "velador", "TOMAS"),
-        ("fondo", -1590, -285, 180, 350, 2500, 500, 1, 1, "lámpara de pie", "TOMAS"),
+        ("garage", 330, 430, 252, 300, 3000, 450, 0, 1, "Luz del alero", "LUCES"), ("fondo", -1430, 220, 190, 600, 2900, 700, 0, 1, "Lámpara", "LUCES"),
+        ("fondo", -1400, -160, 190, 600, 2900, 700, 0, 1, "Lámpara", "LUCES"), ("fondo", -1730, 385, 112, 250, 2800, 400, 1, 1, "velador", "TOMAS"),
+        ("fondo", -1590, -285, 180, 350, 2900, 500, 1, 1, "lámpara de pie", "TOMAS"),
     ):
         amb, x, y, z, lm, k, alc, toca, pren, nom, cir = q
         a = ACT.spawn_actor_from_class(unreal.LuzCasa, V(x, y, z))
