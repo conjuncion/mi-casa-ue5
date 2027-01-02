@@ -48,7 +48,7 @@ LUGARES = {
     "fondo": [
         ("dining_table", -1400, 50, 0, 90, 1), ("painted_wooden_chair_01", -1310, -5, 0, 90, 1), ("painted_wooden_chair_01", -1310, 100, 0, 90, 1),
         ("painted_wooden_chair_01", -1490, -5, 0, -90, 1), ("painted_wooden_chair_01", -1490, 100, 0, -90, 1), ("painted_wooden_chair_01", -1400, 195, 0, 180, 1),
-        ("tea_set_01", -1400, 40, 88, 30, .8), ("croissant", -1390, 95, 89, 0, 1), ("brass_pot_01", -1410, -20, 88, 0, .9), ("Sofa_01", -1740, 90, 0, 90, 1.2),
+        ("tea_set_01", -1400, 40, 88, 30, .8), ("croissant", -1390, 95, 89, 0, 1), ("brass_pot_01", -1410, -20, 88, 0, .9), ("Sofa_01", -1740, 90, 0, -90, 1.2),
         ("television_02", -1600, 395, 50, 180, 1), ("painted_wooden_cabinet", -1600, 388, 0, 180, (1, .8, .42)), ("vintage_cabinet_01", -1300, 388, 0, 180, 1),
         ("painted_wooden_chair_01", -1133, 105, 0, 90, 1), ("mantel_clock_01", -1250, 385, 224, 180, 1), ("standing_picture_frame_01", -1320, 385, 92, 190, 1),
         ("hanging_picture_frame_01", -1500, 418.5, 150, 180, 1)],

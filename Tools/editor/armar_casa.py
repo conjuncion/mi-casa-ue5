@@ -51,6 +51,7 @@ def muro(nombre, eje, en, desde, hasta, caras, alto=H, grosor=12, huecos=(), zoc
     """Muro recto. eje 'x': corre a lo largo de X en y=en. caras: material de la cara baja y de la alta.
     huecos: (desde, hasta, z0, z1) para puertas y ventanas."""
     def tramo(n, a, b, za, zb):
+        za = -15 if za == 0 else za  # se hunde en el piso: por la junta entraba luz
         for k, (g0, g1) in enumerate(((en - grosor / 2, en), (en, en + grosor / 2))):
             args = (a, b, g0, g1) if eje == "x" else (g0, g1, a, b)
             caja(f"{n}_{'AB'[k]}", "Casa/Muros", *args, za, zb, caras[k])
