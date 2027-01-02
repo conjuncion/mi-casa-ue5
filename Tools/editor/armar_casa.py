@@ -95,7 +95,7 @@ def arquitectura():
     muro("DormiFrente", "x", -508, -223, 244, (E, "MuroDormi"))
     muro("DormiCalle", "y", 238, -514, -166, ("MuroDormi", E), alto=300, huecos=[(-420, -250, 90, 218)])
     muro("DormiPasillo", "x", -135, -179, 12, ("MuroDormi", L), huecos=[(-131.5, -48.5, 0, 208)])
-    muro("DormiBano", "x", -172, 12, 232, ("MuroDormi", "AzulejoBano"))
+    muro("DormiBano", "x", -172, 12, 292, ("MuroDormi", "AzulejoBano"))
     muro("DormiNichoA", "x", -172, -223, -185, ("MuroDormi", L), zocalo=False)
     muro("DormiNichoB", "y", -185, -166, -141, (L, "MuroDormi"), zocalo=False)
     # Pasillo y baño
