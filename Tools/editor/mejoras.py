@@ -109,36 +109,77 @@ def vidrios():
     return n
 
 
+def farol(nom, desde, hacia, yaw, cuarto, e=.7):
+    """Farol de exterior apoyado en la pared que haya entre dos puntos. Sin pared no pone nada."""
+    malla = unreal.load_asset(M.ruta("security_light"))
+    if not malla or cuadra.hay(f"Aplique_{nom}"):
+        return 0
+    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    h = unreal.SystemLibrary.line_trace_single(w, desde, hacia, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
+    if not h:
+        return 0
+    g = C.R(yaw=yaw, pitch=0, roll=0)
+    # En el modelo la base que va a la pared está en y = -3,1 y la lámpara sale hacia +y.
+    p = h.to_tuple()[4] + unreal.MathLibrary.greater_greater_vector_rotator(C.V(0, 3.1 * e, 0), g)
+    a = ACT.spawn_actor_from_class(unreal.StaticMeshActor, p, g)
+    a.static_mesh_component.set_static_mesh(malla)
+    a.static_mesh_component.set_cast_shadow(False)
+    a.set_actor_scale3d(C.V(e, e, e))
+    a.set_actor_label(f"Aplique_{nom}")
+    a.set_folder_path("Casa/Luces")
+    luz(f"LuzAplique_{nom}", a.get_actor_transform().transform_location(C.V(0, 22, -20)), cuarto, unreal.Circuito.LUCES, 1300.0, 3900.0, 520.0, "Farol")
+    return 1
+
+
+def luz(nom, p, cuarto, circuito, lumenes, kelvin, alcance, nombre):
+    b = ACT.spawn_actor_from_class(unreal.LuzCasa, p)
+    b.set_editor_properties({"nombre": nombre, "cuarto": cuarto, "circuito": circuito, "lumenes": lumenes, "kelvin": kelvin, "alcance": alcance, "tocable": False, "prendida": True})
+    b.set_actor_label(nom)
+    b.set_folder_path("Casa/Luces")
+
+
 def pasaje():
-    """Apliques de exterior contra la medianera. Saca las lámparas colgadas que puso la versión anterior."""
+    """Faroles contra la medianera y en el patio. Saca las lámparas colgadas que puso la versión anterior."""
     for a in list(ACT.get_all_level_actors()):
         if etiqueta(a).startswith(("Luz_pasaje_", "Lampara_pasaje_")):
             ACT.destroy_actor(a)
-    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
-    malla, n, e = unreal.load_asset(M.ruta("security_light")), 0, .7
-    if not malla:
-        return "falta el modelo"
-    for i, x in enumerate((-430, -640, -850)):
-        if cuadra.hay(f"Aplique_pasaje_{i}"):
+    n = sum(farol(f"pasaje_{i}", C.V(x, 488, 232), C.V(x, 620, 232), 180, unreal.Cuarto.GARAGE) for i, x in enumerate((-430, -640, -850)))
+    return n + farol("patio", C.V(-765, -300, 215), C.V(-765, -480, 215), 0, unreal.Cuarto.PATIO)
+
+
+def calle():
+    """Los postes que ya están no daban luz. Suma tres en la vereda de enfrente."""
+    k = "street_lamp_01"
+    if EAL.does_asset_exist(M.ruta(k)):
+        for i, y in enumerate((-1750, 250, 1650)):
+            if not cuadra.hay(f"Poste_{i}"):
+                M.poner(k, 1032, y, -2, -90, 1.3, carpeta="Cuadra", nombre=f"Poste_{i}", tags=("calle",))
+    n = 0
+    for a in list(ACT.get_all_level_actors()):
+        if not isinstance(a, unreal.StaticMeshActor) or not etiqueta(a).startswith(("PH_street_lamp", "Poste_")):
             continue
-        h = unreal.SystemLibrary.line_trace_single(w, C.V(x, 488, 232), C.V(x, 620, 232), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [], unreal.DrawDebugTrace.NONE, True)
-        if not h:
-            continue  # sin pared no se pone nada
-        # En el modelo la base que va a la pared está en y = -3,1 y la lámpara sale hacia +y.
-        y = h.to_tuple()[4].y - 3.1 * e
-        a = ACT.spawn_actor_from_class(unreal.StaticMeshActor, C.V(x, y, 232), C.R(yaw=180, pitch=0, roll=0))
-        a.static_mesh_component.set_static_mesh(malla)
+        o, e = a.get_actor_bounds(False)
+        nom = f"LuzCalle_{round(o.x)}_{round(o.y)}"
+        if cuadra.hay(nom):
+            continue
         a.static_mesh_component.set_cast_shadow(False)
-        a.set_actor_scale3d(C.V(e, e, e))
-        a.set_actor_label(f"Aplique_pasaje_{i}")
-        a.set_folder_path("Casa/Luces")
-        a.tags = [unreal.Name("garage")]
-        b = ACT.spawn_actor_from_class(unreal.LuzCasa, a.get_actor_transform().transform_location(C.V(0, 22, -20)))
-        b.set_editor_properties({"nombre": "Aplique del pasillo", "cuarto": unreal.Cuarto.GARAGE, "circuito": unreal.Circuito.LUCES, "lumenes": 1300.0, "kelvin": 3900.0, "alcance": 520.0,
-                                 "tocable": False, "prendida": True})
-        b.set_actor_label(f"LuzAplique_pasaje_{i}")
-        b.set_folder_path("Casa/Luces")
+        luz(nom, C.V(o.x, o.y, o.z + e.z - 55), unreal.Cuarto.CALLE, unreal.Circuito.NINGUNO, 9000.0, 2700.0, 1700.0, "Farol de la calle")
         n += 1
+    return n
+
+
+def quietos():
+    """Las cosas arrancan apoyadas donde están: antes se caían de los estantes al empezar."""
+    n = 0
+    for a in ACT.get_all_level_actors():
+        if isinstance(a, unreal.ObjetoCasa) and not a.get_editor_property("quieto"):
+            a.set_editor_property("quieto", True)
+            n += 1
+    for k in ("worn_metal_rack", "steel_frame_shelves_01", "wooden_bookshelf_worn", "wooden_table_02"):
+        if EAL.does_asset_exist(M.ruta(k)):
+            m = unreal.load_asset(M.ruta(k))
+            m.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+            EAL.save_loaded_asset(m)
     return n
 
 
@@ -214,7 +255,7 @@ def agua():
 
 def todo():
     r = {}
-    for f in (materiales, agua, fuego, vidrios, pasaje, puerta_patio, cocina):
+    for f in (materiales, agua, fuego, vidrios, pasaje, calle, quietos, puerta_patio, cocina):
         try:
             r[f.__name__] = f()
         except Exception as e:  # noqa: BLE001 - que una falle no frena a las demás

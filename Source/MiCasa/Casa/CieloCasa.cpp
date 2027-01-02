@@ -33,6 +33,8 @@ ACieloCasa::ACieloCasa()
 	Sol->SetMobility(EComponentMobility::Movable);
 	Sol->bAtmosphereSunLight = true;
 	Sol->AtmosphereSunLightIndex = 0;
+	// Sin esto Unreal avisa en pantalla que el sol y la luna compiten.
+	Sol->ForwardShadingPriority = 1;
 	Sol->LightSourceAngle = 0.55f;
 
 	Luna = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Luna"));

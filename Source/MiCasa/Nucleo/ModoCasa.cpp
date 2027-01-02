@@ -144,7 +144,8 @@ void APantallaCasa::DrawHUD()
 	const APersonajeCasa* P = Cast<APersonajeCasa>(GetOwningPawn());
 	const AEstadoCasa* S = AEstadoCasa::De(this);
 	if (!P || !S || !Canvas) return;
-	const float K = Canvas->ClipY / 1080.f, CX = Canvas->ClipX * 0.5f, CY = Canvas->ClipY * 0.5f;
+	// En una ventana chica el texto no baja de un tamaño que se lea.
+	const float K = FMath::Max(Canvas->ClipY / 1080.f, 0.72f), CX = Canvas->ClipX * 0.5f, CY = Canvas->ClipY * 0.5f;
 	const FLinearColor Claro(0.93f, 0.9f, 0.83f, 0.92f);
 
 	// Escondido se espía por una rendija: parada en los muebles, acostada abajo de la cama o del auto.
