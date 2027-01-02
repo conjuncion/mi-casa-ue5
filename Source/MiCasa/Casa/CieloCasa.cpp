@@ -94,24 +94,25 @@ void ACieloCasa::AplicarHora(float H)
 	const float Rumbo = 90.f - 180.f * FMath::Clamp(Dia, -0.12f, 1.12f);
 	// El sol está en (rumbo, alto); la luz viaja al revés.
 	Sol->SetWorldRotation(FRotator(-Alto, Rumbo + 180.f, 0.f));
-	Sol->SetIntensity(70000.f * FMath::SmoothStep(-1.f, 22.f, Alto) + 900.f * FMath::SmoothStep(-2.f, 1.f, Alto));
+	Sol->SetIntensity(// Sol rebajado a propósito: la cámara no tiene el rango del ojo.
+		9000.f * FMath::SmoothStep(-1.f, 22.f, Alto) + 500.f * FMath::SmoothStep(-2.f, 1.f, Alto));
 	Sol->SetVisibility(Alto > -3.f);
 
 	// Luna subida a propósito: la noche se intuye, nunca es negro entero.
 	const float Noche = 1.f - FMath::SmoothStep(-7.f, 1.f, Alto);
 	Luna->SetWorldRotation(FRotator(-38.f, 205.f, 0.f));
-	Luna->SetIntensity(0.55f * Noche);
+	Luna->SetIntensity(9.f * Noche);
 	Luna->SetVisibility(Noche > 0.02f);
 	Sol->SetCastShadows(Noche < 0.98f);
 
-	// Pasos de exposición: EV100 aproximado de cada momento, compensado para que la ventana no queme.
-	static const FVector2f EV[] = {{0.f, 0.8f}, {5.4f, 0.8f}, {7.2f, 6.2f}, {9.f, 8.3f}, {16.5f, 8.3f}, {18.5f, 5.2f}, {19.6f, 3.4f}, {20.6f, 1.6f}, {22.f, 0.8f}, {24.f, 0.8f}};
+	// Adentro las lámparas son las mismas de día y de noche: la exposición casi no se mueve, así nada se quema.
+	static const FVector2f EV[] = {{0.f, 4.9f}, {5.4f, 4.9f}, {7.2f, 6.4f}, {9.f, 7.2f}, {16.5f, 7.2f}, {18.5f, 6.5f}, {19.6f, 5.8f}, {20.6f, 5.2f}, {22.f, 4.9f}, {24.f, 4.9f}};
 	const float Meta = -Curva(H, EV) + PasosAdentro;
 	ExposicionActual = ExposicionActual < -50.f ? Meta : FMath::FInterpTo(ExposicionActual, Meta, GetWorld() ? GetWorld()->GetDeltaSeconds() : 0.f, 1.2f);
 	Imagen->Settings.AutoExposureBias = ExposicionActual;
 
 	// Naranja afuera y verdoso adentro a la tarde; azul apagado de noche.
-	static const FVector2f Calor[] = {{0.f, 6900.f}, {6.f, 6900.f}, {9.f, 6400.f}, {17.f, 6300.f}, {19.f, 5900.f}, {21.f, 6900.f}, {24.f, 6900.f}};
+	static const FVector2f Calor[] = {{0.f, 5600.f}, {6.f, 5600.f}, {9.f, 6300.f}, {17.f, 6200.f}, {19.f, 5600.f}, {24.f, 5600.f}};
 	Imagen->Settings.bOverride_WhiteTemp = true;
 	Imagen->Settings.WhiteTemp = Curva(H, Calor);
 	Imagen->Settings.bOverride_ColorGainShadows = true;
@@ -127,6 +128,6 @@ void ACieloCasa::Tick(float Dt)
 	const ECuarto C = PC && PC->PlayerCameraManager ? Casa::Cuarto(PC->PlayerCameraManager->GetCameraLocation()) : ECuarto::Calle;
 	// Afuera de día hay mucha más luz: se corrige despacio, como el ojo.
 	const bool bAfuera = C == ECuarto::Calle || C == ECuarto::Patio;
-	PasosAdentro = bAfuera && !S->EsNoche() ? -3.2f : 0.f;
+	PasosAdentro = bAfuera && !S->EsNoche() ? -2.6f : 0.f;
 	AplicarHora(S->Hora());
 }

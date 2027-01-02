@@ -58,7 +58,7 @@ def muro(nombre, eje, en, desde, hasta, caras, alto=H, grosor=12, huecos=(), zoc
         # Alma maciza: las dos caras sueltas son finas y Lumen dejaba pasar la luz de afuera.
         g = grosor / 2 - 0.5
         args = (a, b, en - g, en + g) if eje == "x" else (en - g, en + g, a, b)
-        caja(f"{n}_N", "Casa/Muros", *args, za, zb, "Medianera")
+        caja(f"{n}_N", "Casa/Muros", *args, za, zb, caras[0])
 
     def zoc(a, b):
         for k, s in enumerate((-1, 1)):
@@ -284,16 +284,16 @@ CUARTO = {"pieza": "PIEZA", "living": "LIVING", "hall": "PASILLO", "bano": "BANO
 def luces():
     # (ambiente, x, y, z, lúmenes, kelvin, alcance, se toca, prendida, nombre, circuito)
     for q in (
-        ("pieza", -340, -277, 196, 750, 3000, 800, 0, 1, "Lámpara", "LUCES"), ("pieza", -512, -237, 104, 260, 3000, 360, 1, 1, "lámpara de escritorio", "TOMAS"),
-        ("living", -445, 51, 246, 900, 2900, 750, 0, 1, "Luz", "LUCES"), ("living", -542, 213, 88, 300, 2900, 450, 1, 1, "velador", "TOMAS"),
-        ("hall", -90, -40, 250, 420, 2800, 420, 0, 1, "Luz del pasillo", "LUCES"), ("bano", 102, -146, 226, 700, 4000, 420, 0, 1, "Luz del baño", "BANO"),
-        ("dorm", 70, -350, 188, 650, 3000, 750, 0, 1, "Lámpara del dormitorio", "LUCES"), ("dorm", 150, -475, 100, 230, 2800, 300, 1, 1, "velador", "TOMAS"),
-        ("dorm", -70, -475, 100, 230, 2800, 300, 1, 0, "velador", "TOMAS"), ("cocina", -800, 129, 168, 450, 3000, 500, 0, 1, "Lámpara de la isla", "COCINA"),
-        ("cocina", -730, 129, 168, 450, 3000, 500, 0, 1, "Lámpara de la isla", "COCINA"), ("cocina", -725, 260, 246, 900, 3800, 700, 0, 1, "Luz de la cocina", "COCINA"),
-        ("garage", -60, 524, 240, 500, 3000, 700, 0, 1, "Aplique", "LUCES"), ("garage", 330, 230, 252, 300, 3000, 450, 0, 1, "Luz del alero", "LUCES"),
-        ("garage", 330, 430, 252, 300, 3000, 450, 0, 1, "Luz del alero", "LUCES"), ("fondo", -1430, 220, 190, 600, 2900, 700, 0, 1, "Lámpara", "LUCES"),
-        ("fondo", -1400, -160, 190, 600, 2900, 700, 0, 1, "Lámpara", "LUCES"), ("fondo", -1730, 385, 112, 250, 2800, 400, 1, 1, "velador", "TOMAS"),
-        ("fondo", -1590, -285, 180, 350, 2900, 500, 1, 1, "lámpara de pie", "TOMAS"),
+        ("pieza", -340, -277, 196, 750, 4200, 800, 0, 1, "Lámpara", "LUCES"), ("pieza", -512, -237, 104, 260, 4200, 360, 1, 1, "lámpara de escritorio", "TOMAS"),
+        ("living", -445, 51, 246, 900, 4000, 750, 0, 1, "Luz", "LUCES"), ("living", -542, 213, 88, 300, 4000, 450, 1, 1, "velador", "TOMAS"),
+        ("hall", -90, -40, 250, 420, 3900, 420, 0, 1, "Luz del pasillo", "LUCES"), ("bano", 102, -146, 226, 700, 5200, 420, 0, 1, "Luz del baño", "BANO"),
+        ("dorm", 70, -350, 188, 650, 4200, 750, 0, 1, "Lámpara del dormitorio", "LUCES"), ("dorm", 150, -475, 100, 230, 3900, 300, 1, 1, "velador", "TOMAS"),
+        ("dorm", -70, -475, 100, 230, 3900, 300, 1, 0, "velador", "TOMAS"), ("cocina", -800, 129, 168, 450, 4200, 500, 0, 1, "Lámpara de la isla", "COCINA"),
+        ("cocina", -730, 129, 168, 450, 4200, 500, 0, 1, "Lámpara de la isla", "COCINA"), ("cocina", -725, 260, 246, 900, 5000, 700, 0, 1, "Luz de la cocina", "COCINA"),
+        ("garage", -60, 524, 240, 500, 4200, 700, 0, 1, "Aplique", "LUCES"), ("garage", 330, 230, 252, 300, 4200, 450, 0, 1, "Luz del alero", "LUCES"),
+        ("garage", 330, 430, 252, 300, 4200, 450, 0, 1, "Luz del alero", "LUCES"), ("fondo", -1430, 220, 190, 600, 4000, 700, 0, 1, "Lámpara", "LUCES"),
+        ("fondo", -1400, -160, 190, 600, 4000, 700, 0, 1, "Lámpara", "LUCES"), ("fondo", -1730, 385, 112, 250, 3900, 400, 1, 1, "velador", "TOMAS"),
+        ("fondo", -1590, -285, 180, 350, 4000, 500, 1, 1, "lámpara de pie", "TOMAS"),
     ):
         amb, x, y, z, lm, k, alc, toca, pren, nom, cir = q
         a = ACT.spawn_actor_from_class(unreal.LuzCasa, V(x, y, z))
@@ -350,6 +350,8 @@ def armar():
     with unreal.ScopedSlowTask(1, "Armando la casa"):
         for f in (arquitectura, puertas, ventanas, luces, afuera, provisorios, sistema):
             f()
+    # Al quedar un instante sin luces, el editor pasa solo a "sin iluminar".
+    unreal.SystemLibrary.execute_console_command(None, "viewmode lit")
     NIV.save_current_level()
     return len(ACT.get_all_level_actors())
 
