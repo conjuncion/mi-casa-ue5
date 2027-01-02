@@ -159,6 +159,7 @@ def arquitectura():
     chapa("ChapaGarage", -324, 372, 104, 562, 372, 440)
     chapa("ChapaPasaje", -936, -324, 420, 562, 340, 372)
     chapa("ChapaFondo", -1892, -1043, -332, 432, 300, 368, "Cielorraso")
+    caja("TapaFondo", T, -1898, -1040, -340, 440, 376, 388, "Exterior")
     for i, x in enumerate((-250, -90, 70, 230)):
         caja(f"Tirante_garage_{i}", T, x - 5, x + 5, 116, 550, 296, 312, "MaderaVieja")
     for i, x in enumerate((-1250, -1466, -1680)):
@@ -251,11 +252,12 @@ def provisorios():
     hechos = leer_hechos()
     for i, q in enumerate(PLANO["interactivos"]):
         n, c, t = q["nombre"], q["centro_cm"], q["tam_cm"]
-        if q["ambiente"] in hechos or any(s in n for s in ("uerta", "ortón", "idrio", "agarrar", "Hablar", "Golpear", "Auto", "Esconderte", "Subirte", "Persiana")):
+        obstaculo = any(s in n for s in ("Tabla clavada", "Teclado", "Candado rojo"))
+        if not obstaculo and (q["ambiente"] in hechos or any(s in n for s in ("uerta", "ortón", "idrio", "agarrar", "Hablar", "Golpear", "Auto", "Esconderte", "Subirte", "Persiana"))):
             continue
         t = [max(k, 2) for k in t]
         caja(f"Prov_{i:03d}_{limpio(n)}", f"Pendientes/{q['ambiente']}", c[0] - t[0] / 2, c[0] + t[0] / 2, c[1] - t[1] / 2, c[1] + t[1] / 2,
-             c[2] - t[2] / 2, c[2] + t[2] / 2, "Provisorio", "Provisorio")
+             c[2] - t[2] / 2, c[2] + t[2] / 2, "Tabla" if "Tabla" in n else "Provisorio", "Provisorio")
 
 
 def leer_hechos():

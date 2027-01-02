@@ -31,6 +31,7 @@ INSTANCIAS = {
     "PuertaCrema": ("plastered_wall_04", (0.82, 0.79, 0.71), 300, 0.55, 0.1, 1), "PuertaVerde": ("oak_veneer_01", (0.035, 0.10, 0.075), 120, 0.55, 0.6, 1),
     "PuertaOscura": ("dark_wood", (0.45, 0.28, 0.2), 120, 0.8, 0.8, 0), "Aluminio": ("metal_plate_02", (0.55, 0.56, 0.57), 200, 0.8, 0.2, 1),
     "PlasticoBlanco": ("plastered_wall_04", (0.82, 0.80, 0.74), 400, 0.55, 0.0, 1), "Tela": ("rough_linen", (0.9, 0.86, 0.78), 60, 1.0, 1.0, 1),
+    "Tabla": ("wood_floor", (0.75, 0.60, 0.45), 120, 1.1, 1.0, 0),
     "Provisorio": ("plastered_wall_04", (0.35, 0.36, 0.38), 200, 1.0, 0.0, 1),
 }
 

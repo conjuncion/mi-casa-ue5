@@ -13,6 +13,8 @@ V, R = unreal.Vector, unreal.Rotator
 
 
 def ruta(k):
+    if k.startswith("sh:"):
+        return f"/Game/ThirdParty/SweetHome3D/SH_{k[3:]}/StaticMeshes/SM_{k[3:]}"
     return f"{DEST}/{k}/StaticMeshes/SM_{k}"
 
 
@@ -50,7 +52,7 @@ def poner(k, x, y, z=0, yaw=0, escala=1.0, carpeta="Muebles", nombre=None, fisic
     a = ACT.spawn_actor_from_class(unreal.StaticMeshActor, V(x - d.x, y - d.y, z - b.min.z * e[2]), g)
     a.static_mesh_component.set_static_mesh(m)
     a.set_actor_scale3d(V(*e))
-    a.set_actor_label(nombre or f"PH_{k}")
+    a.set_actor_label(nombre or f"PH_{k}".replace("PH_sh:", "SH_"))
     a.set_folder_path(carpeta)
     a.tags = [unreal.Name(t) for t in ("Amueblado",) + tuple(tags)]
     return a
