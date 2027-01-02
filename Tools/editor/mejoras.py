@@ -171,7 +171,13 @@ def calle():
 def quietos():
     """Las cosas arrancan apoyadas donde están: antes se caían de los estantes al empezar."""
     n = 0
-    for a in ACT.get_all_level_actors():
+    todos = ACT.get_all_level_actors()
+    # Lo que está en un cajón tiene que seguir suelto para viajar con él.
+    cajones = [d.get_actor_bounds(False) for d in todos if isinstance(d, unreal.PiezaMovil) and d.get_editor_property("movimiento") == unreal.Movimiento.DESLIZA]
+    for a in todos:
+        p = a.get_actor_location()
+        if any(abs(p.x - o.x) < e.x and abs(p.y - o.y) < e.y and abs(p.z - o.z) < e.z + 6 for o, e in cajones):
+            continue
         if isinstance(a, unreal.ObjetoCasa) and not a.get_editor_property("quieto"):
             a.set_editor_property("quieto", True)
             n += 1
