@@ -26,6 +26,13 @@ struct MICASA_API FOpcionesCasa
 	UPROPERTY() float PercepcionVision = 1.f;
 	UPROPERTY() float PercepcionOido = 1.f;
 	UPROPERTY() float RuidosFalsos = 1.f;
+	/** 0 según la noche, 1 nunca, 2 garúa, 3 lluvia, 4 tormenta. Vale el del que crea la partida. */
+	UPROPERTY() float LluviaModo = 0.f;
+	/** Sólo para ver: cantidad de gotas, tamaño de los charcos y cuánto se mueven. */
+	UPROPERTY() float LluviaGotas = 1.f;
+	UPROPERTY() float LluviaCharcos = 1.f;
+	UPROPERTY() float LluviaOndas = 1.f;
+	UPROPERTY() float LluviaVolumen = 1.f;
 	UPROPERTY() float VolumenGeneral = 1.f;
 	UPROPERTY() float VolumenMusica = 0.8f;
 	UPROPERTY() float VolumenEfectos = 1.f;

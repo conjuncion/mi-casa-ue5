@@ -13,7 +13,7 @@ class UNetDriver;
 class USoundMix;
 class UWorld;
 
-enum class EPaginaCasa : uint8 { Nada, Principal, Pausa, Cuaderno, Entrar, Ajustes, AjPantalla, AjImagen, AjSonido, AjControles, AjTeclas };
+enum class EPaginaCasa : uint8 { Nada, Principal, Pausa, Cuaderno, Entrar, Ajustes, AjPantalla, AjImagen, AjSonido, AjLluvia, AjControles, AjTeclas };
 
 /**
  * Menú principal, pausa, ajustes y cuaderno. Se crea solo con la partida.

@@ -4,6 +4,7 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "GameFramework/Character.h"
+#include "Ernesto/BrazoCasa.h"
 #include "Mecanicas/Dormible.h"
 #include "Nucleo/Interactuable.h"
 #include "Ernesto.generated.h"
@@ -25,6 +26,8 @@ struct FProxyErnesto : public FAnimInstanceProxy
 
 	TObjectPtr<UAnimSequence> A = nullptr, B = nullptr;
 	float TiempoA = 0.f, TiempoB = 0.f, PesoB = 1.f, Yaw = 0.f, Pitch = 0.f;
+	/** Brazos que van a un punto: 0 derecho, 1 izquierdo. Todo en el espacio de la malla. */
+	FBrazoCasa Brazos[2];
 };
 
 UCLASS(Transient, NotBlueprintable)
@@ -38,6 +41,7 @@ public:
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> Antes;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequence> Ahora;
 	float TiempoAntes = 0.f, TiempoAhora = 0.f, Peso = 1.f, Yaw = 0.f, Pitch = 0.f;
+	FBrazoCasa Brazos[2];
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FProxyErnesto(this); }

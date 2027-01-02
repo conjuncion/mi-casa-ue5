@@ -44,6 +44,12 @@ private:
 	void Repartir();
 	FVector LugarDeMano(const AObjetoCasa* O) const;
 	void Tirar(float Dt);
+	/** Lo apoya en lo que está mirando, derecho. false: no hay dónde. */
+	bool Apoyar(AObjetoCasa* O);
+
+	TWeakObjectPtr<AObjetoCasa> Ultimo;
+	FVector Viene = FVector::ZeroVector;
+	float Llega = 1.f;
 
 	UPROPERTY(Replicated) TArray<TObjectPtr<AObjetoCasa>> Cosas;
 	UPROPERTY(Replicated) TObjectPtr<AObjetoCasa> Arrastrado;

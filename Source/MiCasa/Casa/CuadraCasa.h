@@ -7,6 +7,7 @@
 class APersonajeCasa;
 class UAudioComponent;
 class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
 struct FCapaCasa;
 
 /** Hojas de la vereda, huellas y lluvia. El servidor sólo decide si llueve; lo demás es para ver y corre en cada máquina. */
@@ -26,13 +27,17 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Barro;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Agua;
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Gotas;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Charcos;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Salpica;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasHojas = 420;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasGotas = 700;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 CuantasGotas = 1300;
 	/** Noches de cada cien en que llueve. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") int32 Chance = 45;
 	/** Cuánto llueve ahora, 0 a 1. */
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Lluvia = 0.f;
+	/** Agua juntada en el piso, 0 a 1: crece mientras llueve y se seca despacio. */
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float Mojado = 0.f;
 
 private:
 	struct FHoja { FVector P, V = FVector::ZeroVector; float Giro = 0.f, Vuelco = 0.f, Talle = 1.f, Piso = 0.f; bool bQuieta = true, bApoyada = true; };
@@ -42,6 +47,8 @@ private:
 	void TickHojas(float Dt);
 	void TickHuellas(float Dt);
 	void TickGotas(float Dt);
+	void TickCharcos(float Dt);
+	void BuscarCharcos();
 	void Pisar(UInstancedStaticMeshComponent* En, int32& Cual, const FVector& P, float Yaw, int32 Lado);
 	float TechoEn(double X, double Y) const;
 	bool DuchaPrendida();
@@ -49,6 +56,13 @@ private:
 	TArray<FHoja> L;
 	TMap<TWeakObjectPtr<APersonajeCasa>, FPie> Pies;
 	TArray<FGota> G;
+	struct FCharco { FVector P; float Giro = 0.f, Talle = 1.f, Desde = 0.f; };
+	TArray<FCharco> Lugares;
+	struct FSalpico { FVector P; float Vida = 1.f; };
+	TArray<FSalpico> Salpicos;
+	int32 SigueSalpico = 0;
+	float RelojCharcos = 0.f, MojadoVisto = -1.f;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> Espejo;
 	TArray<float> VidaAgua;
 	int32 SigueBarro = 0, SigueAgua = 0;
 	float Rafaga = 3.f, Viento = 0.f;

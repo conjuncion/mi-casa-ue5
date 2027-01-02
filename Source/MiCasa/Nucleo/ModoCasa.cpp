@@ -148,13 +148,13 @@ void APantallaCasa::DrawHUD()
 	const FLinearColor Claro(0.93f, 0.9f, 0.83f, 0.92f);
 
 	// Escondido se espía por una rendija: parada en los muebles, acostada abajo de la cama o del auto.
-	if (P->Postura == EPostura::Escondido)
+	if (P->Postura == EPostura::Escondido && P->AvancePaso() > 0.55f)
 	{
 		const float W = Canvas->ClipX, H = Canvas->ClipY;
 		const bool bAbajo = P->Ojos().Z < 60.0;
 		for (int32 i = 0; i < 12; ++i)
 		{
-			const float A = i == 0 ? 0.97f : 0.35f * (1.f - i / 12.f);
+			const float A = (i == 0 ? 0.97f : 0.35f * (1.f - i / 12.f)) * FMath::Min(1.f, (P->AvancePaso() - 0.55f) / 0.4f);
 			const float G = (bAbajo ? H : W) * 0.012f;
 			if (bAbajo)
 			{

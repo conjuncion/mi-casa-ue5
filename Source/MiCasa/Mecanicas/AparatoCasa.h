@@ -111,9 +111,29 @@ protected:
 	float Resto = 0.f;
 };
 
+/** Artefacto con llama a la vista. La corona o las hileras van donde las tiene el modelo. */
+UCLASS(Abstract)
+class MICASA_API AFuegoCasa : public AAparatoCasa
+{
+	GENERATED_BODY()
+
+public:
+	AFuegoCasa();
+	virtual void BeginPlay() override;
+	virtual void Tick(float Dt) override;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Llamas;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UPointLightComponent> Luz;
+	/** Centro del quemador respecto del actor, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") FVector Quemador = FVector(0.f, 0.f, 2.f);
+	/** X e Y: medio tamaño. Corona si bCorona; si no, dos hileras a lo largo de Y. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") FVector2D Boca = FVector2D(4.6f, 4.6f);
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bCorona = true;
+};
+
 /** Horno a gas. La franja de arriba es la perilla. */
 UCLASS()
-class MICASA_API AHorno : public AAparatoCasa
+class MICASA_API AHorno : public AFuegoCasa
 {
 	GENERATED_BODY()
 
@@ -126,20 +146,14 @@ public:
 };
 
 UCLASS()
-class MICASA_API AHornalla : public AAparatoCasa
+class MICASA_API AHornalla : public AFuegoCasa
 {
 	GENERATED_BODY()
 
 public:
 	AHornalla();
-	virtual void BeginPlay() override;
-	virtual void Tick(float Dt) override;
 	virtual bool Alcanza(const FVector& P) const override;
 	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
-
-	/** La corona de fuego y su luz. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UInstancedStaticMeshComponent> Llamas;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UPointLightComponent> Luz;
 };
 
 /** Cocina, baño, garage. Llena recipientes con G. */
@@ -176,6 +190,23 @@ public:
 
 private:
 	ECircuito Palanca(const APersonajeCasa* Quien) const;
+};
+
+/** Campana de la cocina: luz sobre las hornallas y un motor que tapa otros ruidos. */
+UCLASS()
+class MICASA_API ACampana : public AAparatoCasa
+{
+	GENERATED_BODY()
+
+public:
+	ACampana();
+	virtual void Tick(float Dt) override;
+	virtual void Usar_Implementation(APersonajeCasa* Quien) override;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UPointLightComponent> Luz;
+
+protected:
+	virtual void Funcionar(float Dt) override;
+	float Zumba = 0.f, Suena = 0.f;
 };
 
 /** El timbre de la calle. Suena en toda la casa y Ernesto lo oye. */

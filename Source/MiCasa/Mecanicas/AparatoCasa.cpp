@@ -277,6 +277,57 @@ void AMicroondas::Funcionar(float Dt)
 
 /* ---- horno, hornalla, canilla, ducha ---- */
 
+AFuegoCasa::AFuegoCasa()
+{
+	Llamas = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Llamas"));
+	Llamas->SetupAttachment(RootComponent);
+	Llamas->SetMobility(EComponentMobility::Movable);
+	Llamas->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Llamas->SetCastShadow(false);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cono(TEXT("/Engine/BasicShapes/Cone.Cone"));
+	Llamas->SetStaticMesh(Cono.Object);
+	Llamas->SetVisibility(false);
+	Luz = CreateDefaultSubobject<UPointLightComponent>(TEXT("Luz"));
+	Luz->SetupAttachment(RootComponent);
+	Luz->SetRelativeLocation(FVector(0.f, 0.f, 9.f));
+	Luz->SetIntensityUnits(ELightUnits::Lumens);
+	Luz->SetIntensity(0.f);
+	Luz->SetAttenuationRadius(160.f);
+	Luz->SetCastShadows(false);
+	Luz->SetLightColor(FLinearColor(0.18f, 0.42f, 1.f));
+}
+
+void AFuegoCasa::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MiCasa/Materiales/M_Llama.M_Llama"), nullptr, LOAD_NoWarn | LOAD_Quiet)) Llamas->SetMaterial(0, M);
+	Luz->SetRelativeLocation(Quemador + FVector(0.f, 0.f, 8.f));
+	TArray<FTransform> T;
+	T.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector(0.001)), bCorona ? FMath::Clamp(FMath::RoundToInt(Boca.X * 3.4f), 12, 30) : 28);
+	Llamas->AddInstances(T, false);
+}
+
+void AFuegoCasa::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	if (GetNetMode() == NM_DedicatedServer) return;
+	const float Hora = GetWorld()->GetTimeSeconds();
+	Llamas->SetVisibility(bPrendido);
+	Luz->SetIntensity(bPrendido ? (bCorona ? 55.f : 130.f) + 9.f * FMath::PerlinNoise1D(Hora * 9.f) : 0.f);
+	if (!bPrendido) return;
+	const int32 N = Llamas->GetInstanceCount(), Mitad = N / 2;
+	for (int32 i = 0; i < N; ++i)
+	{
+		const float Alto = (bCorona ? 0.022f : 0.032f) * (1.f + 0.3f * FMath::PerlinNoise1D(Hora * 7.f + i * 3.7f));
+		const float G = 2.f * PI * i / N;
+		const FVector P = bCorona ? FVector(FMath::Cos(G) * Boca.X, FMath::Sin(G) * Boca.Y, 0.f)
+			: FVector(i < Mitad ? -Boca.X : Boca.X, FMath::Lerp(-Boca.Y, Boca.Y, static_cast<float>(i % Mitad) / FMath::Max(1, Mitad - 1)), 0.f);
+		// El cono del motor mide 100 y tiene el origen en el medio: apoya la base en el quemador.
+		const FQuat Abre = bCorona ? FQuat(FVector(-FMath::Sin(G), FMath::Cos(G), 0.f), 0.22f) : FQuat::Identity;
+		Llamas->UpdateInstanceTransform(i, FTransform(Abre, Quemador + P + Abre.RotateVector(FVector(0.f, 0.f, Alto * 50.f)), FVector(0.0105f, 0.0105f, Alto)), false, i == N - 1, true);
+	}
+}
+
 AHorno::AHorno()
 {
 	Nombre = INVTEXT("Horno");
@@ -285,6 +336,9 @@ AHorno::AHorno()
 	Frente = 25.f;
 	GiroHoja = FRotator(-85.f, 0.f, 0.f);
 	Ambiente = UsoTags::Horno;
+	bCorona = false;
+	Boca = FVector2D(9.f, 17.f);
+	Quemador = FVector(0.f, 0.f, -7.f);
 }
 
 FText AHorno::TextoUsar_Implementation(const APersonajeCasa* Quien) const
@@ -304,48 +358,6 @@ AHornalla::AHornalla()
 	Tamano = FVector(20.f, 20.f, 4.f);
 	Ambiente = UsoTags::Hornalla;
 	Propiedades.AddTag(UsoTags::Hornalla);
-
-	Llamas = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Llamas"));
-	Llamas->SetupAttachment(RootComponent);
-	Llamas->SetMobility(EComponentMobility::Movable);
-	Llamas->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Llamas->SetCastShadow(false);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cono(TEXT("/Engine/BasicShapes/Cone.Cone"));
-	Llamas->SetStaticMesh(Cono.Object);
-	Llamas->SetVisibility(false);
-	Luz = CreateDefaultSubobject<UPointLightComponent>(TEXT("Luz"));
-	Luz->SetupAttachment(RootComponent);
-	Luz->SetRelativeLocation(FVector(0.f, 0.f, 9.f));
-	Luz->SetIntensityUnits(ELightUnits::Lumens);
-	Luz->SetIntensity(0.f);
-	Luz->SetAttenuationRadius(160.f);
-	Luz->SetCastShadows(false);
-	Luz->SetLightColor(FLinearColor(0.18f, 0.42f, 1.f));
-}
-
-void AHornalla::BeginPlay()
-{
-	Super::BeginPlay();
-	if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/MiCasa/Materiales/M_Llama.M_Llama"), nullptr, LOAD_NoWarn | LOAD_Quiet)) Llamas->SetMaterial(0, M);
-	TArray<FTransform> T;
-	T.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector(0.001)), 14);
-	Llamas->AddInstances(T, false);
-}
-
-void AHornalla::Tick(float Dt)
-{
-	Super::Tick(Dt);
-	if (GetNetMode() == NM_DedicatedServer) return;
-	Llamas->SetVisibility(bPrendido);
-	Luz->SetIntensity(bPrendido ? 55.f + 9.f * FMath::PerlinNoise1D(GetWorld()->GetTimeSeconds() * 9.f) : 0.f);
-	if (!bPrendido) return;
-	const int32 N = Llamas->GetInstanceCount();
-	for (int32 i = 0; i < N; ++i)
-	{
-		const float G = 2.f * PI * i / N;
-		const float Alto = 0.026f * (1.f + 0.3f * FMath::PerlinNoise1D(GetWorld()->GetTimeSeconds() * 7.f + i * 3.7f));
-		Llamas->UpdateInstanceTransform(i, FTransform(FRotator(0.f, FMath::RadiansToDegrees(G), 0.f), FVector(FMath::Cos(G) * 4.6f, FMath::Sin(G) * 4.6f, 3.f + Alto * 50.f), FVector(0.011f, 0.011f, Alto)), false, i == N - 1, true);
-	}
 }
 
 void AHornalla::Usar_Implementation(APersonajeCasa* Quien)
@@ -438,6 +450,45 @@ void ATablero::Usar_Implementation(APersonajeCasa* Quien)
 		Yo->CerrarDialogo();
 		Usar_Implementation(Yo.Get());
 	});
+}
+
+ACampana::ACampana()
+{
+	Nombre = INVTEXT("Campana");
+	Circuito = ECircuito::Cocina;
+	Tamano = FVector(40.f, 50.f, 14.f);
+	Luz = CreateDefaultSubobject<UPointLightComponent>(TEXT("Luz"));
+	Luz->SetupAttachment(RootComponent);
+	Luz->SetRelativeLocation(FVector(0.f, 0.f, -16.f));
+	Luz->SetIntensityUnits(ELightUnits::Lumens);
+	Luz->SetIntensity(0.f);
+	Luz->SetAttenuationRadius(260.f);
+	Luz->SetLightColor(FLinearColor(1.f, 0.83f, 0.62f));
+}
+
+void ACampana::Usar_Implementation(APersonajeCasa* Quien)
+{
+	Super::Usar_Implementation(Quien);
+	if (!bPrendido && !HayCorriente()) Decir(TEXT("No anda. No hay corriente."), 2.f);
+}
+
+void ACampana::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	if (GetNetMode() == NM_DedicatedServer) return;
+	Luz->SetIntensity(bPrendido ? 480.f : 0.f);
+	if (bPrendido && (Suena -= Dt) <= 0.f)
+	{
+		Suena = 1.9f;
+		SinteCasa::TocarEn(this, GetActorLocation(), {FNotaCasa::Soplo(2.2f, 360.f, 350.f, 0.16f, 0.8f), FNotaCasa::Soplo(2.2f, 1250.f, 1230.f, 0.05f, 1.2f)}, 1.f, 150.f);
+	}
+}
+
+void ACampana::Funcionar(float Dt)
+{
+	if ((Zumba -= Dt) > 0.f) return;
+	Zumba = 2.f;
+	Ruido(0.16f);
 }
 
 /* ---- timbre ---- */

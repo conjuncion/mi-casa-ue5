@@ -1,5 +1,7 @@
 #include "Interfaz/MenuCasa.h"
 
+#include "Casa/CuadraCasa.h"
+#include "EngineUtils.h"
 #include "Brushes/SlateColorBrush.h"
 #include "Engine/Console.h"
 #include "Engine/Engine.h"
@@ -227,6 +229,7 @@ public:
 			Boton(TEXT("Pantalla y calidad"), Pasar(EPaginaCasa::AjPantalla));
 			Boton(TEXT("Imagen y percepción"), Pasar(EPaginaCasa::AjImagen));
 			Boton(TEXT("Sonido y subtítulos"), Pasar(EPaginaCasa::AjSonido));
+			Boton(TEXT("Lluvia"), Pasar(EPaginaCasa::AjLluvia));
 			Boton(TEXT("Ratón y joystick"), Pasar(EPaginaCasa::AjControles));
 			Boton(TEXT("Teclas"), Pasar(EPaginaCasa::AjTeclas));
 			Volver();
@@ -248,6 +251,37 @@ public:
 			Numero(TEXT("Visión alterada"), &FOpcionesCasa::PercepcionVision, 0.f, 1.f, 0.1f, 100.f, TEXT(" %"));
 			Numero(TEXT("Oído alterado"), &FOpcionesCasa::PercepcionOido, 0.f, 1.f, 0.1f, 100.f, TEXT(" %"));
 			Numero(TEXT("Ruidos que quizá no fueron"), &FOpcionesCasa::RuidosFalsos, 0.f, 1.f, 0.1f, 100.f, TEXT(" %"));
+			Volver();
+			break;
+
+		case EPaginaCasa::AjLluvia:
+			Titulo = T(TEXT("Lluvia"));
+			Opcion(TEXT("Cuándo llueve"), []
+				{
+					static const TCHAR* N[] = {TEXT("según la noche"), TEXT("nunca"), TEXT("garúa"), TEXT("lluvia"), TEXT("tormenta")};
+					return T(N[FMath::Clamp(FMath::RoundToInt(UAjustesCasa::Mis().Op.LluviaModo), 0, 4)]);
+				},
+				[this](int32 D)
+				{
+					float& V = UAjustesCasa::Mis().Op.LluviaModo;
+					V = static_cast<float>((FMath::RoundToInt(V) + D + 5) % 5);
+					Aplicar(false);
+				});
+			Opcion(TEXT("Ahora"), [M]
+				{
+					const UWorld* W = M.IsValid() ? M->GetWorld() : nullptr;
+					if (!W) return T(TEXT("—"));
+					for (TActorIterator<ACuadraCasa> It(W); It; ++It)
+					{
+						return FText::FromString(FString::Printf(TEXT("llueve %d %%   ·   charcos %d %%"), FMath::RoundToInt(It->Lluvia * 100.f), FMath::RoundToInt(It->Mojado * 100.f)));
+					}
+					return T(TEXT("—"));
+				}, [](int32) {});
+			Numero(TEXT("Cantidad de gotas"), &FOpcionesCasa::LluviaGotas, 0.2f, 1.5f, 0.1f, 100.f, TEXT(" %"));
+			Numero(TEXT("Tamaño de los charcos"), &FOpcionesCasa::LluviaCharcos, 0.f, 1.5f, 0.1f, 100.f, TEXT(" %"));
+			Numero(TEXT("Ondas en el agua"), &FOpcionesCasa::LluviaOndas, 0.f, 1.5f, 0.1f, 100.f, TEXT(" %"));
+			Numero(TEXT("Volumen de la lluvia"), &FOpcionesCasa::LluviaVolumen, 0.f, 1.f, 0.1f, 100.f, TEXT(" %"));
+			Nota(T(TEXT("Cuándo llueve lo decide quien creó la partida. Lo demás es sólo tuyo.")));
 			Volver();
 			break;
 

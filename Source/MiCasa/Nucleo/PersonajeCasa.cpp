@@ -136,6 +136,9 @@ void APersonajeCasa::Vestir()
 	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	GetMesh()->SetAnimInstanceClass(UAnimErnesto::StaticClass());
 	bCabeza = true;
+	// Primero la vista, después lo que llevás y al final el cuerpo: la mano nunca queda un cuadro atrás.
+	Inventario->AddTickPrerequisiteActor(this);
+	GetMesh()->AddTickPrerequisiteComponent(Inventario);
 }
 
 UAnimSequence* APersonajeCasa::AnimacionDeAhora(float& Ritmo) const
@@ -169,6 +172,79 @@ void APersonajeCasa::CabezaVisible(bool b)
 	}
 }
 
+void APersonajeCasa::Alcanzar_Implementation(FVector_NetQuantize Donde)
+{
+	PuntoToque = Donde;
+	Toque = 1.f;
+}
+
+void APersonajeCasa::TickManos(const AObjetoCasa* O, float Dt)
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+	const FQuat Q = (IsLocallyControlled() ? GetControlRotation() : GetBaseAimRotation()).Quaternion();
+	const FVector Ade = Q.GetForwardVector(), Der = Q.GetRightVector(), Arr = Q.GetUpVector();
+	const bool bPuede = Postura == EPostura::DePie || Postura == EPostura::Sentado;
+	Toque = FMath::Max(0.f, Toque - Dt / 0.5f);
+	float Quiere[2] = {0.f, 0.f};
+	FBrazoCasa Va[2] = {Brazos[0], Brazos[1]};
+
+	if (O && bPuede)
+	{
+		// Medio ancho de la cosa hacia cada lado, según cómo está girada.
+		const FBoxSphereBounds L = O->Malla->CalcLocalBounds();
+		const FTransform T = O->Malla->GetComponentTransform();
+		const FVector C = T.TransformPosition(L.Origin), E = L.BoxExtent * T.GetScale3D().GetAbs();
+		auto Medio = [&](const FVector& N) { return FMath::Abs(N | T.GetUnitAxis(EAxis::X)) * E.X + FMath::Abs(N | T.GetUnitAxis(EAxis::Y)) * E.Y + FMath::Abs(N | T.GetUnitAxis(EAxis::Z)) * E.Z; };
+		const double Ancho = Medio(Der), Fondo = Medio(Ade);
+		const bool bDos = O->Radio() > 13.f;
+		for (int32 i = 0; i < (bDos ? 2 : 1); ++i)
+		{
+			const double Lado = i == 0 ? 1.0 : -1.0;
+			// La palma se apoya en el costado: la muñeca queda una mano más atrás y apenas por fuera.
+			Va[i].Meta = C + Der * Lado * (FMath::Min(Ancho, 26.0) + 2.6) - Ade * (bDos ? FMath::Min(Fondo * 0.35, 9.0) + 8.0 : 8.5) - Arr * (bDos ? Medio(Arr) * 0.35 : 1.5);
+			Va[i].Palma = (-Der * Lado + Arr * (bDos ? 0.35 : 0.2)).GetSafeNormal();
+			Va[i].Dedos = (Ade + Arr * 0.15 - Der * Lado * 0.12).GetSafeNormal();
+			Va[i].Cierra = bDos ? 0.28f : FMath::Clamp(static_cast<float>(1.05 - Ancho * 0.085), 0.3f, 0.95f);
+			Quiere[i] = 1.f;
+		}
+	}
+	if (Toque > 0.f && bPuede && Quiere[1] <= 0.f)
+	{
+		// Estira la mano hasta lo que toca: la libre, si la otra está ocupada.
+		const int32 i = Quiere[0] > 0.f ? 1 : 0;
+		const FVector Hacia = (PuntoToque - GetActorLocation() - FVector(0.0, 0.0, 50.0)).GetSafeNormal();
+		Va[i].Meta = PuntoToque - Hacia * 15.0;
+		Va[i].Dedos = Hacia;
+		Va[i].Palma = (FVector::DownVector + Der * (i == 0 ? -0.5 : 0.5)).GetSafeNormal();
+		Va[i].Cierra = 0.22f;
+		Quiere[i] = FMath::Sin(Toque * PI);
+	}
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const float Antes = Brazos[i].Peso;
+		const float K = Antes < 0.05f ? 1.f : FMath::Min(1.f, Dt * 26.f);
+		Brazos[i].Meta = Quiere[i] > 0.f && Antes > 0.95f ? Va[i].Meta : FMath::Lerp(Brazos[i].Meta, Va[i].Meta, K);
+		Brazos[i].Dedos = Va[i].Dedos;
+		Brazos[i].Palma = Va[i].Palma;
+		Brazos[i].Cierra = FMath::FInterpTo(Brazos[i].Cierra, Va[i].Cierra, Dt, 14.f);
+		Brazos[i].Codo = (FVector::DownVector + GetActorRightVector() * (i == 0 ? 0.55 : -0.55) - GetActorForwardVector() * 0.35).GetSafeNormal();
+		Brazos[i].Peso = FMath::FInterpTo(Antes, Quiere[i], Dt, Quiere[i] > Antes ? 15.f : 8.f);
+	}
+}
+
+/** Al esconderse, acostarse o levantarse la vista recorre el camino, agachando un poco la cabeza en el medio. */
+void APersonajeCasa::TickPaso(float Dt)
+{
+	if (PasoK >= 1.f) return;
+	PasoK = FMath::Min(1.f, PasoK + Dt / DuraPaso);
+	const float K = FMath::SmootherStep(0.f, 1.f, PasoK);
+	const FVector Meta = Camara->GetComponentLocation();
+	const double Baja = FMath::Sin(K * PI) * (Postura == EPostura::Escondido ? 16.0 : 7.0);
+	Camara->SetWorldLocation(FMath::Lerp(PasoDe, Meta, static_cast<double>(K)) - FVector(0.0, 0.0, Baja));
+	// En un cliente el giro ya viene del servidor.
+	if (Controller && HasAuthority()) Controller->SetControlRotation(FQuat::Slerp(GiroDe.Quaternion(), GiroA.Quaternion(), K).Rotator());
+}
+
 void APersonajeCasa::TickCuerpo()
 {
 	USkeletalMeshComponent* M = GetMesh();
@@ -179,7 +255,7 @@ void APersonajeCasa::TickCuerpo()
 	CabezaVisible(!bMio || bAfuera);
 	// Escondido no se ve a nadie. Agachado, atado o sentado, el propio cuerpo taparía la vista.
 	bool bVer = Postura != EPostura::Escondido && !(V && V->bCerrado);
-	if (bMio && !bAfuera && (bIsCrouched || (Postura != EPostura::DePie && Postura != EPostura::Acostado))) bVer = false;
+	if (bMio && !bAfuera && (Postura != EPostura::DePie && Postura != EPostura::Acostado)) bVer = false;
 	M->SetVisibility(bVer);
 	// Boca arriba: la cabeza en la almohada y los pies para donde mira. Sólo al cambiar, para no pelear con el suavizado de la red.
 	const bool bAhora = Postura == EPostura::Acostado;
@@ -453,13 +529,17 @@ bool APersonajeCasa::AlAlcance(const AActor* Que) const
 void APersonajeCasa::ServidorUsar_Implementation(AActor* Que)
 {
 	if (Postura == EPostura::Atado || !AlAlcance(Que) || !Que->Implements<UInteractuable>()) return;
-	if (IInteractuable::Execute_PuedeUsar(Que, this)) IInteractuable::Execute_Usar(Que, this);
+	if (!IInteractuable::Execute_PuedeUsar(Que, this)) return;
+	Alcanzar(Que->GetComponentsBoundingBox(true).GetClosestPointTo(Ojos() + HaciaDonde() * 65.0));
+	IInteractuable::Execute_Usar(Que, this);
 }
 
 void APersonajeCasa::ServidorAgarrar_Implementation(AActor* Que)
 {
 	AObjetoCasa* O = Cast<AObjetoCasa>(Que);
-	if (O && Postura != EPostura::Atado && AlAlcance(O)) Inventario->Agarrar(O);
+	if (!O || Postura == EPostura::Atado || !AlAlcance(O)) return;
+	Alcanzar(O->GetActorLocation());
+	Inventario->Agarrar(O);
 }
 void APersonajeCasa::ServidorSoltar_Implementation(float Impulso, FVector_NetQuantizeNormal Dir)
 {
@@ -493,6 +573,7 @@ void APersonajeCasa::Ocupar(AActor* Lugar, EPostura Nueva, const FTransform& Don
 	// Mover de golpe deja a Unreal en "cayendo"; sin choques, eso atravesaba el piso.
 	GetCharacterMovement()->DisableMovement();
 	if (APlayerController* PC = Cast<APlayerController>(GetController())) PC->ClientSetRotation(Donde.Rotator());
+	GiroA = Donde.Rotator();
 }
 
 void APersonajeCasa::Levantarse()
@@ -527,6 +608,14 @@ void APersonajeCasa::Levantarse()
 
 void APersonajeCasa::OnRep_Postura()
 {
+	if (IsLocallyControlled() && HasActorBegunPlay() && Postura != EPostura::Manejando && Postura != EPostura::Atado)
+	{
+		PasoDe = Camara->GetComponentLocation();
+		GiroDe = GetControlRotation();
+		GiroA = FRotator(FRotator::NormalizeAxis(GiroDe.Pitch) * 0.3f, GiroDe.Yaw, 0.f);
+		DuraPaso = Postura == EPostura::Escondido ? 0.85f : Postura == EPostura::Acostado ? 1.1f : 0.65f;
+		PasoK = 0.f;
+	}
 	const bool bLibre = Postura == EPostura::DePie;
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldDynamic, bLibre ? ECR_Block : ECR_Ignore);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_WorldStatic, bLibre ? ECR_Block : ECR_Ignore);
@@ -687,7 +776,12 @@ void APersonajeCasa::Tick(float Dt)
 		L.X = 6.f;
 		L.Z = FMath::FInterpTo(L.Z, Ojo + FMath::Sin(Balanceo) * 1.3f * Peso, Dt, 11.f);
 		L.Y = FMath::FInterpTo(L.Y, FMath::Sin(Balanceo * 0.5f) * 0.9f * Peso, Dt, 11.f);
-		if (Postura != EPostura::Manejando) Camara->SetRelativeLocation(L);
+		if (Postura != EPostura::Manejando)
+		{
+			if (PasoK < 1.f) L = FVector(6.f, 0.f, Ojo);
+			Camara->SetRelativeLocation(L);
+			TickPaso(Dt);
+		}
 	}
 
 	if (HasAuthority() && EnDialogo())

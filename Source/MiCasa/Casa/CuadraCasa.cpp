@@ -8,6 +8,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Interfaz/AjustesCasa.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Mecanicas/AparatoCasa.h"
 #include "Mecanicas/VehiculoCasa.h"
@@ -47,12 +48,16 @@ ACuadraCasa::ACuadraCasa()
 	Barro = Nuevo(TEXT("Barro"), Plano.Object);
 	Agua = Nuevo(TEXT("Agua"), Plano.Object);
 	Gotas = Nuevo(TEXT("Gotas"), Cubo.Object);
+	Charcos = Nuevo(TEXT("Charcos"), Plano.Object);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Bola(TEXT("/Engine/BasicShapes/Sphere"));
+	Salpica = Nuevo(TEXT("Salpica"), Bola.Object);
 }
 
 void ACuadraCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ACuadraCasa, Lluvia);
+	DOREPLIFETIME(ACuadraCasa, Mojado);
 }
 
 float ACuadraCasa::TechoEn(double X, double Y) const
@@ -75,8 +80,23 @@ void ACuadraCasa::BeginPlay()
 		if (M) C->SetMaterial(0, M);
 		return M != nullptr;
 	};
+	if (Vestir(Charcos, TEXT("M_Charco")))
+	{
+		Espejo = UMaterialInstanceDynamic::Create(Charcos->GetMaterial(0), this);
+		Charcos->SetMaterial(0, Espejo);
+		BuscarCharcos();
+	}
+	Charcos->SetVisibility(false);
+	Salpica->SetVisibility(false);
+	if (Vestir(Salpica, TEXT("M_Gota")))
+	{
+		Salpicos.SetNum(150);
+		TArray<FTransform> Vacias;
+		Vacias.Init(Nada, Salpicos.Num());
+		Salpica->AddInstances(Vacias, false, true);
+	}
 	if (!Vestir(Hojas, TEXT("M_Hoja"))) CuantasHojas = 0;
-	if (!Vestir(Gotas, TEXT("M_Gota"))) CuantasGotas = 0;
+	if (!Vestir(Gotas, TEXT("M_Lluvia")) && !Vestir(Gotas, TEXT("M_Gota"))) CuantasGotas = 0;
 	const bool bBarro = Vestir(Barro, TEXT("M_HuellaBarro")), bAgua = Vestir(Agua, TEXT("M_HuellaAgua"));
 	Barro->SetVisibility(bBarro);
 	Agua->SetVisibility(bAgua);
@@ -141,12 +161,17 @@ void ACuadraCasa::Tick(float Dt)
 			}
 		}
 		else MetaLluvia = 0.f;
-		Lluvia = FMath::FInterpConstantTo(Lluvia, MetaLluvia, Dt, 0.06f);
+		// El menú del que creó la partida manda sobre la suerte de la noche.
+		static constexpr float Fijas[] = {0.f, 0.f, 0.3f, 0.65f, 1.f};
+		const int32 Modo = FMath::Clamp(FMath::RoundToInt(UAjustesCasa::Mis().Op.LluviaModo), 0, 4);
+		Lluvia = FMath::FInterpConstantTo(Lluvia, Modo == 0 ? MetaLluvia : Fijas[Modo], Dt, Modo == 0 ? 0.06f : 0.18f);
+		Mojado = FMath::Clamp(Mojado + Dt * (Lluvia > 0.02f ? Lluvia / 75.f : -1.f / 200.f), 0.f, 1.f);
 	}
 	if (GetNetMode() == NM_DedicatedServer || Dt <= 0.f) return;
 	TickHojas(FMath::Min(Dt, 0.05f));
 	TickHuellas(Dt);
 	TickGotas(FMath::Min(Dt, 0.05f));
+	TickCharcos(FMath::Min(Dt, 0.05f));
 }
 
 void ACuadraCasa::TickHojas(float Dt)
@@ -336,7 +361,7 @@ void ACuadraCasa::TickGotas(float Dt)
 	if (Ruido)
 	{
 		const bool bBajoTecho = TechoEn(Ojo.X, Ojo.Y) > Ojo.Z;
-		Ruido->Ganancia = Lluvia * (bBajoTecho ? 0.05f : 0.11f) * UAjustesCasa::Volumen(ECanalCasa::Efectos);
+		Ruido->Ganancia = Lluvia * (bBajoTecho ? 0.05f : 0.11f) * UAjustesCasa::Volumen(ECanalCasa::Efectos) * UAjustesCasa::Mis().Op.LluviaVolumen;
 		Ruido->Corte = bBajoTecho ? 700.f : 3400.f;
 		Ruido->Tau = 0.4f;
 	}
@@ -346,13 +371,23 @@ void ACuadraCasa::TickGotas(float Dt)
 	if (!bVer) return;
 
 	constexpr double Radio = 850.0, Alto = 900.0;
-	const int32 Vivas = FMath::CeilToInt(G.Num() * Lluvia);
+	const int32 Vivas = FMath::Min(G.Num(), FMath::CeilToInt(G.Num() * Lluvia * 0.67f * UAjustesCasa::Mis().Op.LluviaGotas));
+	// Cae inclinada según el viento, y las gotas lejanas son más largas.
+	const double Ladeo = FMath::Clamp(Viento * 0.35, -130.0, 130.0);
+	const FQuat Caida = FRotationMatrix::MakeFromZ(FVector(0.0, -Ladeo, 1250.0)).ToQuat();
 	TArray<FTransform> T;
 	T.Reserve(G.Num());
 	for (int32 i = 0; i < G.Num(); ++i)
 	{
 		FGota& D = G[i];
-		D.P.Z -= 950.0 * Dt;
+		D.P.Z -= 1250.0 * Dt;
+		D.P.Y += Ladeo * Dt;
+		// Al tocar algo deja un salpicón.
+		if (i < Vivas && Salpicos.Num() > 0 && D.P.Z <= D.Techo && D.P.Z > D.Techo - 1250.0 * Dt - 1.0 && FVector::DistSquared2D(D.P, Ojo) < FMath::Square(600.0))
+		{
+			Salpicos[SigueSalpico] = {FVector(D.P.X, D.P.Y, D.Techo + 0.6), 0.f};
+			SigueSalpico = (SigueSalpico + 1) % Salpicos.Num();
+		}
 		const bool bLejos = FMath::Abs(D.P.X - Ojo.X) > Radio || FMath::Abs(D.P.Y - Ojo.Y) > Radio;
 		if (i < Vivas && (bLejos || D.P.Z < FMath::Max<double>(D.Techo, Ojo.Z - 500.0)))
 		{
@@ -360,7 +395,79 @@ void ACuadraCasa::TickGotas(float Dt)
 			D.Techo = TechoEn(D.P.X, D.P.Y);
 		}
 		const bool bMuestra = i < Vivas && D.P.Z > D.Techo;
-		T.Add(bMuestra ? FTransform(FRotator(0.f, 45.f, 2.f), D.P, FVector(0.0016, 0.0016, 0.3)) : Nada);
+		T.Add(bMuestra ? FTransform(Caida, D.P, FVector(0.0016, 0.0016, 0.26 + 0.22 * ((i * 37) % 10) / 10.0)) : Nada);
 	}
 	Gotas->BatchUpdateInstancesTransforms(0, T, true, true, true);
+}
+
+/* ---- charcos ---- */
+
+/** Elige lugares planos y a cielo abierto en la vereda, la calle y el patio. */
+void ACuadraCasa::BuscarCharcos()
+{
+	FRandomStream R(64);
+	auto Probar = [&](double X0, double X1, double Y0, double Y1, float Tope, int32 Cuantos)
+	{
+		for (int32 Vez = 0, Van = 0; Vez < Cuantos * 12 && Van < Cuantos; ++Vez)
+		{
+			FCharco C;
+			C.P = FVector(R.FRandRange(X0, X1), R.FRandRange(Y0, Y1), 0.0);
+			C.Talle = R.FRandRange(0.35f, 1.f) * Tope;
+			const float Z = TechoEn(C.P.X, C.P.Y);
+			if (Z > 6.f || Z < -30.f) continue;
+			bool bPlano = true;
+			const double M = C.Talle * 50.0;
+			for (const FVector2D& D : {FVector2D(M, 0), FVector2D(-M, 0), FVector2D(0, M), FVector2D(0, -M)}) bPlano &= FMath::Abs(TechoEn(C.P.X + D.X, C.P.Y + D.Y) - Z) < 0.8f;
+			if (!bPlano || Lugares.ContainsByPredicate([&](const FCharco& O) { return FVector::DistSquared2D(O.P, C.P) < FMath::Square((O.Talle + C.Talle) * 42.0); })) continue;
+			C.P.Z = Z + 0.35;
+			C.Giro = R.FRandRange(0.f, 360.f);
+			C.Desde = R.FRandRange(0.f, 0.45f);
+			Lugares.Add(C);
+			++Van;
+		}
+	};
+	Probar(385.0, 630.0, -1500.0, 1500.0, 1.5f, 24);
+	Probar(665.0, 990.0, -1800.0, 1800.0, 2.8f, 26);
+	Probar(-945.0, -575.0, -430.0, -110.0, 1.4f, 9);
+	TArray<FTransform> T;
+	T.Init(Nada, Lugares.Num());
+	if (T.Num() > 0) Charcos->AddInstances(T, false, true);
+}
+
+void ACuadraCasa::TickCharcos(float Dt)
+{
+	const FOpcionesCasa& Op = UAjustesCasa::Mis().Op;
+	const float Ve = Mojado * Op.LluviaCharcos;
+	if (Espejo) Espejo->SetScalarParameterValue(TEXT("Lluvia"), Lluvia * Op.LluviaOndas);
+	if (Lugares.Num() > 0 && (RelojCharcos -= Dt) <= 0.f)
+	{
+		RelojCharcos = 0.2f;
+		if (!FMath::IsNearlyEqual(Ve, MojadoVisto, 0.0005f))
+		{
+			MojadoVisto = Ve;
+			Charcos->SetVisibility(Ve > 0.01f);
+			TArray<FTransform> T;
+			for (const FCharco& C : Lugares)
+			{
+				// No crecen todos a la vez: primero los bajos.
+				const float K = FMath::Clamp((Ve - C.Desde * 0.6f) / 0.7f, 0.f, 1.4f);
+				T.Add(K > 0.02f ? FTransform(FRotator(0.f, C.Giro, 0.f), C.P, FVector(C.Talle * FMath::Sqrt(K), C.Talle * FMath::Sqrt(K) * 0.72f, 1.f)) : Nada);
+			}
+			Charcos->BatchUpdateInstancesTransforms(0, T, true, true, true);
+		}
+	}
+
+	if (Salpicos.Num() == 0) return;
+	const bool bVer = Lluvia > 0.02f;
+	if (Salpica->IsVisible() != bVer) Salpica->SetVisibility(bVer);
+	if (!bVer) return;
+	TArray<FTransform> T;
+	T.Reserve(Salpicos.Num());
+	for (FSalpico& E : Salpicos)
+	{
+		E.Vida += Dt / 0.16f;
+		const double K = E.Vida;
+		T.Add(K < 1.0 ? FTransform(FQuat::Identity, E.P + FVector(0.0, 0.0, K * 1.2), FVector(0.008 + 0.03 * K, 0.008 + 0.03 * K, 0.026 * (1.0 - K) + 0.002)) : Nada);
+	}
+	Salpica->BatchUpdateInstancesTransforms(0, T, true, true, true);
 }

@@ -6,6 +6,7 @@
 #include "PiezaMovil.generated.h"
 
 class UBoxComponent;
+class UPointLightComponent;
 class UStaticMeshComponent;
 
 UENUM(BlueprintType)
@@ -64,6 +65,10 @@ private:
 	void Cargar();
 	void Descargar();
 	bool Estorba(float Desde, float Hasta) const;
+	void Sonar(bool bLlego) const;
+
+	/** Luz de la heladera y del freezer: crece con la puerta. */
+	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> LuzAdentro;
 
 	float Avance = 0.f;
 };

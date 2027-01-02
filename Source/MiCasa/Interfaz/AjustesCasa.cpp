@@ -31,6 +31,11 @@ void FOpcionesCasa::Acotar()
 	Rango(PercepcionVision, 0.f, 1.f, F.PercepcionVision);
 	Rango(PercepcionOido, 0.f, 1.f, F.PercepcionOido);
 	Rango(RuidosFalsos, 0.f, 1.f, F.RuidosFalsos);
+	Rango(LluviaModo, 0.f, 4.f, F.LluviaModo);
+	Rango(LluviaGotas, 0.2f, 1.5f, F.LluviaGotas);
+	Rango(LluviaCharcos, 0.f, 1.5f, F.LluviaCharcos);
+	Rango(LluviaOndas, 0.f, 1.5f, F.LluviaOndas);
+	Rango(LluviaVolumen, 0.f, 1.f, F.LluviaVolumen);
 	Rango(VolumenGeneral, 0.f, 1.f, F.VolumenGeneral);
 	Rango(VolumenMusica, 0.f, 1.f, F.VolumenMusica);
 	Rango(VolumenEfectos, 0.f, 1.f, F.VolumenEfectos);

@@ -52,7 +52,6 @@ void UInventarioCasa::Repartir()
 		AObjetoCasa* O = EnLugar(i);
 		if (!O) continue;
 		O->Llevar(i == Mano);
-		if (i == Mano) O->SetActorLocation(LugarDeMano(O), false, nullptr, ETeleportType::TeleportPhysics);
 		if (R) R->ActualizarUnidos(O);
 	}
 }
@@ -108,6 +107,11 @@ void UInventarioCasa::Soltar(float Impulso, FVector Dir)
 	AObjetoCasa* O = Arrastrado ? Arrastrado.Get() : EnMano();
 	if (!IsValid(O)) return;
 	const float Masa = R ? R->MasaTotal(O) : 1.f;
+	if (!Arrastrado && Impulso <= 60.f && Apoyar(O))
+	{
+		if (R) R->ActualizarUnidos(O);
+		return;
+	}
 	const FVector Vel = Dir.GetSafeNormal() * Impulso / FMath::Max(1.f, FMath::Sqrt(Masa / 1.5f));
 	if (Arrastrado)
 	{
@@ -160,13 +164,30 @@ FVector UInventarioCasa::LugarDeMano(const AObjetoCasa* O) const
 	const FVector De = P->Ojos();
 	const float R = O->Radio();
 	const bool bGrande = R > 13.f;
-	const FVector A = De + P->HaciaDonde().Rotation().RotateVector(bGrande ? FVector(45.f + R, 0.f, -30.f) : FVector(42.f, 15.f, -15.f));
+	const FVector A = De + P->HaciaDonde().Rotation().RotateVector(bGrande ? FVector(34.f + R * 0.7f, 0.f, -24.f) : FVector(39.f, 14.f, -17.f));
 	// Barrido desde los ojos: contra una pared se acerca, nunca la cruza.
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(ManoCasa), false, P);
 	Q.AddIgnoredActor(O);
 	FHitResult G;
 	const float Bola = FMath::Clamp(R * 0.6f, 2.f, 14.f);
 	return GetWorld()->SweepSingleByChannel(G, De, A, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(Bola), Q) ? G.Location : A;
+}
+
+bool UInventarioCasa::Apoyar(AObjetoCasa* O)
+{
+	const APersonajeCasa* P = Dueno();
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(ApoyarCasa), false, P);
+	Q.AddIgnoredActor(O);
+	FHitResult G;
+	const FVector De = P->Ojos();
+	if (!GetWorld()->LineTraceSingleByChannel(G, De, De + P->HaciaDonde() * 185.0, ECC_Visibility, Q) || G.ImpactNormal.Z < 0.75) return false;
+	// Derecho y con la base justo en la superficie.
+	O->SetActorRotation(FRotator(0.f, P->HaciaDonde().Rotation().Yaw, 0.f), ETeleportType::TeleportPhysics);
+	const FBoxSphereBounds B = O->Malla->CalcBounds(O->Malla->GetComponentTransform());
+	const FVector En = G.ImpactPoint + FVector(0.0, 0.0, B.BoxExtent.Z + 0.6) + (O->GetActorLocation() - B.Origin);
+	Sacar(O);
+	O->Liberar(En, FVector::ZeroVector);
+	return true;
 }
 
 void UInventarioCasa::Tirar(float Dt)
@@ -197,7 +218,21 @@ void UInventarioCasa::TickComponent(float Dt, ELevelTick Tipo, FActorComponentTi
 		else Arrastrado = nullptr;
 	}
 	AObjetoCasa* O = EnMano();
-	if (!O || O->GetEstado() != EEstadoObjeto::EnMano) return;
+	if (O && O->GetEstado() != EEstadoObjeto::EnMano) O = nullptr;
+	if (!O) { Ultimo.Reset(); const_cast<APersonajeCasa*>(P)->TickManos(nullptr, Dt); return; }
+	if (Ultimo != O)
+	{
+		// Va de donde estaba a la mano; lo que sale del bolsillo, desde la cintura.
+		Ultimo = O;
+		Viene = O->GetActorLocation();
+		if (FVector::DistSquared(Viene, P->Ojos()) > FMath::Square(230.0)) Viene = P->GetActorLocation() + P->GetActorRightVector() * 18.0 - FVector(0.0, 0.0, 15.0);
+		Llega = 0.f;
+	}
+	Llega = FMath::Min(1.f, Llega + Dt / 0.24f);
 	const FRotator Giro(P->HaciaDonde().Rotation().Pitch * 0.5f, P->HaciaDonde().Rotation().Yaw, 0.f);
-	O->SetActorLocationAndRotation(LugarDeMano(O), Giro, false, nullptr, ETeleportType::TeleportPhysics);
+	// El origen de algunos modelos no está en el medio: se centra lo que se ve, no el origen.
+	O->SetActorRotation(Giro, ETeleportType::TeleportPhysics);
+	const FVector Corre = O->GetActorLocation() - O->Malla->CalcBounds(O->Malla->GetComponentTransform()).Origin;
+	O->SetActorLocation(FMath::Lerp(Viene, LugarDeMano(O) + Corre, static_cast<double>(FMath::SmoothStep(0.f, 1.f, Llega))), false, nullptr, ETeleportType::TeleportPhysics);
+	const_cast<APersonajeCasa*>(P)->TickManos(O, Dt);
 }

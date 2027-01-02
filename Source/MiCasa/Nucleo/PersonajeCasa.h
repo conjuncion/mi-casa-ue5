@@ -3,9 +3,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "InputActionValue.h"
+#include "Ernesto/BrazoCasa.h"
 #include "Nucleo/DialogoCasa.h"
 #include "PersonajeCasa.generated.h"
 
+class AObjetoCasa;
 class UAnimSequence;
 class UCameraComponent;
 class UInputAction;
@@ -32,6 +34,12 @@ public:
 	virtual void Tick(float Dt) override;
 	/** Lo que muestra el cuerpo, en cada máquina. */
 	UAnimSequence* AnimacionDeAhora(float& Ritmo) const;
+	/** Derecho e izquierdo, en el mundo. Los lee la animación. */
+	FBrazoCasa Brazos[2];
+	/** Lo llama el inventario después de ubicar lo que llevás. */
+	void TickManos(const AObjetoCasa* O, float Dt);
+	/** 0 a 1: cuánto falta para terminar de meterse o salir. */
+	float AvancePaso() const { return PasoK; }
 	virtual void SetupPlayerInputComponent(UInputComponent* Entrada) override;
 	virtual void PawnClientRestart() override;
 	virtual void Landed(const FHitResult& Golpe) override;
@@ -129,6 +137,14 @@ protected:
 	void CabezaVisible(bool b);
 	bool bCabeza = true;
 	bool bTirado = false;
+	UFUNCTION(NetMulticast, Unreliable) void Alcanzar(FVector_NetQuantize Donde);
+	FVector PuntoToque = FVector::ZeroVector;
+	float Toque = 0.f;
+	/** Entrar o salir de un lugar: la vista viaja, no salta. */
+	void TickPaso(float Dt);
+	FVector PasoDe = FVector::ZeroVector;
+	FRotator GiroDe = FRotator::ZeroRotator, GiroA = FRotator::ZeroRotator;
+	float PasoK = 1.f, DuraPaso = 0.7f;
 	/** Último lugar firme donde estuvo parado. */
 	FVector Firme = FVector::ZeroVector;
 	double CargaDesde = -1.0;

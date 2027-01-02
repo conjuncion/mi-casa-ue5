@@ -1,6 +1,7 @@
 #include "Casa/PiezaMovil.h"
 
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Engine/OverlapResult.h"
@@ -8,6 +9,7 @@
 #include "Nucleo/EstadoCasa.h"
 #include "Nucleo/PersonajeCasa.h"
 #include "Objetos/ObjetoCasa.h"
+#include "Tension/SinteCasa.h"
 
 #define LOCTEXT_NAMESPACE "MiCasa"
 
@@ -43,6 +45,24 @@ void APiezaMovil::BeginPlay()
 {
 	Super::BeginPlay();
 	Avance = bAbierta ? 1.f : 0.f;
+	if (Clave.ToString().StartsWith(TEXT("heladera")) && Movimiento == EMovimiento::Gira && GetNetMode() != NM_DedicatedServer)
+	{
+		// El centro de la hoja cerrada, un poco para adentro y arriba: ahí va la lamparita.
+		Eje->SetRelativeRotation(FRotator::ZeroRotator);
+		const FVector Centro = Malla->Bounds.Origin - GetActorRightVector() * 20.0 + FVector(0.0, 0.0, Malla->Bounds.BoxExtent.Z * 0.55);
+		LuzAdentro = NewObject<UPointLightComponent>(this, TEXT("LuzAdentro"));
+		LuzAdentro->SetupAttachment(Raiz);
+		LuzAdentro->SetMobility(EComponentMobility::Movable);
+		LuzAdentro->SetIntensityUnits(ELightUnits::Lumens);
+		LuzAdentro->SetAttenuationRadius(260.f);
+		LuzAdentro->SetSourceRadius(3.f);
+		LuzAdentro->bUseTemperature = true;
+		LuzAdentro->SetTemperature(6200.f);
+		LuzAdentro->SetIntensity(0.f);
+		LuzAdentro->RegisterComponent();
+		LuzAdentro->SetWorldLocation(Centro);
+		if (AEstadoCasa* S = AEstadoCasa::De(this)) S->AlCircuito.AddWeakLambda(this, [this](ECircuito) { Aplicar(); });
+	}
 	Aplicar();
 	// Espera a que las cosas del cajón terminen de apoyarse y las deja viajando con él.
 	if (HasAuthority() && Hueco->GetUnscaledBoxExtent().X > 0.f && !bAbierta)
@@ -88,11 +108,17 @@ bool APiezaMovil::Abrir(bool bNueva, AActor* Quien, bool bSilencio)
 void APiezaMovil::OnRep_Abierta()
 {
 	SetActorTickEnabled(true);
+	Sonar(false);
 }
 
 void APiezaMovil::Aplicar()
 {
 	const float K = FMath::InterpEaseInOut(0.f, 1.f, Avance, 1.8f);
+	if (LuzAdentro)
+	{
+		const AEstadoCasa* S = AEstadoCasa::De(this);
+		LuzAdentro->SetIntensity(Avance > 0.03f && (!S || S->HayCorriente(ECircuito::Cocina)) ? 420.f * FMath::Min(1.f, Avance * 5.f) : 0.f);
+	}
 	if (Movimiento == EMovimiento::Gira) Eje->SetRelativeRotation(FRotator(0.f, Angulo * K, 0.f));
 	else Eje->SetRelativeLocation(Recorrido * K);
 }
@@ -127,8 +153,26 @@ void APiezaMovil::Tick(float Dt)
 	if (FMath::IsNearlyEqual(Avance, Meta))
 	{
 		SetActorTickEnabled(false);
+		Sonar(true);
 		if (HasAuthority() && bAbierta) Descargar();
 	}
+}
+
+/** Riel, bisagra o cajón, y el golpecito del final. */
+void APiezaMovil::Sonar(bool bLlego) const
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+	const float V = FMath::Clamp(Ruido * 1.6f, 0.06f, 0.4f);
+	const bool bGrande = Malla->Bounds.BoxExtent.Z > 80.f;
+	TArray<FNotaCasa> N;
+	if (bLlego)
+	{
+		N = {FNotaCasa::Soplo(0.07f, bGrande ? 420.f : 900.f, 160.f, V * (bAbierta ? 0.5f : 1.f)), FNotaCasa::Tono(bGrande ? 92.f : 190.f, 0.09f, V * 0.5f)};
+		if (!bAbierta && bGrande) N.Add(FNotaCasa::Soplo(0.03f, 2600.f, 1500.f, V * 0.6f, 2.f, 0.05f));
+	}
+	else if (Movimiento == EMovimiento::Desliza) N = {FNotaCasa::Soplo(Segundos, bGrande ? 520.f : 800.f, bGrande ? 760.f : 1100.f, V * 0.55f, 1.6f)};
+	else if (bGrande) N = {FNotaCasa::Soplo(0.05f, 2400.f, 1200.f, V * 0.6f, 2.f), FNotaCasa::Soplo(Segundos * 0.8f, 310.f, 420.f, V * 0.35f, 6.f, 0.06f)};
+	if (N.Num() > 0) SinteCasa::TocarEn(this, Malla->Bounds.Origin, N, 1.f, 160.f);
 }
 
 void APiezaMovil::Cargar()
