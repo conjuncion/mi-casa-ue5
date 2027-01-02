@@ -34,6 +34,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa", meta = (ClampMin = "0", ClampMax = "24")) float HoraPrueba = 18.5f;
 	/** Corrección de exposición adentro, en pasos, para el que esté mirando. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float PasosAdentro = 0.f;
+	/** 0 despejado, 1 tormenta. Lo pone la lluvia. */
+	float Nublado = 0.f;
 
 private:
 	float ExposicionActual = -100.f;

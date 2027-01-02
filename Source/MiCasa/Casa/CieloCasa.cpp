@@ -97,7 +97,7 @@ void ACieloCasa::AplicarHora(float H)
 	// El sol está en (rumbo, alto); la luz viaja al revés.
 	Sol->SetWorldRotation(FRotator(-Alto, Rumbo + 180.f, 0.f));
 	Sol->SetIntensity(// Sol rebajado a propósito: la cámara no tiene el rango del ojo.
-		9000.f * FMath::SmoothStep(-1.f, 22.f, Alto) + 500.f * FMath::SmoothStep(-2.f, 1.f, Alto));
+		(9000.f * FMath::SmoothStep(-1.f, 22.f, Alto) + 500.f * FMath::SmoothStep(-2.f, 1.f, Alto)) * (1.f - 0.88f * Nublado));
 	Sol->SetVisibility(Alto > -3.f);
 
 	// Luna subida a propósito: la noche se intuye, nunca es negro entero.

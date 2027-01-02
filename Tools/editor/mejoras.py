@@ -27,6 +27,52 @@ def busca(s):
     return next((a for a in ACT.get_all_level_actors() if s in etiqueta(a)), None)
 
 
+CORTINA = ("float a = atan2(d.y, d.x) / 6.28318; float s = 0; for (int k = 0; k < 3; k++) { float c = floor(columnas * (1 + 0.55 * k)); float x = (a + 0.5) * c; float i = floor(x);"
+           "float h = frac(sin(i * 12.9898 + k * 78.233) * 43758.5453); float z = d.z / (150 + 130 * h) + reloj * (6.2 + 2.4 * h) + h * 37; float j = floor(z);"
+           "float g = frac(sin(i * 4.137 + j * 9.731 + k * 3.3) * 9631.33); float u = abs(frac(x) - 0.5); float v = frac(z);"
+           "s += step(1 - 0.62 * saturate(lluvia), g) * smoothstep(0.17, 0.02, u) * smoothstep(0.0, 0.2, v) * smoothstep(0.85, 0.25, v); }"
+           "return saturate(s) * 0.20 * saturate(lluvia * 1.4) * saturate(1 - abs(d.z) / 640);")
+MOJADO = ("float2 p = uv * float2(26, 26); float n = 0; float w = 0.5; for (int k = 0; k < 4; k++) { float2 i = floor(p); float2 f = frac(p); f = f * f * (3 - 2 * f);"
+          "float a = frac(sin(dot(i, float2(127.1, 311.7))) * 43758.5); float b = frac(sin(dot(i + float2(1, 0), float2(127.1, 311.7))) * 43758.5);"
+          "float c = frac(sin(dot(i + float2(0, 1), float2(127.1, 311.7))) * 43758.5); float e = frac(sin(dot(i + 1, float2(127.1, 311.7))) * 43758.5);"
+          "n += w * lerp(lerp(a, b, f.x), lerp(c, e, f.x), f.y); p = p * 2.03 + 17; w *= 0.5; }"
+          "float2 q = abs(uv - 0.5) * 2; float borde = smoothstep(1.0, 0.985, max(q.x, q.y)); return saturate(mojado * 1.9 - n) * 0.62 * borde;")
+
+
+def compuesto(nom, codigo, entradas, color, rug, **prop):
+    """Material con la opacidad calculada en HLSL. entradas: nombre -> nodo del motor o valor inicial de un parámetro."""
+    p = f"{cuadra.MAT}/{nom}"
+    if EAL.does_asset_exist(p):
+        return
+    m = cuadra.AT.create_asset(nom, cuadra.MAT, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_properties(prop)
+    e = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -400, 200)
+    lista = []
+    for n in entradas:
+        i = unreal.CustomInput()
+        i.set_editor_property("input_name", n)
+        lista.append(i)
+    e.set_editor_properties({"output_type": unreal.CustomMaterialOutputType.CMOT_FLOAT1, "code": codigo, "inputs": lista})
+    for k, (n, de) in enumerate(entradas.items()):
+        if isinstance(de, (int, float)):
+            x = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -800, 120 * k)
+            x.set_editor_properties({"parameter_name": n.capitalize(), "default_value": float(de)})
+        else:
+            x = MEL.create_material_expression(m, de, -800, 120 * k)
+            if de is unreal.MaterialExpressionWorldPosition:
+                x.set_editor_property("world_position_shader_offset", unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+        MEL.connect_material_expressions(x, "", e, n)
+    c = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0)
+    c.set_editor_property("constant", unreal.LinearColor(*color))
+    r = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 100)
+    r.set_editor_property("r", rug)
+    MEL.connect_material_property(c, "", P.MP_BASE_COLOR)
+    MEL.connect_material_property(r, "", P.MP_ROUGHNESS)
+    MEL.connect_material_property(e, "", P.MP_OPACITY)
+    MEL.recompile_material(m)
+    EAL.save_asset(p)
+
+
 def charco():
     p = f"{cuadra.MAT}/M_Charco"
     if EAL.does_asset_exist(p):
@@ -66,6 +112,10 @@ def charco():
 
 def materiales():
     charco()
+    tr = unreal.BlendMode.BLEND_TRANSLUCENT
+    compuesto("M_Cortina", CORTINA, {"d": unreal.MaterialExpressionWorldPosition, "reloj": unreal.MaterialExpressionTime, "lluvia": 0, "columnas": 300}, (.62, .68, .74), .3, blend_mode=tr, two_sided=True)
+    compuesto("M_Mojado", MOJADO, {"uv": unreal.MaterialExpressionTextureCoordinate, "mojado": 0}, (.004, .004, .005), .09, blend_mode=tr, material_domain=unreal.MaterialDomain.MD_DEFERRED_DECAL)
+    cuadra.material("M_Salpica", (0.7, 0.76, 0.82), 0.1, "float r = length(uv * 2 - 1); return 0.4 * smoothstep(0.55, 0.8, r) * smoothstep(1.0, 0.86, r);", tr)
     cuadra.material("M_Esquirla", (0.42, 0.52, 0.52), 0.04, "float t = 1 - uv.y; return step(abs(uv.x - 0.32 - 0.25 * uv.y) * 2.1, t) * step(0.06, uv.y);")
     cuadra.material("M_Lluvia", (0.6, 0.65, 0.7), 0.1, "return 0.3 * smoothstep(0.0, 0.35, uv.y) * smoothstep(1.0, 0.65, uv.y);", unreal.BlendMode.BLEND_TRANSLUCENT)
 
