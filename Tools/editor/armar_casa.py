@@ -290,6 +290,7 @@ def luces():
         ("dorm", 70, -350, 188, 650, 4200, 750, 0, 1, "Lámpara del dormitorio", "LUCES"), ("dorm", 150, -475, 100, 230, 3900, 300, 1, 1, "velador", "TOMAS"),
         ("dorm", -70, -475, 100, 230, 3900, 300, 1, 0, "velador", "TOMAS"), ("cocina", -800, 129, 168, 450, 4200, 500, 0, 1, "Lámpara de la isla", "COCINA"),
         ("cocina", -730, 129, 168, 450, 4200, 500, 0, 1, "Lámpara de la isla", "COCINA"), ("cocina", -725, 260, 246, 900, 5000, 700, 0, 1, "Luz de la cocina", "COCINA"),
+        ("garage", -130, 250, 288, 1500, 4600, 900, 0, 1, "Tubo del garage", "LUCES"), ("garage", 200, 200, 288, 1100, 4600, 800, 0, 1, "Tubo del garage", "LUCES"),
         ("garage", -60, 524, 240, 500, 4200, 700, 0, 1, "Aplique", "LUCES"), ("garage", 330, 230, 252, 300, 4200, 450, 0, 1, "Luz del alero", "LUCES"),
         ("garage", 330, 430, 252, 300, 4200, 450, 0, 1, "Luz del alero", "LUCES"), ("fondo", -1430, 220, 190, 600, 4000, 700, 0, 1, "Lámpara", "LUCES"),
         ("fondo", -1400, -160, 190, 600, 4000, 700, 0, 1, "Lámpara", "LUCES"), ("fondo", -1730, 385, 112, 250, 3900, 400, 1, 1, "velador", "TOMAS"),
