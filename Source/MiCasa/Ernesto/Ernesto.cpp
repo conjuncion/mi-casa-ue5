@@ -65,6 +65,22 @@ FVector AErnesto::OjosErnesto() const
 	return GetActorLocation() + FVector(0.f, 0.f, 155.f - GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 }
 
+void AErnesto::BeginPlay()
+{
+	Super::BeginPlay();
+	// Si nadie le asignó animaciones a mano, usa las de Rocketbox.
+	static const TCHAR* Juego[][2] = {{TEXT("caminar"), TEXT("walk_slow_01")}, {TEXT("quieto"), TEXT("idle_breathe_01")}, {TEXT("mirar"), TEXT("idle_look_around_01")},
+		{TEXT("oreja"), TEXT("listen_door")}, {TEXT("telefono"), TEXT("cell_phone_listen_01")}, {TEXT("diario"), TEXT("newspaper_hand_idle")}, {TEXT("hablar"), TEXT("gestic_talk_neutral_01")}};
+	for (const auto& J : Juego)
+	{
+		if (Animaciones.Contains(J[0])) continue;
+		const FString Ruta = FString::Printf(TEXT("/Game/ThirdParty/Rocketbox/Ernesto/AS_%s.AS_%s"), J[1], J[1]);
+		if (UAnimSequence* S = LoadObject<UAnimSequence>(nullptr, *Ruta)) Animaciones.Add(J[0], S);
+	}
+	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	GetMesh()->SetAnimInstanceClass(UAnimErnesto::StaticClass());
+}
+
 void AErnesto::Tick(float Dt)
 {
 	Super::Tick(Dt);

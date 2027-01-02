@@ -54,6 +54,7 @@ public:
 	AErnesto();
 	static AErnesto* De(const UObject* Contexto);
 
+	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -80,7 +81,7 @@ public:
 	/** caminar, quieto, mirar, oreja, telefono, diario, hablar. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") TMap<FName, TObjectPtr<UAnimSequence>> Animaciones;
 	/** Velocidad a la que fue grabada la caminata, en cm/s: los pies no patinan. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float VelocidadGrabada = 85.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") float VelocidadGrabada = 82.f;
 	UAnimSequence* AnimacionDeAhora(float& Ritmo) const;
 
 	/** Qué hace con las manos: fregar, revolver, oreja, diario… */
