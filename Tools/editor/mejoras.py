@@ -27,6 +27,9 @@ def busca(s):
     return next((a for a in ACT.get_all_level_actors() if s in etiqueta(a)), None)
 
 
+VERSION = "2"
+CHORRO = ("float n = sin(uv.x * 37.7 + reloj * 3) * 0.5 + 0.5; float v = frac(uv.y * 2.5 - reloj * 3.1); float g = frac(sin(floor(uv.x * 11) * 12.9) * 437.5);"
+          "float hebra = smoothstep(0.35, 0.9, n * 0.6 + g * 0.5) * (0.6 + 0.4 * sin((v + g) * 6.283)); return saturate(0.10 + 0.55 * pow(borde, 1.3) + 0.38 * hebra);")
 CORTINA = ("float a = atan2(d.y, d.x) / 6.28318; float s = 0; for (int k = 0; k < 3; k++) { float c = floor(columnas * (1 + 0.55 * k)); float x = (a + 0.5) * c; float i = floor(x);"
            "float h = frac(sin(i * 12.9898 + k * 78.233) * 43758.5453); float z = d.z / (150 + 130 * h) + reloj * (6.2 + 2.4 * h) + h * 37; float j = floor(z);"
            "float g = frac(sin(i * 4.137 + j * 9.731 + k * 3.3) * 9631.33); float u = abs(frac(x) - 0.5); float v = frac(z);"
@@ -39,9 +42,11 @@ MOJADO = ("float2 p = uv * float2(26, 26); float n = 0; float w = 0.5; for (int 
           "float2 q = abs(uv - 0.5) * 2; float borde = smoothstep(1.0, 0.985, max(q.x, q.y)); return saturate(mojado * 1.9 - n) * 0.62 * borde;")
 
 
-def compuesto(nom, codigo, entradas, color, rug, **prop):
+def compuesto(nom, codigo, entradas, color, rug, brillo=0.0, **prop):
     """Material con la opacidad calculada en HLSL. entradas: nombre -> nodo del motor o valor inicial de un parámetro."""
     p = f"{cuadra.MAT}/{nom}"
+    if brillo and EAL.does_asset_exist(p) and EAL.get_metadata_tag(unreal.load_asset(p), "version") != VERSION:
+        EAL.delete_asset(p)
     if EAL.does_asset_exist(p):
         return
     m = cuadra.AT.create_asset(nom, cuadra.MAT, unreal.Material, unreal.MaterialFactoryNew())
@@ -69,7 +74,13 @@ def compuesto(nom, codigo, entradas, color, rug, **prop):
     MEL.connect_material_property(c, "", P.MP_BASE_COLOR)
     MEL.connect_material_property(r, "", P.MP_ROUGHNESS)
     MEL.connect_material_property(e, "", P.MP_OPACITY)
+    if brillo:
+        # Sin luz propia el agua traslúcida se ve negra en un cuarto oscuro: un poco de brillo la deja clara.
+        b = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 400)
+        b.set_editor_property("constant", unreal.LinearColor(*[q * brillo for q in color]))
+        MEL.connect_material_property(b, "", P.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
+    EAL.set_metadata_tag(m, "version", VERSION)
     EAL.save_asset(p)
 
 
@@ -113,11 +124,14 @@ def charco():
 def materiales():
     charco()
     tr = unreal.BlendMode.BLEND_TRANSLUCENT
-    compuesto("M_Cortina", CORTINA, {"d": unreal.MaterialExpressionWorldPosition, "reloj": unreal.MaterialExpressionTime, "lluvia": 0, "columnas": 300}, (.62, .68, .74), .3, blend_mode=tr, two_sided=True)
+    px = {"blend_mode": tr, "translucency_lighting_mode": unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING}
+    uv, t = unreal.MaterialExpressionTextureCoordinate, unreal.MaterialExpressionTime
+    compuesto("M_Cortina", CORTINA, {"d": unreal.MaterialExpressionWorldPosition, "reloj": t, "lluvia": 0, "columnas": 300}, (.62, .68, .74), .3, brillo=1.3, two_sided=True, blend_mode=tr)
+    compuesto("M_Chorro", CHORRO, {"uv": uv, "reloj": t, "borde": unreal.MaterialExpressionFresnel}, (.80, .88, .93), .02, brillo=1.5, used_with_instanced_static_meshes=True, **px)
+    compuesto("M_Lluvia", "return 0.42 * smoothstep(0.0, 0.35, uv.y) * smoothstep(1.0, 0.65, uv.y);", {"uv": uv}, (.66, .72, .78), .1, brillo=1.6, used_with_instanced_static_meshes=True, blend_mode=tr)
+    compuesto("M_Salpica", "float r = length(uv * 2 - 1); return 0.4 * smoothstep(0.55, 0.8, r) * smoothstep(1.0, 0.86, r);", {"uv": uv}, (.7, .76, .82), .1, brillo=1.2, used_with_instanced_static_meshes=True, blend_mode=tr)
     compuesto("M_Mojado", MOJADO, {"uv": unreal.MaterialExpressionTextureCoordinate, "mojado": 0}, (.004, .004, .005), .09, blend_mode=tr, material_domain=unreal.MaterialDomain.MD_DEFERRED_DECAL)
-    cuadra.material("M_Salpica", (0.7, 0.76, 0.82), 0.1, "float r = length(uv * 2 - 1); return 0.4 * smoothstep(0.55, 0.8, r) * smoothstep(1.0, 0.86, r);", tr)
     cuadra.material("M_Esquirla", (0.42, 0.52, 0.52), 0.04, "float t = 1 - uv.y; return step(abs(uv.x - 0.32 - 0.25 * uv.y) * 2.1, t) * step(0.06, uv.y);")
-    cuadra.material("M_Lluvia", (0.6, 0.65, 0.7), 0.1, "return 0.3 * smoothstep(0.0, 0.35, uv.y) * smoothstep(1.0, 0.65, uv.y);", unreal.BlendMode.BLEND_TRANSLUCENT)
 
 
 def fuego():
@@ -298,13 +312,13 @@ def cocina():
 
 def agua():
     """Pone el pico de cada canilla donde lo tiene el modelo, esté donde esté."""
-    cuadra.material("M_Chorro", (0.62, 0.7, 0.74), 0.03, "return 0.30 + 0.22 * frac(sin(floor(uv.x * 14) * 12.9) * 437.5);", unreal.BlendMode.BLEND_TRANSLUCENT)
     r = []
     for nom, mueble, x, y, z in (("Canilla_cocina", "SH_bajo_bacha", -8.0, -9.9, 112.2), ("Canilla_bano", "SH_lavatorio", 0, -8.5, 86.0)):
         a, m = busca(nom), busca(mueble)
         if a and m:
             w = m.get_actor_transform().transform_location(C.V(x, y, z))
             a.set_editor_property("pico", a.get_actor_transform().inverse_transform_location(w))
+            a.set_editor_properties({"grosor": 1.0, "abre": .22, "hilos": 3})
             r.append(nom)
     return r
 
