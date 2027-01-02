@@ -42,7 +42,7 @@ def preparar():
             carpeta = ruta.rsplit("/", 1)[0] + "/"
             for nom in y.namelist():
                 if nom.startswith(carpeta) and not nom.endswith("/") and ".." not in nom:
-                    f = os.path.join(BASE, "x", k, os.path.basename(nom))
+                    f = os.path.join(BASE, "x", k, re.sub(r'[<>:"|?*]', '_', os.path.basename(nom)))
                     os.makedirs(os.path.dirname(f), exist_ok=True)
                     with open(f, "wb") as s:
                         s.write(y.read(nom))
