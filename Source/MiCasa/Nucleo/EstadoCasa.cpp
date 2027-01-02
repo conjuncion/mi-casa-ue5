@@ -66,7 +66,7 @@ void AEstadoCasa::Avanzar(float Horas)
 	auto Cruza = [Antes, this](float H) { return Antes < H && HoraLocal >= H; };
 	if (Cruza(Casa::HoraNoche)) { ++Noche; AlAnochecer.Broadcast(Noche); }
 	if (Cruza(Casa::HoraToque)) AlToque.Broadcast(Noche);
-	if (Cruza(Casa::HoraAmanecer)) AlAmanecer.Broadcast(Noche);
+	if (Cruza(Casa::HoraAmanecer)) { RarezasHoy = 0; AlAmanecer.Broadcast(Noche); }
 }
 
 void AEstadoCasa::PonerHora(float Nueva, int32 NuevaNoche)

@@ -9,6 +9,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerState.h"
 #include "Ernesto/CabezaErnesto.h"
 #include "Ernesto/Ernesto.h"
 #include "Net/UnrealNetwork.h"
@@ -47,7 +48,7 @@ namespace
 			{TEXT("Sergio"), TEXT("Sergio"), {TEXT("Grabadora")}, {TEXT("Leche"), TEXT("Almohada"), TEXT("Almohadon"), TEXT("Vaso")},
 				{TEXT("—Recién salgo de la guardia."), TEXT("—Tenés ojeras. ¿Estás durmiendo?")},
 				{TEXT("—Anoche trabajé, no estaba."), TEXT("—Yo que vos no me haría la cabeza.")},
-				TEXT("—Está bien. Llevátelo."), TEXT("celular"), FVector(-1235.0, 72.0, 6.0)},
+				TEXT("—Está bien. Llevátelo."), TEXT("encendedor"), FVector(-1235.0, 72.0, 6.0)},
 			{TEXT("Osvaldo"), TEXT("Don Osvaldo"), {TEXT("SensorDeMovimiento"), TEXT("AireComprimido")}, {TEXT("Soga"), TEXT("LataVacia"), TEXT("CintaAdhesiva"), TEXT("Ladrillo")},
 				{TEXT("—Cuarenta años en la cuadra llevo."), TEXT("—Ese muchacho Ernesto es muy correcto. Muy correcto.")},
 				{TEXT("—A las diez ya estaba acostado, como todos."), TEXT("—Vos no estuviste anoche en la vereda, ¿no?")},
@@ -61,6 +62,20 @@ namespace
 	}
 
 	const TCHAR* AlAzar(const TArray<const TCHAR*>& L) { return L[FMath::RandRange(0, L.Num() - 1)]; }
+
+	/** La herramienta que sólo te da quien te quiere. */
+	FName ItemClave(FName Q)
+	{
+		if (Q == TEXT("Ruben")) return TEXT("Pinza");
+		if (Q == TEXT("Osvaldo")) return TEXT("CintaAdhesiva");
+		return TEXT("Pilas");
+	}
+
+	bool LlevaAlgoRaro(const APersonajeCasa* P)
+	{
+		const AObjetoCasa* O = P->Inventario->EnMano();
+		return O && (O->Tags.Contains(TEXT("Apretado")) || O->Tipo == TEXT("Barreta") || O->Tipo == TEXT("Cuchillo"));
+	}
 }
 
 AVecinoCasa::AVecinoCasa()
@@ -103,6 +118,8 @@ void AVecinoCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AVecinoCasa, bIlumina);
 	DOREPLIFETIME(AVecinoCasa, ApuntaA);
 	DOREPLIFETIME(AVecinoCasa, bHabla);
+	DOREPLIFETIME(AVecinoCasa, MiraA);
+	DOREPLIFETIME(AVecinoCasa, bFijo);
 }
 
 void AVecinoCasa::BeginPlay()
@@ -110,7 +127,10 @@ void AVecinoCasa::BeginPlay()
 	Super::BeginPlay();
 	YawBase = static_cast<float>(GetActorRotation().Yaw);
 	Gesto = FMath::FRandRange(2.f, 8.f);
-	static const TCHAR* Juego[][2] = {{TEXT("quieto"), TEXT("idle_breathe_01")}, {TEXT("mirar"), TEXT("idle_look_around_01")}, {TEXT("hablar"), TEXT("gestic_talk_neutral_01")}};
+	Puesto = GetActorLocation();
+	SetReplicateMovement(true);
+	static const TCHAR* Juego[][2] = {{TEXT("quieto"), TEXT("idle_breathe_01")}, {TEXT("mirar"), TEXT("idle_look_around_01")}, {TEXT("hablar"), TEXT("gestic_talk_neutral_01")},
+		{TEXT("telefono"), TEXT("cell_phone_listen_01")}, {TEXT("diario"), TEXT("newspaper_hand_idle")}};
 	for (const auto& J : Juego)
 	{
 		const FString Ruta = FString::Printf(TEXT("/Game/ThirdParty/Rocketbox/Ernesto/AS_%s.AS_%s"), J[1], J[1]);
@@ -126,7 +146,11 @@ void AVecinoCasa::BeginPlay()
 		Tiene = Ficha(Quien).Da;
 	}
 	// El estado se crea antes que los actores del mapa.
-	if (AEstadoCasa* S = AEstadoCasa::De(this)) S->AlAmanecer.AddUObject(this, &AVecinoCasa::AlAmanecer);
+	if (AEstadoCasa* S = AEstadoCasa::De(this))
+	{
+		S->AlAmanecer.AddUObject(this, &AVecinoCasa::AlAmanecer);
+		S->AlToque.AddUObject(this, &AVecinoCasa::AlToque);
+	}
 }
 
 FString AVecinoCasa::Nombre() const { return Ficha(Quien).Nombre; }
@@ -149,53 +173,193 @@ UAnimSequence* AVecinoCasa::AnimacionDeAhora() const
 	return S ? S->Get() : nullptr;
 }
 
+ETrato AVecinoCasa::Escalon(float F)
+{
+	return F >= 40.f ? ETrato::Cercano : F >= -15.f ? ETrato::Neutro : F >= -60.f ? ETrato::Desconfiado : ETrato::Roto;
+}
+
+FString AVecinoCasa::Quienes(const APersonajeCasa* P)
+{
+	const APlayerState* Ps = P ? P->GetPlayerState() : nullptr;
+	return Ps ? Ps->GetPlayerName() : FString(TEXT("inquilino"));
+}
+
+FTratoVecino& AVecinoCasa::De(const APersonajeCasa* P) { return Tratos.FindOrAdd(Quienes(P)); }
+
+void AVecinoCasa::Subir(const APersonajeCasa* P, float Cuanto)
+{
+	FTratoVecino& T = De(P);
+	// La confianza sube de a poco: hay un tope por día. Bajar no tiene tope.
+	if (Cuanto > 0.f)
+	{
+		Cuanto = FMath::Min(Cuanto, 18.f - T.SubioHoy);
+		if (Cuanto <= 0.f) return;
+		T.SubioHoy += Cuanto;
+	}
+	T.Fama = FMath::Clamp(T.Fama + Cuanto, -100.f, 100.f);
+}
+
+void AVecinoCasa::Meterse(float Segundos)
+{
+	Adentro = FMath::Max(Adentro, Segundos);
+	Hablando = 0.f;
+	if (APersonajeCasa* P = HablaCon.Get()) P->CerrarDialogo();
+}
+
+void AVecinoCasa::Noche_(float Dt, AEstadoCasa* S)
+{
+	APersonajeCasa* Amigo = nullptr;
+	APersonajeCasa* Malo = nullptr;
+	APersonajeCasa* Escondido = nullptr;
+	double DA = FMath::Square(900.0), DM = FMath::Square(1100.0);
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		if (It->LugarOcupado == this) { Escondido = *It; continue; }
+		if (Casa::Cuarto(It->GetActorLocation()) != ECuarto::Calle) continue;
+		const double D = FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation());
+		const ETrato E = Escalon(De(*It).Fama);
+		if (E == ETrato::Cercano && D < DA) { DA = D; Amigo = *It; }
+		else if (E <= ETrato::Desconfiado && D < DM) { DM = D; Malo = *It; }
+	}
+
+	// El que te quiere se queda en la puerta mientras estés cerca o escondido.
+	if (Amigo || Escondido) Vela = FMath::Max(Vela, 3.f);
+
+	const AErnesto* Casero = AErnesto::De(this);
+	const double DE = Casero ? FVector::Dist2D(Casero->GetActorLocation(), GetActorLocation()) : 1.e9;
+	ACabezaErnesto* Cabeza = ACabezaErnesto::De(this);
+	if (Distrae > 0.f)
+	{
+		Distrae -= Dt;
+		if (Distrae <= 0.f && Cabeza) Cabeza->TerminarGuia();
+	}
+	else if (Escondido && DE < 900.0 && Cabeza && !Cabeza->EstaGuiando() && NocheSenal != S->GetNoche())
+	{
+		NocheSenal = S->GetNoche();
+		Distrae = 9.f;
+		Hablando = 8.f;
+		Cabeza->IrAJugar(GetActorLocation() + GetActorForwardVector() * 130.0, GetActorLocation());
+	}
+
+	bool bVe = false;
+	if (Malo && !Escondido)
+	{
+		Sospecha = FMath::Min(4.f, Sospecha + Dt);
+		bVe = Sospecha > 2.2f;
+		if (bVe)
+		{
+			Vela = FMath::Max(Vela, 10.f);
+			ApuntaA = Malo->GetActorLocation();
+			if (NocheAviso != S->GetNoche())
+			{
+				NocheAviso = S->GetNoche();
+				Malo->Curar(0.f, -0.3f);
+				S->AnotarPrueba(NAME_None, Nombre() + TEXT(" prendió el reflector y me quedó mirando. No dijo una palabra."));
+				if (Escalon(De(Malo).Fama) == ETrato::Roto && Cabeza) Cabeza->Avisar();
+			}
+			// Roto: si el casero anda por la esquina, golpea la persiana donde estás.
+			if (Escalon(De(Malo).Fama) == ETrato::Roto && DE < 1800.0 && NocheSenal != S->GetNoche() && !Malo->EstaEscondido())
+			{
+				NocheSenal = S->GetNoche();
+				S->Ruido(Malo->GetActorLocation(), 0.9f, Malo);
+			}
+		}
+	}
+	else Sospecha = FMath::Max(0.f, Sospecha - Dt);
+	bIlumina = bVe;
+}
+
+void AVecinoCasa::Mirada_(float Dt, AEstadoCasa* S)
+{
+	APersonajeCasa* Cerca = nullptr;
+	APersonajeCasa* Marcado = nullptr;
+	double DC = FMath::Square(450.0), DM = FMath::Square(800.0);
+	int32 Encima = 0;
+	APersonajeCasa* Luz = nullptr;
+	const FVector Cabeza = GetActorLocation() + FVector(0.0, 0.0, 65.0);
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		const double D = FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation());
+		if (It->EstaEscondido()) continue;
+		if (D < FMath::Square(260.0)) ++Encima;
+		if (D < DC) { DC = D; Cerca = *It; }
+		if (D < DM && (Escalon(De(*It).Fama) <= ETrato::Desconfiado || LlevaAlgoRaro(*It))) { DM = D; Marcado = *It; }
+		if (D < FMath::Square(450.0) && It->LinternaPrendida() && (It->GetBaseAimRotation().Vector() | (Cabeza - It->Ojos()).GetSafeNormal()) > 0.96) Luz = *It;
+		if (D < FMath::Square(700.0) && LlevaAlgoRaro(*It)) De(*It).Hechos.AddUnique(TEXT("lleva_algo_de_la_casa"));
+	}
+
+	if (!S->EsNoche() && Adentro <= 0.f)
+	{
+		// Patota: corta, sostiene la mirada dos segundos y se encierra hasta mañana.
+		if (Encima >= 3 && NochePatota != S->GetNoche())
+		{
+			NochePatota = S->GetNoche();
+			for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+			{
+				if (FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation()) < FMath::Square(260.0))
+				{
+					Subir(*It, -15.f);
+					De(*It).Hechos.AddUnique(TEXT("hizo_patota"));
+					It->CerrarDialogo();
+				}
+			}
+			Sostiene = 2.f;
+		}
+		// La linterna a la cara.
+		Linternazo = Luz ? Linternazo + Dt : 0.f;
+		if (Linternazo > 1.2f)
+		{
+			Linternazo = 0.f;
+			Subir(Luz, -12.f);
+			Meterse(45.f);
+		}
+	}
+
+	// Habla amable con uno, pero la cabeza queda clavada en el otro.
+	APersonajeCasa* Nuevo = Marcado ? Marcado : Cerca;
+	if (Nuevo)
+	{
+		MiraA = Nuevo;
+		bFijo = Marcado != nullptr;
+		if (bFijo) Sostiene = FMath::Max(Sostiene, 3.5f);
+	}
+	else if (Sostiene <= 0.f) { MiraA = nullptr; bFijo = false; }
+	Sostiene = FMath::Max(0.f, Sostiene - Dt);
+}
+
 void AVecinoCasa::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	const AEstadoCasa* S = AEstadoCasa::De(this);
+	AEstadoCasa* S = AEstadoCasa::De(this);
 	if (!S) return;
 
 	if (HasAuthority())
 	{
 		const bool bNoche = S->EsNoche();
 		if (Vela > 0.f && bNoche) Vela -= Dt;
-		const bool bQuiere = !bAusente && (!bNoche || Vela > 0.f);
-		if (bQuiere != bAfuera) { bAfuera = bQuiere; OnRep_Afuera(); }
+		Adentro = FMath::Max(0.f, Adentro - Dt);
+		Charlas = FMath::Max(0.f, Charlas - Dt * 0.25f);
 		Hablando = FMath::Max(0.f, Hablando - Dt);
 		bHabla = Hablando > 0.f;
 
-		// Con mala fama, de noche y cerca de su puerta: sale, ilumina y avisa. No dice una palabra.
-		bool bVe = false;
-		if (bNoche && !bAusente && Fama < -0.15f)
+		if (!bAusente && bNoche) Noche_(Dt, S); else bIlumina = false;
+		if (!bAusente) Mirada_(Dt, S);
+
+		// Se cerraba la puerta recién después de sostener la mirada.
+		if (NochePatota == S->GetNoche() && Sostiene <= 0.f && Adentro <= 0.f && !bNoche) Adentro = 9999.f;
+
+		// La rareza de la madrugada: parado en la esquina, y al otro día jura que no salió.
+		Esquina = FMath::Max(0.f, Esquina - Dt);
+		const bool bQuiere = !bAusente && (Esquina > 0.f || ((!bNoche || Vela > 0.f) && (Adentro <= 0.f || bNoche)));
+		if (bQuiere != bAfuera) { bAfuera = bQuiere; OnRep_Afuera(); }
+
+		// El que te quiere sale a la vereda.
+		const bool bSale = !bNoche && MiraA && Escalon(De(MiraA).Fama) == ETrato::Cercano;
+		if (Esquina <= 0.f)
 		{
-			APersonajeCasa* Cerca = nullptr;
-			double Menor = FMath::Square(1100.0);
-			for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
-			{
-				const double D = FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation());
-				if (D < Menor && Casa::Cuarto(It->GetActorLocation()) == ECuarto::Calle && !It->EstaEscondido()) { Menor = D; Cerca = *It; }
-			}
-			if (Cerca)
-			{
-				Sospecha = FMath::Min(4.f, Sospecha + Dt);
-				bVe = Sospecha > 2.2f;
-				Apuntado = Cerca;
-				if (bVe)
-				{
-					ApuntaA = Cerca->GetActorLocation();
-					if (NocheAviso != S->GetNoche())
-					{
-						NocheAviso = S->GetNoche();
-						Vela = 14.f;
-						Cerca->Curar(0.f, -0.3f);
-						if (ACabezaErnesto* C = ACabezaErnesto::De(this)) C->Avisar();
-						if (AEstadoCasa* E = AEstadoCasa::De(this)) E->AnotarPrueba(NAME_None, Nombre() + TEXT(" me iluminó con el reflector y señaló para la casa. No dijo una palabra."));
-					}
-				}
-			}
-			else Sospecha = FMath::Max(0.f, Sospecha - Dt);
+			const FVector Meta = Puesto + (bSale ? GetActorForwardVector() * 60.0 : FVector::ZeroVector);
+			if (!GetActorLocation().Equals(Meta, 1.0)) SetActorLocation(FMath::VInterpConstantTo(GetActorLocation(), Meta, Dt, 60.f));
 		}
-		bIlumina = bVe && Vela > 0.f;
 	}
 
 	if (GetNetMode() == NM_DedicatedServer) return;
@@ -209,14 +373,7 @@ void AVecinoCasa::Tick(float Dt)
 	else if (Reflector->Intensity > 0.f && !bIlumina) Reflector->SetIntensity(0.f);
 	if (bIlumina && Luz <= 5.f) Reflector->SetIntensity(20.f);
 
-	// Mira al que tenga cerca; cada máquina lo resuelve sola porque es sólo para ver.
-	const APersonajeCasa* Mira = nullptr;
-	double Menor = FMath::Square(bIlumina ? 1200.0 : 420.0);
-	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
-	{
-		const double D = FVector::DistSquared(It->GetActorLocation(), GetActorLocation());
-		if (D < Menor) { Menor = D; Mira = *It; }
-	}
+	const APersonajeCasa* Mira = MiraA;
 	float MetaYaw = 0.f, MetaPitch = 0.f;
 	if (Mira && bAfuera)
 	{
@@ -228,12 +385,14 @@ void AVecinoCasa::Tick(float Dt)
 			MetaPitch = FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(R.Pitch)), -25.f, 25.f);
 		}
 	}
-	MiradaYaw = FMath::FInterpTo(MiradaYaw, MetaYaw, Dt, 3.5f);
-	MiradaPitch = FMath::FInterpTo(MiradaPitch, MetaPitch, Dt, 3.5f);
+	MiradaYaw = FMath::FInterpTo(MiradaYaw, MetaYaw, Dt, bFijo ? 1.2f : 3.5f);
+	MiradaPitch = FMath::FInterpTo(MiradaPitch, MetaPitch, Dt, bFijo ? 1.2f : 3.5f);
 	if ((Gesto -= Dt) < 0.f)
 	{
 		Gesto = FMath::FRandRange(4.f, 10.f);
-		GestoActual = !Mira && FMath::FRand() < 0.4f ? TEXT("mirar") : TEXT("quieto");
+		// Rutina común: mirar la calle, el celular, el diario.
+		static const TCHAR* Rutina[] = {TEXT("quieto"), TEXT("quieto"), TEXT("mirar"), TEXT("telefono"), TEXT("diario")};
+		GestoActual = Mira ? FName(TEXT("quieto")) : FName(Rutina[FMath::RandRange(0, 4)]);
 	}
 }
 
@@ -242,8 +401,36 @@ void AVecinoCasa::Tick(float Dt)
 void AVecinoCasa::Usar_Implementation(APersonajeCasa* P)
 {
 	AEstadoCasa* S = AEstadoCasa::De(this);
-	if (!S || P->EnDialogo()) return;
-	if (S->EsNoche()) { S->Decir(TEXT(""), TEXT("No contesta. Te sigue mirando."), 3.f); return; }
+	if (!S || P->EnDialogo() || bAusente) return;
+	FTratoVecino& T = De(P);
+	const ETrato E = Escalon(T.Fama);
+	MiraA = P;
+	Sostiene = 3.5f;
+
+	if (S->EsNoche())
+	{
+		if (E == ETrato::Cercano)
+		{
+			if (T.NocheCubierto != S->GetNoche()) { T.NocheCubierto = S->GetNoche(); ++T.Cubierto; }
+			Vela = FMath::Max(Vela, 20.f);
+			Hablando = 2.f;
+			S->Decir(Nombre(), TEXT("—Pasá. Callado."), 2.5f);
+			P->Ocupar(this, EPostura::Escondido, FTransform(GetActorRotation(), GetActorLocation() - GetActorForwardVector() * 55.0));
+		}
+		else if (E == ETrato::Neutro) { Vela = 0.f; S->Decir(TEXT(""), TEXT("Cierra y apaga la luz."), 3.f); }
+		else { bFijo = true; Sostiene = 6.f; S->Decir(TEXT(""), TEXT("Pasa la traba mirándote fijo."), 3.f); }
+		return;
+	}
+
+	// Insistir sin parar también molesta.
+	Charlas += 1.f;
+	if (Charlas > 4.f) { Charlas = 0.f; Subir(P, -8.f); Meterse(40.f); return; }
+	if (E == ETrato::Roto)
+	{
+		S->Decir(TEXT(""), TEXT("Apenas te acercás, se da vuelta y cierra."), 3.f);
+		Meterse(25.f);
+		return;
+	}
 
 	const FFicha& F = Ficha(Quien);
 	const AVecinoCasa* Falta = nullptr;
@@ -251,15 +438,34 @@ void AVecinoCasa::Usar_Implementation(APersonajeCasa* P)
 	{
 		if (It->bAusente) Falta = *It;
 	}
+	// Alguien que ya no está entre los inquilinos.
+	FString Caido;
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		if (*It != P && It->Vida <= 0.f) Caido = Quienes(*It);
+	}
+
+	if (E == ETrato::Cercano && NocheClave != S->GetNoche())
+	{
+		NocheClave = S->GetNoche();
+		Tiene.AddUnique(ItemClave(Quien));
+	}
+
 	FString Frase;
-	if (bResentido) Frase = F.Miedo;
-	else if (Falta && FMath::FRand() < 0.4f) Frase = FString::Printf(TEXT("—¿%s? Se fue de viaje. Avisó, creo."), *Falta->Nombre());
-	else if (Fama < -0.2f) Frase = TEXT("—Estoy apurado.");
+	if (!Caido.IsEmpty() && S->GastarRareza()) Frase = FString::Printf(TEXT("—¿Y tu amigo no vino hoy? Cómo se llamaba... ah, cierto, %s."), *Caido);
+	else if (T.Hechos.Remove(TEXT("me_amenazo")) > 0) Frase = F.Miedo;
+	else if (T.Hechos.Remove(TEXT("hizo_patota")) > 0) Frase = TEXT("—Hoy de a uno, si no es molestia.");
+	else if (T.Hechos.Remove(TEXT("lleva_algo_de_la_casa")) > 0) Frase = TEXT("—Linda herramienta la que paseabas. ¿Es tuya?");
+	else if (Falta && FMath::FRand() < 0.4f) Frase = FString::Printf(TEXT("—¿%s? Se fue de viaje unos días."), *Falta->Nombre());
+	else if (S->NocheHumo >= S->GetNoche() - 1 && S->GastarRareza()) Frase = TEXT("—Qué olor a cable quemado anoche, ¿no?");
+	else if (bSalioAnoche) { bSalioAnoche = false; Frase = TEXT("—Yo no salí de casa en toda la semana."); }
+	else if (E == ETrato::Desconfiado) Frase = S->GastarRareza() ? TEXT("—Eso ya me lo preguntaste ayer. ¿No te acordás?") : TEXT("—Estoy apurado.");
+	else if (E == ETrato::Cercano && S->GastarRareza()) Frase = TEXT("—Si vas a tocar hielo, ponete guantes. Digo, nomás.");
 	else Frase = AlAzar(F.Hola);
 	Charlar(P, Frase);
 }
 
-FString AVecinoCasa::Entregar(APersonajeCasa* P)
+FString AVecinoCasa::Entregar(APersonajeCasa* P, bool bApretado)
 {
 	if (Tiene.Num() == 0) return FString();
 	const FName T = Tiene[0];
@@ -267,6 +473,8 @@ FString AVecinoCasa::Entregar(APersonajeCasa* P)
 	AObjetoCasa* O = AObjetoCasa::Crear(GetWorld(), T, P->GetActorLocation() + P->GetActorForwardVector() * 45.0);
 	if (!O) return FString();
 	O->Tags.AddUnique(TEXT("Guardar"));
+	O->Tags.AddUnique(FName(*(FString(TEXT("Vecino_")) + Quien.ToString())));
+	if (bApretado) O->Tags.AddUnique(TEXT("Apretado"));
 	P->Inventario->Agarrar(O);
 	return O->NombreCorto();
 }
@@ -278,6 +486,8 @@ void AVecinoCasa::Charlar(APersonajeCasa* P, const FString& Frase)
 	TArray<EQue> Que;
 	FDialogoCasa D;
 	D.Titulo = Nombre();
+	HablaCon = P;
+	const ETrato Nivel = Escalon(De(P).Fama);
 	D.Que = Frase;
 	const AObjetoCasa* Llevo = P->Inventario->EnMano();
 	const bool bHay = Tiene.Num() > 0;
@@ -285,8 +495,8 @@ void AVecinoCasa::Charlar(APersonajeCasa* P, const FString& Frase)
 	auto Poner = [&](EQue Q, const FString& T) { Que.Add(Q); D.Opciones.Emplace(T); };
 	if (bHay && Llevo) Poner(EQue::Cambiar, FString::Printf(TEXT("Ofrecerle %s por %s"), *Llevo->NombreCorto(), *Da));
 	if (Deuda >= 0 && Llevo) Poner(EQue::Devolver, FString::Printf(TEXT("Devolverle el favor con %s"), *Llevo->NombreCorto()));
-	if (bHay && Deuda < 0 && !bResentido) Poner(EQue::Fiado, FString::Printf(TEXT("Pedir fiado: %s"), *Da));
-	if (bHay && !bResentido) Poner(EQue::Apretar, FString::Printf(TEXT("Apretarlo para que te dé %s"), *Da));
+	if (bHay && Deuda < 0 && Nivel >= ETrato::Neutro) Poner(EQue::Fiado, FString::Printf(TEXT("Pedir fiado: %s"), *Da));
+	if (bHay) Poner(EQue::Apretar, FString::Printf(TEXT("Apretarlo para que te dé %s"), *Da));
 	Poner(EQue::Anoche, TEXT("Preguntar por anoche"));
 	D.Opciones.Emplace(TEXT("Irte"));
 
@@ -305,49 +515,54 @@ void AVecinoCasa::Charlar(APersonajeCasa* P, const FString& Frase)
 		{
 			if (!Doy || Tiene.Num() == 0) { Charlar(Yo, TEXT("—¿Y qué me ofrecés?")); return; }
 			const bool bGusta = F.Quiere.Contains(Doy->Tipo);
-			if (bResentido && !bGusta) { Charlar(Yo, TEXT("Niega con la cabeza. No levanta la vista.")); return; }
-			if (!bGusta && Fama <= 0.25f) { Charlar(Yo, TEXT("—No, eso no me sirve. Traeme otra cosa y vemos.")); return; }
+			const ETrato E = Escalon(De(Yo).Fama);
+			if (E == ETrato::Desconfiado && Tiene[0] == TEXT("Pilas")) { Charlar(Yo, TEXT("—Pilas hoy no tengo.")); return; }
+			if (!bGusta && E != ETrato::Cercano) { Charlar(Yo, TEXT("—No, eso no me sirve. Traeme otra cosa y vemos.")); return; }
 			Quedarse();
-			Subir(bGusta ? 0.25f : 0.08f);
+			Subir(Yo, bGusta ? 10.f : 4.f);
+			// Desconfiado pide el doble.
+			if (E == ETrato::Desconfiado && !De(Yo).bAdelanto) { De(Yo).bAdelanto = true; Charlar(Yo, TEXT("—Con esto solo no alcanza.")); return; }
+			De(Yo).bAdelanto = false;
 			const FString Dio = Entregar(Yo);
-			Charlar(Yo, FString::Printf(TEXT("%s (%s)"), bResentido ? TEXT("Lo deja en el escalón.") : TEXT("—Trato hecho."), *Dio));
+			Charlar(Yo, FString::Printf(TEXT("—Trato hecho. (%s)"), *Dio));
 			return;
 		}
 		case EQue::Devolver:
 			if (!Doy) return;
 			Quedarse();
 			Deuda = -1;
-			Subir(0.3f);
+			Subir(Yo, 15.f);
 			Charlar(Yo, TEXT("—No hacía falta. Pero gracias."));
 			return;
 		case EQue::Fiado:
 		{
-			if (Fama < 0.3f) { Charlar(Yo, TEXT("—Todavía no te conozco tanto.")); return; }
+			if (De(Yo).Fama < 30.f) { Charlar(Yo, TEXT("—Todavía no te conozco tanto.")); return; }
 			const FString Dio = Entregar(Yo);
 			Deuda = S->GetNoche();
-			Subir(-0.05f);
+			Subir(Yo, -3.f);
 			Charlar(Yo, FString::Printf(TEXT("—Llevalo. Después arreglamos. (%s)"), *Dio));
 			return;
 		}
 		case EQue::Apretar:
 		{
-			const FString Dio = Entregar(Yo);
-			bResentido = true;
-			Subir(-0.65f);
+			const FString Dio = Entregar(Yo, true);
+			// Resuelve hoy y condena la noche: nunca queda mejor que desconfiado.
+			De(Yo).Fama = FMath::Clamp(FMath::Min(De(Yo).Fama - 50.f, -25.f), -100.f, 100.f);
+			De(Yo).Hechos.AddUnique(TEXT("me_amenazo"));
 			S->AnotarPrueba(NAME_None, FString::Printf(TEXT("Le saqué %s a %s de mala manera. No protestó."), *Dio, *Nombre()));
-			Charlar(Yo, FString::Printf(TEXT("Te lo pone en la mano sin discutir. Baja la mirada. (%s)"), *Dio));
+			S->Decir(TEXT(""), FString::Printf(TEXT("Te lo pone en la mano sin discutir. Baja la mirada. (%s)"), *Dio), 4.f);
 			return;
 		}
 		case EQue::Anoche:
 			if (S->GetNoche() == 0) { Charlar(Yo, TEXT("—¿Anoche? Una noche tranquila, como todas.")); return; }
-			if (Fama > 0.55f && !bConto)
+			if (De(Yo).Fama >= 40.f && !bConto)
 			{
 				bConto = true;
 				S->AnotarPrueba(TEXT("testigo"), Nombre() + TEXT(" dijo en voz baja: “No sos el primero que alquila esa pieza”."));
 				Charlar(Yo, TEXT("Mira para los dos lados. —No sos el primero que alquila esa pieza."));
 				return;
 			}
-			Charlar(Yo, bResentido ? TEXT("—No escuché nada.") : AlAzar(F.Anoche));
+			Charlar(Yo, Escalon(De(Yo).Fama) <= ETrato::Desconfiado ? TEXT("—No escuché nada.") : AlAzar(F.Anoche));
 			return;
 		}
 	});
@@ -376,23 +591,48 @@ void AVecinoCasa::AlAmanecer(int32 Noche)
 	if (Deuda >= 0 && Noche - Deuda >= 2)
 	{
 		Deuda = -1;
-		Subir(-0.35f);
+		for (auto& T : Tratos) T.Value.Fama = FMath::Max(-100.f, T.Value.Fama - 20.f);
 	}
+	for (auto& T : Tratos) { T.Value.SubioHoy = 0.f; T.Value.bAdelanto = false; }
 	static const TCHAR* Repone[] = {TEXT("Pilas"), TEXT("Pilas"), TEXT("Cable"), TEXT("LamparaNueva")};
 	if (Tiene.Num() == 0 && !bAusente) Tiene.Add(Repone[FMath::RandRange(0, 3)]);
-	Vela = 0.f;
+	Vela = Adentro = Charlas = 0.f;
 
-	// Uno solo decide por todos quién falta: el que peor te ve. Nadie lo anuncia.
+	// Uno solo decide por toda la cuadra: la rareza del día y quién falta.
 	TActorIterator<AVecinoCasa> Primero(GetWorld());
 	if (!Primero || *Primero != this) return;
-	int32 Faltan = 0;
-	AVecinoCasa* Peor = nullptr;
+	TArray<AVecinoCasa*> Todos;
 	for (TActorIterator<AVecinoCasa> It(GetWorld()); It; ++It)
 	{
-		if (It->bAusente) ++Faltan;
-		else if (!Peor || It->Fama < Peor->Fama) Peor = *It;
+		if (It->bAusente) return; // Falta uno como mucho.
+		Todos.Add(*It);
 	}
-	if (Peor && ((Noche >= 2 && Faltan < 1) || (Noche >= 4 && Faltan < 2))) Peor->Ausentar();
+	// Desaparece el que te cubrió de más, o el que te dio algo que quedó tirado adentro.
+	AVecinoCasa* Elegido = nullptr;
+	for (AVecinoCasa* V : Todos)
+	{
+		int32 Cubrio = 0;
+		for (const auto& T : V->Tratos) Cubrio += T.Value.Cubierto;
+		if (Cubrio >= 2) Elegido = V;
+		const FName Marca(*(FString(TEXT("Vecino_")) + V->Quien.ToString()));
+		for (TActorIterator<AObjetoCasa> O(GetWorld()); O && !Elegido && Noche >= 2; ++O)
+		{
+			if (O->ActorHasTag(Marca) && !O->EstaEnMano() && Casa::Cuarto(O->GetActorLocation()) != ECuarto::Calle) Elegido = V;
+		}
+	}
+	// Caso avanzado: alguno, aunque nadie haya hecho nada.
+	if (!Elegido && Noche >= 4 && Todos.Num() > 0) Elegido = Todos[FMath::RandRange(0, Todos.Num() - 1)];
+	if (Elegido) Elegido->Ausentar();
+}
+
+/** Alguna noche uno queda un rato parado en la esquina, quieto. Al otro día jura que no salió. */
+void AVecinoCasa::AlToque(int32 Noche)
+{
+	AEstadoCasa* S = AEstadoCasa::De(this);
+	if (!S || bAusente || Noche < 1 || FMath::FRand() > 0.08f || !S->GastarRareza()) return;
+	Esquina = 60.f;
+	bSalioAnoche = true;
+	SetActorLocation(Puesto + GetActorForwardVector() * 150.0 + GetActorRightVector() * 420.0);
 }
 
 void AVecinoCasa::Ausentar()
@@ -406,6 +646,7 @@ void AVecinoCasa::Ausentar()
 	P->De = F.Nombre;
 	P->Clave = FName(*(FString(TEXT("cosa")) + F.Clave));
 	P->Tags.Add(TEXT("Guardar"));
+	P->Vestir();
 }
 
 /* ---- puerta y cosas olvidadas ---- */
@@ -452,6 +693,16 @@ void APruebaCasa::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(APruebaCasa, Cosa);
+}
+
+void APruebaCasa::Vestir()
+{
+	const FString Ruta = FString::Printf(TEXT("/Game/MiCasa/Cosas/SM_%s.SM_%s"), *Cosa, *Cosa);
+	if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, *Ruta, nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		Malla->SetStaticMesh(M);
+		Malla->SetRelativeScale3D(FVector::OneVector);
+	}
 }
 
 FText APruebaCasa::TextoUsar_Implementation(const APersonajeCasa*) const { return FText::Format(INVTEXT("Mirar: {0}"), FText::FromString(Cosa)); }

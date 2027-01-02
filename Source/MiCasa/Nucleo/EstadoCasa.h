@@ -46,6 +46,11 @@ public:
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") float AlertaErnesto = 0.f;
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") TArray<FName> Pruebas;
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Casa") TArray<FString> Cuaderno;
+	/** Última noche en que hubo un corto: queda olor y el barrio lo comenta. */
+	UPROPERTY(SaveGame) int32 NocheHumo = -10;
+	/** Cosas raras que ya pasaron hoy en la cuadra. Como mucho dos. */
+	UPROPERTY(SaveGame) int32 RarezasHoy = 0;
+	bool GastarRareza() { if (RarezasHoy >= 2) return false; ++RarezasHoy; return true; }
 	/** Detiene el reloj (menú en solitario, pruebas). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Casa") bool bRelojQuieto = false;
 

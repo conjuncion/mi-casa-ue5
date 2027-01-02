@@ -16,6 +16,26 @@ class USkeletalMeshComponent;
 class USpotLightComponent;
 class UStaticMeshComponent;
 
+/** Los cuatro escalones de trato. No se muestran: se leen en la postura, la mirada, el trueque y la noche. */
+enum class ETrato : uint8 { Roto, Desconfiado, Neutro, Cercano };
+
+/** Lo que un vecino recuerda de un inquilino. */
+USTRUCT()
+struct MICASA_API FTratoVecino
+{
+	GENERATED_BODY()
+
+	/** -100 a 100. Cada vecino lleva la cuenta de cada jugador por separado. */
+	UPROPERTY(SaveGame) float Fama = 10.f;
+	/** Hechos: me_amenazo, lleva_algo_de_la_casa, hizo_patota, olor_a_humo. */
+	UPROPERTY(SaveGame) TArray<FName> Hechos;
+	UPROPERTY(SaveGame) float SubioHoy = 0.f;
+	/** Desconfiado: pide dos cosas por una. */
+	UPROPERTY(SaveGame) bool bAdelanto = false;
+	UPROPERTY(SaveGame) int32 Cubierto = 0;
+	UPROPERTY(SaveGame) int32 NocheCubierto = -1;
+};
+
 /**
  * Un vecino de la cuadra. De día está en su puerta: cambia cosas, fía, se deja apretar y cuenta.
  * De noche se mete adentro; con mala fama sale, te ilumina y le avisa a Ernesto. Decide el servidor.
@@ -48,9 +68,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Casa") FName Quien = TEXT("Mario");
 
 	UPROPERTY(Replicated, SaveGame, BlueprintReadOnly, Category = "Casa") bool bAusente = false;
-	/** -1 mala fama, 1 confianza. */
-	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Casa") float Fama = 0.1f;
-	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Casa") bool bResentido = false;
+	/** Por nombre de jugador. Sólo en el servidor. */
+	UPROPERTY(SaveGame) TMap<FString, FTratoVecino> Tratos;
+	UPROPERTY(SaveGame) int32 NocheClave = -1;
+	UPROPERTY(SaveGame) int32 NochePatota = -1;
 	/** Noche en que te fió. -1: no le debés nada. */
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Casa") int32 Deuda = -1;
 	UPROPERTY(SaveGame, BlueprintReadOnly, Category = "Casa") TArray<FName> Tiene;
@@ -62,19 +83,35 @@ public:
 	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequence>> Animaciones;
 	UAnimSequence* AnimacionDeAhora() const;
 	float MiradaYaw = 0.f, MiradaPitch = 0.f;
+	static ETrato Escalon(float Fama);
 
 private:
 	UFUNCTION() void OnRep_Afuera();
 	void Charlar(APersonajeCasa* P, const FString& Frase);
-	void Subir(float Cuanto) { Fama = FMath::Clamp(Fama + Cuanto, -1.f, 1.f); }
-	FString Entregar(APersonajeCasa* P);
+	FTratoVecino& De(const APersonajeCasa* P);
+	static FString Quienes(const APersonajeCasa* P);
+	void Subir(const APersonajeCasa* P, float Cuanto);
+	void Meterse(float Segundos);
+	void Noche_(float Dt, AEstadoCasa* S);
+	void Mirada_(float Dt, AEstadoCasa* S);
+	FString Entregar(APersonajeCasa* P, bool bApretado = false);
 	FString Nombre() const;
 	void AlAmanecer(int32 Noche);
+	void AlToque(int32 Noche);
 
 	UPROPERTY(ReplicatedUsing = OnRep_Afuera) bool bAfuera = true;
 	UPROPERTY(Replicated) bool bIlumina = false;
 	UPROPERTY(Replicated) FVector ApuntaA = FVector::ZeroVector;
 	UPROPERTY(Replicated) bool bHabla = false;
+	/** A quién le clava la vista. Puede no ser con quien habla. */
+	UPROPERTY(Replicated) TObjectPtr<APersonajeCasa> MiraA;
+	/** Mirada fija: gira despacio y no la saca. */
+	UPROPERTY(Replicated) bool bFijo = false;
+	FVector Puesto = FVector::ZeroVector;
+	bool bSalioAnoche = false;
+	float Adentro = 0.f, Sostiene = 0.f, Linternazo = 0.f, Charlas = 0.f, Distrae = 0.f, Esquina = 0.f;
+	int32 NocheSenal = -1;
+	TWeakObjectPtr<APersonajeCasa> HablaCon;
 	TWeakObjectPtr<APersonajeCasa> Apuntado;
 	float Sospecha = 0.f, Vela = 0.f, Hablando = 0.f, YawBase = 0.f, Gesto = 0.f;
 	FName GestoActual = TEXT("quieto");
@@ -112,7 +149,9 @@ public:
 	virtual void Usar_Implementation(APersonajeCasa* P) override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Casa") TObjectPtr<UStaticMeshComponent> Malla;
-	UPROPERTY(Replicated, SaveGame) FString Cosa;
+	UPROPERTY(ReplicatedUsing = Vestir, SaveGame) FString Cosa;
+	/** Pone el modelo de la cosa, si ya está importado. */
+	UFUNCTION() void Vestir();
 	UPROPERTY(SaveGame) FString De;
 	UPROPERTY(SaveGame) FName Clave;
 };
