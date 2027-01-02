@@ -105,7 +105,7 @@ void ACieloCasa::AplicarHora(float H)
 	Sol->SetCastShadows(Noche < 0.98f);
 
 	// Pasos de exposición: EV100 aproximado de cada momento, compensado para que la ventana no queme.
-	static const FVector2f EV[] = {{0.f, -1.2f}, {5.4f, -1.2f}, {7.2f, 6.2f}, {9.f, 8.3f}, {16.5f, 8.3f}, {18.5f, 7.2f}, {19.6f, 4.2f}, {20.6f, 0.4f}, {22.f, -1.2f}, {24.f, -1.2f}};
+	static const FVector2f EV[] = {{0.f, 0.8f}, {5.4f, 0.8f}, {7.2f, 6.2f}, {9.f, 8.3f}, {16.5f, 8.3f}, {18.5f, 5.2f}, {19.6f, 3.4f}, {20.6f, 1.6f}, {22.f, 0.8f}, {24.f, 0.8f}};
 	const float Meta = -Curva(H, EV) + PasosAdentro;
 	ExposicionActual = ExposicionActual < -50.f ? Meta : FMath::FInterpTo(ExposicionActual, Meta, GetWorld() ? GetWorld()->GetDeltaSeconds() : 0.f, 1.2f);
 	Imagen->Settings.AutoExposureBias = ExposicionActual;
