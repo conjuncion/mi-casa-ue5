@@ -258,7 +258,7 @@ void APersonajeCasa::TickPaso(float Dt)
 {
 	if (PasoK >= 1.f) return;
 	PasoK = FMath::Min(1.f, PasoK + Dt / DuraPaso);
-	const float K = FMath::SmootherStep(0.f, 1.f, PasoK);
+	const float K = FMath::SmoothStep(0.f, 1.f, PasoK);
 	const FVector Meta = Camara->GetComponentLocation();
 	const double Baja = FMath::Sin(K * PI) * (Postura == EPostura::Escondido ? 16.0 : 7.0);
 	Camara->SetWorldLocation(FMath::Lerp(PasoDe, Meta, static_cast<double>(K)) - FVector(0.0, 0.0, Baja));
