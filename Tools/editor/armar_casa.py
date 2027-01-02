@@ -334,8 +334,8 @@ def sistema():
     for i, (x, y) in enumerate(((430, 200), (430, 150), (430, 250), (480, 180), (480, 230))):
         p = ACT.spawn_actor_from_class(unreal.PlayerStart, V(x, y, 92), R(yaw=180, pitch=0, roll=0))
         marcar(p, f"Inicio_{i + 1}", "Sistema")
-    n = ACT.spawn_actor_from_class(unreal.NavMeshBoundsVolume, V(-600, 40, 100))
-    n.set_actor_scale3d(V(16, 8, 2.2))
+    n = ACT.spawn_actor_from_class(unreal.NavMeshBoundsVolume, V(-760, 40, 100))
+    n.set_actor_scale3d(V(12.5, 6.5, 2.2))
     marcar(n, "Navegacion", "Sistema")
 
 

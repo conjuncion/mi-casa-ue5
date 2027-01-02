@@ -17,7 +17,6 @@ LUGARES = {
     "living": [
         ("wooden_table_02", -485, 200, 0, 0, 1), ("painted_wooden_chair_01", -485, 150, 0, 180, 1), ("industrial_pipe_lamp", -525, 215, 80, 30, 1),
         ("vintage_radio_transceiver", -470, 210, 80, 0, .7), ("wooden_bookshelf_worn", -529, 82, 0, 90, .9), ("modern_arm_chair_01", -435, 75, 0, 60, .9),
-        ("modern_arm_chair_01", -382, 180, 0, -60, .9), ("side_table_tall_01", -362, 102, 0, 0, .8), ("plastic_thermos", -362, 102, 61, 0, .9),
         ("book_encyclopedia_set_01", -529, 60, 115, 90, 1), ("hanging_picture_frame_01", -440, 235.5, 140, 0, 1), ("modern_ceiling_lamp_01", -445, 51, 180, 0, .85),
         ("potted_plant_02", -222, -60, 0, 0, .6)],
     "hall": [("side_table_tall_01", -140, 30, 0, 0, 1), ("ceramic_vase_01", -140, 30, 76, 0, .8), ("hanging_picture_frame_02", -60, 48.5, 140, 0, 1)],
@@ -43,7 +42,7 @@ LUGARES = {
         ("sh:toallero", 17, -125, 120, -90, 1), ("sh:papel", 192, 7, 68, 180, 1), ("sh:escobilla", 196, 2, 0, 180, 1),
         ("hanging_picture_frame_01", 100, -164.5, 130, 0, .75), ("bleach_bottle", 50, -155, 0, 0, 1), ("medical_box", 17, -155, 150, -90, .6)],
     "garage": [
-        ("covered_car", 98, 352, 0, 90, 1), ("metal_tool_chest", -288, 150, 0, -90, 1), ("worn_metal_rack", -292, 250, 0, 90, 1), ("bench_vice_01", -288, 150, 65, 90, 1),
+        ("covered_car", 98, 352, 0, 90, 1), ("metal_tool_chest", -290, 345, 0, -90, 1), ("worn_metal_rack", -292, 250, 0, 90, 1), ("bench_vice_01", -290, 345, 65, 90, 1),
         ("ladder_sectioned_01", -180, 545, 0, 0, 1), ("wooden_crate_02", -270, 490, 0, 90, .9), ("wooden_crate_01", -90, 520, 0, 0, 1),
         ("old_tyre", -30, 535, 0, 0, 1), ("old_tyre", 30, 538, 0, 8, 1), ("metal_toolbox", -290, 235, 62, 90, 1), ("power_box_01", -100, 126, 118, 180, 1),
         ("korean_fire_extinguisher_01", 236, 530, 0, 0, .8), ("plastic_broom", 330, 530, 0, 0, 1), ("spray_paint_bottles", -225, 478, 0, 0, 1),

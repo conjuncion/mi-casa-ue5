@@ -26,7 +26,7 @@ AErnesto::AErnesto()
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 	bUseControllerRotationYaw = false;
 
-	GetCapsuleComponent()->InitCapsuleSize(28.f, 90.f);
+	GetCapsuleComponent()->InitCapsuleSize(23.f, 90.f);
 	// El rayo con que se mira para usar tiene que dar con él.
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -90.f));

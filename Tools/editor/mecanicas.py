@@ -169,19 +169,19 @@ def aparatos():
 
 def lugares():
     P = unreal.Postura
-    for txt, pos, x, y, z, ext, yaw, cuerpo in (
-        ("Acostarte en tu cama", P.ACOSTADO, -289, -354, 45, (42, 95, 18), 90, (0, 0, 60)), ("Sentarte al escritorio", P.SENTADO, -442, -330, 50, (24, 24, 40), 180, (0, 0, 45)),
-        ("Sentarte en el sillón", P.SENTADO, -435, 75, 45, (40, 42, 35), 150, (0, 0, 50)), ("Sentarte en el sillón", P.SENTADO, -382, 180, 45, (40, 42, 35), -150, (0, 0, 50)),
-        ("Acostarte en la cama", P.ACOSTADO, 40, -387, 45, (70, 100, 18), 90, (0, 0, 60)), ("Sentarte en el sofá", P.SENTADO, -1760, 90, 45, (45, 90, 35), 0, (0, 0, 50)),
-        ("Esconderte en el placard", P.ESCONDIDO, -182, -335, 110, (36, 100, 108), 0, (0, 0, -18)), ("Esconderte en el ropero", P.ESCONDIDO, -262, -176, 100, (32, 50, 98), 180, (0, 0, -8)),
-        ("Esconderte debajo de la cama", P.ESCONDIDO, 40, -300, 14, (72, 22, 13), 90, (0, -60, 62)), ("Esconderte en la ducha", P.ESCONDIDO, 224, -118, 90, (57, 48, 88), 90, (0, 0, 2)),
-        ("Esconderte debajo del auto", P.ESCONDIDO, 98, 270, 16, (150, 14, 15), 90, (0, 60, 60)), ("Sentarte", P.SENTADO, -800, 62, 60, (22, 22, 45), 90, (0, 0, 55)),
-        ("Sentarte", P.SENTADO, -735, 62, 60, (22, 22, 45), 90, (0, 0, 55)),
+    # Ojos: dónde queda la vista en el mundo. Escondido, justo afuera de la hoja: se espía por la rendija.
+    for txt, pos, x, y, z, ext, ojos, mira in (
+        ("Acostarte en tu cama", P.ACOSTADO, -289, -354, 45, (44, 97, 20), (-289, -415, 78), 90), ("Sentarte al escritorio", P.SENTADO, -442, -330, 50, (26, 26, 45), (-450, -330, 118), 180),
+        ("Sentarte en el sillón", P.SENTADO, -435, 75, 45, (46, 46, 40), (-435, 75, 112), 20), ("Acostarte en la cama", P.ACOSTADO, 40, -387, 45, (72, 102, 20), (40, -445, 80), 90),
+        ("Sentarte en el sofá", P.SENTADO, -1760, 90, 45, (48, 92, 40), (-1745, 90, 112), 0), ("Esconderte en el placard", P.ESCONDIDO, -185, -335, 118, (40, 102, 118), (-148, -335, 150), 0),
+        ("Esconderte en el ropero", P.ESCONDIDO, -262, -176, 100, (42, 54, 100), (-310, -176, 148), 180), ("Esconderte debajo de la cama", P.ESCONDIDO, 40, -300, 15, (74, 26, 14), (40, -278, 17), 90),
+        ("Esconderte en la ducha", P.ESCONDIDO, 224, -118, 100, (60, 50, 100), (205, -104, 150), 120), ("Esconderte debajo del auto", P.ESCONDIDO, 98, 262, 17, (160, 16, 16), (98, 258, 18), -90),
+        ("Sentarte", P.SENTADO, -800, 62, 40, (24, 24, 42), (-800, 62, 135), 90), ("Sentarte", P.SENTADO, -735, 62, 40, (24, 24, 42), (-735, 62, 135), 90),
     ):
-        a = nuevo(unreal.LugarCasa, x, y, z, yaw, "Lugar_" + C.limpio(txt), "Mecanicas/Lugares")
-        a.set_editor_properties({"texto": txt, "postura": pos, "cuerpo": V(*cuerpo)})
-        giro = round(yaw / 90) % 2
-        a.zona.set_box_extent(V(*((ext[1], ext[0], ext[2]) if giro else ext)))
+        a = nuevo(unreal.LugarCasa, x, y, z, 0, "Lugar_" + C.limpio(txt), "Mecanicas/Lugares")
+        sube = 77 if pos == P.ESCONDIDO else 30
+        a.set_editor_properties({"texto": txt, "postura": pos, "cuerpo": V(ojos[0] - x, ojos[1] - y, ojos[2] - z - sube), "mira": float(mira)})
+        a.zona.set_box_extent(V(*ext))
 
 
 def todo():

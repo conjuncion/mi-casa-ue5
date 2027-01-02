@@ -686,6 +686,15 @@ void ACabezaErnesto::Hacer(FTareaErnesto T, bool bSigueCola)
 	else Andar();
 }
 
+bool ACabezaErnesto::LoVen() const
+{
+	for (TActorIterator<APersonajeCasa> It(GetWorld()); It; ++It)
+	{
+		if (It->Postura != EPostura::Atado && FVector::Dist(It->GetActorLocation(), GetPawn()->GetActorLocation()) < 1500.f && LineaLibre(*It)) return true;
+	}
+	return false;
+}
+
 void ACabezaErnesto::Andar()
 {
 	MoveToLocation(Destino, 12.f, false, true, true, false, nullptr, true);
@@ -740,7 +749,7 @@ void ACabezaErnesto::Atascado()
 	if (bGuia || bVisita)
 	{
 		// La llegada no puede quedar colgada por un camino cortado.
-		if (Intentos >= 4) { E->TeleportTo(Destino + FVector(0.0, 0.0, E->GetSimpleCollisionHalfHeight() + 2.f), E->GetActorRotation()); Llegar(); }
+		if (Intentos >= 4) Llegar();
 		else Andar();
 		return;
 	}
@@ -750,7 +759,7 @@ void ACabezaErnesto::Atascado()
 		// Quedó fuera de la navegación: vuelve al living.
 		Fallas = 0;
 		UE_LOG(LogMiCasa, Warning, TEXT("Ernesto quedó trabado en %s yendo a %s"), *E->GetActorLocation().ToString(), *Actual.Clave.ToString());
-		E->TeleportTo(AlPiso(FVector(-460.0, 20.0, 0.0)) + FVector(0.0, 0.0, E->GetSimpleCollisionHalfHeight() + 2.f), E->GetActorRotation());
+		if (!LoVen()) E->TeleportTo(AlPiso(FVector(-460.0, 20.0, 0.0)) + FVector(0.0, 0.0, E->GetSimpleCollisionHalfHeight() + 2.f), E->GetActorRotation());
 	}
 	Seguir();
 }
@@ -844,7 +853,8 @@ void ACabezaErnesto::AlEntrar(FName Clave)
 	}
 	else if (K == TEXT("fondo"))
 	{
-		// Está adentro y no se lo ve; lo que hace se escucha.
+		// Nunca se esfuma delante de alguien: si lo miran, se queda frente a la puerta y se va.
+		if (LoVen()) { Resto = 4.f; return; }
 		E->PonerAdentro(true);
 		Sonar(TEXT("llave"), FVector(-1040.0, 9.0, 100.0), 0.6f);
 		float T = 2.2f;

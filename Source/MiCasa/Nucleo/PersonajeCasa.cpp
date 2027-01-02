@@ -221,6 +221,8 @@ void APersonajeCasa::Agachar()
 void APersonajeCasa::TeclaUsar()
 {
 	if (Postura == EPostura::Atado) return;
+	// Escondido o acostado, usar es siempre salir.
+	if (Postura == EPostura::Escondido || Postura == EPostura::Acostado) { ServidorLevantarse(); return; }
 	if (ActorMirado.IsValid()) ServidorUsar(ActorMirado.Get());
 	else if (Postura != EPostura::DePie) ServidorLevantarse();
 }
@@ -315,10 +317,13 @@ void APersonajeCasa::OnRep_Linterna() { Linterna->SetVisibility(bLinterna); }
 void APersonajeCasa::Ocupar(AActor* Lugar, EPostura Nueva, const FTransform& Donde)
 {
 	if (bIsCrouched) UnCrouch();
+	if (Postura == EPostura::DePie) LugarPrevio = GetActorLocation();
 	LugarOcupado = Lugar;
 	Postura = Nueva;
 	OnRep_Postura();
+	GetCharacterMovement()->StopMovementImmediately();
 	TeleportTo(Donde.GetLocation(), Donde.Rotator(), false, true);
+	if (APlayerController* PC = Cast<APlayerController>(GetController())) PC->ClientSetRotation(Donde.Rotator());
 }
 
 void APersonajeCasa::Levantarse()
@@ -328,6 +333,13 @@ void APersonajeCasa::Levantarse()
 	const AActor* Lugar = LugarOcupado;
 	LugarOcupado = nullptr;
 	OnRep_Postura();
+	// Vuelve a donde estaba; si alguien lo ocupó, busca un costado.
+	if (!LugarPrevio.IsZero())
+	{
+		const FVector P = LugarPrevio + FVector(0.f, 0.f, 2.f);
+		LugarPrevio = FVector::ZeroVector;
+		if (TeleportTo(P, GetActorRotation())) return;
+	}
 	// Busca un costado libre para no aparecer adentro del mueble.
 	const FVector Base = Lugar ? Lugar->GetActorLocation() : GetActorLocation();
 	for (int32 i = 0; i < 16; ++i)
@@ -385,6 +397,8 @@ FVector APersonajeCasa::HaciaDonde() const { return GetBaseAimRotation().Vector(
 FText APersonajeCasa::TextoMirado() const
 {
 	const AActor* A = ActorMirado.Get();
+	if (Postura == EPostura::Escondido) return INVTEXT("Salir del escondite");
+	if (Postura == EPostura::Acostado) return INVTEXT("Levantarte");
 	return A && A->Implements<UInteractuable>() ? IInteractuable::Execute_TextoUsar(A, this) : FText::GetEmpty();
 }
 

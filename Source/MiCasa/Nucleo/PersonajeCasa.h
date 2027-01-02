@@ -103,6 +103,8 @@ protected:
 
 	UPROPERTY(Replicated) bool bCorre = false;
 	UPROPERTY(ReplicatedUsing = OnRep_Linterna) bool bLinterna = false;
+	/** De dónde vino al sentarse o esconderse: ahí vuelve. */
+	FVector LugarPrevio = FVector::ZeroVector;
 	float AlturaCaida = 0.f;
 	float ProximoPaso = 0.f;
 	float Balanceo = 0.f;

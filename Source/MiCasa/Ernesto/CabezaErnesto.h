@@ -95,6 +95,8 @@ private:
 	// Sentidos
 	void MirarAlrededor(const AEstadoCasa* S);
 	bool LineaLibre(const APersonajeCasa* P) const;
+	/** Algún jugador lo tiene a la vista: entonces no puede aparecer ni desaparecer. */
+	bool LoVen() const;
 	int32 ContarMuros(const FVector& Desde, const FVector& Hacia) const;
 	void AlOir(FVector Lugar, float Fuerza, AActor* Causa);
 	void AlAnochecer(int32 Noche);
