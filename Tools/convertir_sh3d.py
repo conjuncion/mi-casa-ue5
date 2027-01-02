@@ -23,6 +23,7 @@ MODELOS = {
     "horno": ("CC-0", 28), "microondas": ("CC-BY", 48), "inodoro": ("CC-0", 57), "bidet": ("CC-0", 104), "lavatorio": ("CC-0", 62),
     "ducha": ("CC-0", 131), "toallero": ("CC-0", 59), "papel": ("CC-0", 56), "escobilla": ("CC-0", 55), "cama_simple": ("CC-BY", 31),
     "cama_doble": ("CC-0", 5), "placard": ("CC-0", 68), "ropero": ("CC-BY", 135), "sofa_cuero": ("CC-BY", 119), "sofa": ("CC-0", 132),
+    "vaso": ("CC-BY", 27), "cuchillo": ("CC-BY", 42), "cuchara": ("CC-BY", 55), "leche": ("CC-0", 53), "yogur": ("CC-0", 64), "botella": ("CC-BY", 6),
     "arbolito": ("CC-BY", 1), "olla": ("CC-BY", 43), "pan": ("CC-0", 90), "estufa": ("CC-BY", 114),
 }
 
